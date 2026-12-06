@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
- * 원본: installer/catalog/*.json → node installer/build.js
- * 데이터 버전: 75c45e7d3a87
+ * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
+ * 데이터 버전: 1f5e53866b63
  */
 (function (root) {
   const CATALOG = {
@@ -48,7 +48,7 @@
     ],
     "FLAGS": {
       "hooks": {
-        "label": "훅 포함",
+        "label": "훅을 설치함",
         "tip": "설치하면 작업 중 자동으로 실행되는 스크립트(훅)가 들어옵니다. 설치 전 README를 보세요."
       },
       "paid": {
@@ -56,23 +56,23 @@
         "tip": "유료 구독이나 요금제가 필요합니다."
       },
       "login": {
-        "label": "로그인",
+        "label": "로그인 필요",
         "tip": "설치 중이나 첫 사용 때 계정 로그인 창이 뜹니다."
       },
       "terms": {
-        "label": "약관 확인",
+        "label": "약관 동의 필요",
         "tip": "다른 서비스·소프트웨어의 약관이나 저작권 확인이 필요합니다."
       },
       "remote": {
-        "label": "외부 스크립트",
-        "tip": "인터넷에서 받은 설치 스크립트를 실행합니다."
+        "label": "외부 서버로 데이터가 나감",
+        "tip": "쓰는 동안 내 프롬프트나 데이터가 외부 서버로 나갑니다. 민감한 내용은 넣지 마세요."
       },
       "server": {
-        "label": "별도 서버",
+        "label": "로컬 서버를 띄움",
         "tip": "Claude 플러그인이 아니라 내 컴퓨터에서 따로 켜 두는 서버입니다."
       },
       "manual": {
-        "label": "수동 단계",
+        "label": "수동 설치 단계 있음",
         "tip": "자동 설치 뒤 직접 해야 하는 단계가 있습니다."
       }
     },
@@ -119,7 +119,8 @@
             "src": "anthropics/claude-plugins-official",
             "id": "claude-code-setup@claude-plugins-official"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 21,
@@ -141,7 +142,8 @@
             "src": "anthropics/claude-plugins-official",
             "id": "superpowers@claude-plugins-official"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 10,
@@ -163,7 +165,8 @@
             "src": "forrestchang/andrej-karpathy-skills",
             "id": "andrej-karpathy-skills@karpathy-skills"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 1,
@@ -188,7 +191,8 @@
             "src": "DietrichGebert/ponytail",
             "id": "ponytail@ponytail"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 2,
@@ -212,7 +216,8 @@
             "src": "heydamir/unslop",
             "id": "unslop@heydamir"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 3,
@@ -237,7 +242,8 @@
             "src": "google/elephant-goldfish-model",
             "id": "egm@egm"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 4,
@@ -245,6 +251,7 @@
         "name": "Agent Reach",
         "cat": "리서치/인터넷 접근",
         "tier": "pick",
+        "type": "skill",
         "line": "SNS·웹을 CLI 하나로 읽고 검색",
         "what": "GitHub, YouTube, 웹 등을 Claude가 직접 읽고 검색하게 해 주는 CLI와 스킬 묶음입니다. 레딧·트위터·샤오홍슈 등은 선택 추가이고 일부는 로그인이 필요하거나 막힐 수 있습니다.",
         "use": "설치 뒤 agent-reach setup 이 채널 설정을 물어봅니다.",
@@ -320,7 +327,8 @@
         ],
         "desktop": {
           "connector": "https://mcp.higgsfield.ai/mcp"
-        }
+        },
+        "type": "skill"
       },
       {
         "no": 7,
@@ -344,7 +352,8 @@
             "src": "heygen-com/hyperframes",
             "id": "hyperframes@hyperframes"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 8,
@@ -385,7 +394,8 @@
         },
         "after": [
           "블렌더 애드온 설치·연결 방법은 저장소 README를 따르세요. 설치 후 Claude 앱을 완전히 껐다 켜세요."
-        ]
+        ],
+        "type": "mcp"
       },
       {
         "no": 9,
@@ -422,7 +432,8 @@
               "@playwright/mcp@latest"
             ]
           }
-        }
+        },
+        "type": "mcp"
       },
       {
         "no": 11,
@@ -446,7 +457,8 @@
             "op": "skills",
             "args": "https://github.com/cloudflare/security-audit-skill --skill security-audit"
           }
-        ]
+        ],
+        "type": "skill"
       },
       {
         "no": 12,
@@ -454,6 +466,7 @@
         "name": "Graphify",
         "cat": "코드 이해",
         "tier": "pick",
+        "type": "skill",
         "line": "코드·문서를 질문 가능한 지식 그래프로",
         "what": "코드, 문서, PDF를 서로 연결된 지식 그래프로 바꿔 “이 함수는 어디서 쓰여?”, “이 문서들의 핵심 개념은?” 같은 질문에 답하게 합니다. 처음 보는 큰 코드베이스를 파악할 때 좋습니다.",
         "use": "폴더에서 /graphify . 을 입력하세요.",
@@ -507,7 +520,8 @@
             "src": "lemomo-ai/lemo-opuscar",
             "id": "lemo-opuscar@lemolab"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 14,
@@ -535,7 +549,8 @@
         ],
         "after": [
           "플러그인 방식과 npx skills 방식을 둘 다 설치하면 /last30days 가 중복됩니다. 이 도구는 npx skills 방식 하나만 씁니다."
-        ]
+        ],
+        "type": "skill"
       },
       {
         "no": 15,
@@ -543,6 +558,7 @@
         "name": "OmniRoute",
         "cat": "AI 게이트웨이",
         "tier": "pick",
+        "type": "setting",
         "line": "여러 AI 제공사를 한 주소로 묶는 게이트웨이",
         "what": "여러 AI 회사와 무료 모델을 한 주소로 묶어 주는 서버입니다. 내 컴퓨터에서 따로 켜 두고 Claude Code에 연결합니다. 초보자에게는 필요하지 않습니다.",
         "use": "설치 뒤 터미널에서 omniroute 를 실행하고 API 키를 만든 다음 Claude에 연결하세요.",
@@ -594,7 +610,8 @@
             "src": "affaan-m/ECC",
             "id": "ecc@ecc"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 17,
@@ -620,7 +637,8 @@
             "src": "anthropics/claude-plugins-official",
             "id": "mattpocock-skills@claude-plugins-official"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 18,
@@ -628,6 +646,7 @@
         "name": "REA (Reverse Engineer Anything)",
         "cat": "리버스 엔지니어링",
         "tier": "pick",
+        "type": "mcp",
         "line": "앱·바이너리를 AI로 분석하는 MCP",
         "what": "앱 동작부터 바이너리까지 AI로 분석합니다. 남의 소프트웨어 분석 도구라 라이선스·약관을 확인하고 학습용이나 내 제품에만 쓰세요.",
         "use": "설정 후 에이전트(Claude)를 재시작하세요.",
@@ -678,7 +697,8 @@
         ],
         "after": [
           "Claude Code에서 /seo setup 실행"
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 20,
@@ -686,6 +706,7 @@
         "name": "Free LLM API",
         "cat": "AI 게이트웨이",
         "tier": "pick",
+        "type": "setting",
         "line": "무료 AI 제공사를 /v1 주소 하나로",
         "what": "무료 AI 제공사 수십 곳을 한 주소로 묶어 주는 서버입니다. Docker가 필요하고 제공사마다 약관과 안정성이 다릅니다. 초보자에게는 필요하지 않습니다.",
         "use": "설치 뒤 통합 키를 받아 npx freellmapi setup-claude 로 연결합니다.",
@@ -737,7 +758,8 @@
             "op": "skills",
             "args": "remotion-dev/skills"
           }
-        ]
+        ],
+        "type": "skill"
       },
       {
         "no": 23,
@@ -745,6 +767,7 @@
         "name": "Craft Anything",
         "cat": "리버스/제작",
         "tier": "pick",
+        "type": "setting",
         "line": "웹·앱·게임을 분석해 내 버전을 만드는 앱",
         "what": "Claude 플러그인이 아니라 데스크톱 앱입니다. 웹·앱·게임이 어떻게 만들어졌는지 분석합니다. 자동 설치하지 않고 다운로드 페이지만 안내합니다.",
         "use": "릴리스 페이지에서 내 OS용 앱을 받으세요.",
@@ -768,6 +791,7 @@
         "name": "Claude-Mem",
         "cat": "메모리",
         "tier": "pick",
+        "type": "plugin",
         "line": "세션 기억을 저장해 다음에 불러옴",
         "what": "세션에서 한 일을 저장했다가 다음 세션에 자동으로 불러옵니다. 같은 프로젝트를 며칠씩 이어서 할 때 매번 설명하는 수고를 덜어 줍니다. 익명 사용 통계가 기본으로 켜져 있습니다.",
         "use": "설치만 하면 자동으로 기록·회상합니다.",
@@ -817,7 +841,8 @@
             "src": "JuliusBrussee/caveman",
             "id": "caveman@caveman"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 26,
@@ -825,6 +850,7 @@
         "name": "Agency Agents",
         "cat": "에이전트 모음",
         "tier": "pick",
+        "type": "role",
         "line": "직군별 AI 에이전트 모음",
         "what": "프런트엔드 개발자, 마케터, 디자이너 등 직군별 AI 에이전트 인격을 한꺼번에 추가합니다. “마케터 에이전트로 검토해줘” 처럼 역할을 나눠 맡길 수 있습니다.",
         "use": "설치 뒤 Claude Code의 /agents 에서 목록을 볼 수 있습니다.",
@@ -871,7 +897,8 @@
         ],
         "desktop": {
           "connector": "https://mcp.supabase.com/mcp"
-        }
+        },
+        "type": "mcp"
       },
       {
         "no": 28,
@@ -899,7 +926,8 @@
             "src": "Jakeschincariol/replica-skill",
             "id": "replica-skill@replica-skill"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 29,
@@ -926,7 +954,8 @@
             "match": "ig-*",
             "to": "skills"
           }
-        ]
+        ],
+        "type": "skill"
       },
       {
         "no": 30,
@@ -953,7 +982,8 @@
             "src": "Jakeschincariol/founder-skill",
             "id": "founder-skill@founder-skill"
           }
-        ]
+        ],
+        "type": "plugin"
       },
       {
         "no": 31,
@@ -961,6 +991,7 @@
         "name": "Career Ops",
         "cat": "취업/커리어",
         "tier": "pick",
+        "type": "skill",
         "line": "채용 공고를 내 이력서와 점수로 비교",
         "what": "채용 공고를 모아 내 이력서와 1~5점으로 비교해 주는 구직 에이전트입니다. 구직 중일 때만 필요합니다.",
         "use": "구직용 폴더에서 career-ops init 을 실행해 시작하세요.",
@@ -1009,7 +1040,8 @@
             "op": "skills",
             "args": "HKUDS/CLI-Anything --skill cli-hub-meta-skill"
           }
-        ]
+        ],
+        "type": "skill"
       },
       {
         "no": 33,
@@ -1043,7 +1075,8 @@
         ],
         "after": [
           "PyPI의 earshot 은 다른 프로젝트입니다. 꼭 GitHub 주소로 설치하세요."
-        ]
+        ],
+        "type": "skill"
       },
       {
         "no": 34,
@@ -1070,11 +1103,12 @@
             "op": "skills",
             "args": "NiazMorshed2007/reanimate"
           }
-        ]
+        ],
+        "type": "skill"
       }
     ],
     "RULES": {
-      "_doc": "추천 기준. 코드 수정 없이 여기만 고치면 웹 화면·CLI·에이전트가 모두 따라갑니다. 조건(if)은 적힌 키를 모두 만족해야 하고, any 는 그중 하나만 만족하면 됩니다. 키: deps(package.json 의존성 이름 정규식), exts+min(확장자 파일 수), names(있어야 하는 파일·폴더, 폴더는 끝에 /), python(requirements/pyproject 존재), minFiles(전체 파일 수), docsHeavy(문서가 코드보다 많고 10개 이상).",
+      "_doc": "임시 초안: 무닌 wings 기준에 추천 규칙(recommend)이 생기면 그쪽을 쓰고 이 파일은 지웁니다. 여기서 새 규칙을 정하지 말고 무닌 기준에 제안하세요. 형식: 조건(if)은 적힌 키를 모두 만족해야 하고, any 는 그중 하나만 만족하면 됩니다. 키: deps(package.json 의존성 이름 정규식), exts+min(확장자 파일 수), names(있어야 하는 파일·폴더, 폴더는 끝에 /), python(requirements/pyproject 존재), minFiles(전체 파일 수), docsHeavy(문서가 코드보다 많고 10개 이상).",
       "riskyFlags": [
         "hooks",
         "paid",
@@ -1372,9 +1406,23 @@
       ]
     },
     "OFFICIAL": "anthropics/claude-plugins-official",
-    "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)"
+    "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
+    "WINGS": {
+      "standard": "muninn.wings",
+      "version": 1,
+      "commit": "010bf7d",
+      "tiers": {
+        "core": "기본 장비",
+        "pick": "골라 쓰는 장비"
+      },
+      "recommendRule": "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선.",
+      "draft": {
+        "profiles": true,
+        "rules": true
+      }
+    }
   };
-  CATALOG.VERSION = '75c45e7d3a87';
+  CATALOG.VERSION = '1f5e53866b63';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

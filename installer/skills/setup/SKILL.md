@@ -20,18 +20,18 @@ node CLI list --json
 
 - `recommend` 는 파일 구성과 키워드로 기본 추천을 근거와 함께 줍니다.
 - `list` 의 `what`, `flags`, `profiles` 를 읽고 **직접 판단해서** 더하거나 뺍니다. 추천기는 단순 규칙이라 목적을 다 알지 못합니다.
-- 기준은 저장소 카탈로그(`list`, `recommend`)가 원본입니다. 2nd brain(self-assetizer 커넥터, `get_guides` 도구)에 접근할 수 있으면 프로젝트에 맞는 도메인과 `common` 으로 `get_guides` 를 불러 세팅 관련 경험(잘 맞은 조합, 설치 실패 원인)을 판단에 참고합니다. 카탈로그를 덮어쓰지는 않습니다. 카탈로그에 없는 도구를 2nd brain 이 proven 으로 권하면, 설치하지 말고 "카탈로그에 없는 제안" 으로 사용자에게 따로 보여 줍니다.
+- 무닌(2nd brain)에 연결돼 있으면(`muninn` MCP 의 `ask`, `get` 도구, 예전 이름은 self-assetizer) 무닌 기준 `recommend_rule` 을 따릅니다: `ask` 로 이 프로젝트 목적과 비슷한 일을 물어 **자산(asset)인 resource 를 먼저**, 그리고 **같은 fit 에서 결과가 좋았던 loadout** 을 우선합니다. 카탈로그에 없는 자원을 무닌이 권하면 설치하지 말고 "카탈로그에 없는 제안" 으로 따로 보여 줍니다.
 - 판단 원칙
-  - 공통 필수(`tier: core`) 3개는 특별한 이유가 없으면 넣습니다.
-  - `hooks`, `paid`, `terms`, `server`, `remote` 배지가 있는 항목은 목적에 분명히 필요할 때만 넣고, 넣으면 이유를 말합니다.
-  - 역할이 겹치는 조합은 피합니다. 목록은 `recommend` 결과의 `overlaps` 와 카탈로그의 `catalog/rules.json` 에 있습니다.
+  - 기본 장비(`tier: core`, 무닌 기준의 core) 3개는 특별한 이유가 없으면 넣습니다.
+  - 무닌 기준 배지 중 `hooks`, `paid`, `terms`, `server`, `remote` 가 있는 항목은 목적에 분명히 필요할 때만 넣고, 넣으면 이유를 말합니다.
+  - 역할이 겹치는 조합은 피합니다. 목록은 `recommend` 결과의 `overlaps` 에 있습니다.
   - 적게 시작합니다. 목적과 직접 관련 없는 항목은 넣지 않습니다.
 
 ## 3. 확인 받기
 
 표로 보여 줍니다: 항목, 하는 일(한 줄), 왜 이 프로젝트에 필요한지, 주의 배지. 그리고 범위를 제안합니다.
 
-- 공통 필수 → `--scope user` (모든 프로젝트에 적용)
+- 기본 장비 → `--scope user` (모든 프로젝트에 적용)
 - 이 프로젝트에만 필요한 것 → `--scope project` (`.claude/settings.json` 에 기록되어 협업자와 공유됨)
 
 사용자가 "알아서 다 해" 라고 했으면 확인 없이 진행하되, 위 표는 결과 보고에 넣습니다.
@@ -39,7 +39,7 @@ node CLI list --json
 ## 4. 설치
 
 ```
-node CLI install --ids <공통 필수 id들> --scope user --yes
+node CLI install --ids <기본 장비 id들> --scope user --yes
 node CLI install --ids <프로젝트용 id들> --scope project --yes      # 프로젝트 폴더에서 실행
 ```
 
@@ -53,3 +53,12 @@ node CLI install --ids <프로젝트용 id들> --scope project --yes      # 프�
 - 설치된 것, 실패한 것과 이유, 건너뛴 것.
 - 사용자가 직접 할 일: 로그인 명령, `/reload-plugins` 또는 Claude Code 재시작, Desktop 앱 재시작.
 - 각 항목을 어떻게 쓰는지 한 줄씩 (`list` 의 `use`).
+
+## 6. 무닌에 남기기 (무닌에 연결돼 있을 때)
+
+무닌 기준(return)의 약속대로 결과를 돌려줍니다. 비밀값은 넣지 않습니다.
+
+- `record` 한 번: `kind: "loadout"`, `title` (예: "<프로젝트> 장비 세트"), `summary`, `project`, `area: "making"`, `visibility: "private"`,
+  `body: { items: [설치한 자원 — 무닌 기록 id 를 알면 id, 모르면 "<type>:<id>" (type 은 list --json 의 type)], fit: "<1번의 한 문장 목적>", profile: "<recommend 의 작업 영역 id>", result: "<설치 결과와 실패 이유>" }`
+- 무닌 자산을 보고 고른 것이 있으면, 사용자가 써 보고 말해 준 뒤에 `feedback` (`worked` / `failed` / `corrected`, 사용자가 말했으면 `by: "human"`).
+- 계획된 일로 시작한 세팅이면 끝난 뒤 `report` (결과와 지표).

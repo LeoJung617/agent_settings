@@ -85,7 +85,7 @@ function recommend(dir, goal) {
   const s = scan(dir);
   const reasons = {}; const profiles = new Set();
   const add = (id, why) => { (reasons[id] = reasons[id] || []).includes(why) || reasons[id].push(why); };
-  CAT.ITEMS.filter((it) => it.tier === 'core').forEach((it) => add(it.id, '공통 필수'));
+  CAT.ITEMS.filter((it) => it.tier === 'core').forEach((it) => add(it.id, CAT.WINGS.tiers.core));
   const R = CAT.RULES;
   for (const r of R.signals) {
     if (!holds(s, r.if)) continue;

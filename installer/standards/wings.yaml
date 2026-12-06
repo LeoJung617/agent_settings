@@ -1,0 +1,19 @@
+standard: muninn.wings
+version: 1
+summary: 에이전트가 쓰는 자원(역할·스킬·플러그인·MCP·설정)과 프로젝트별 장비 세트의 기준. agent_settings가 따른다.
+
+resource_types: [role, skill, plugin, mcp, connector, model, hook, setting]
+flags:            # 고를 때 알아야 할 주의 표시
+  core: "기본 장비"
+  pick: "골라 쓰는 장비"
+  hooks: "훅을 설치함"
+  paid: "유료"
+  login: "로그인 필요"
+  terms: "약관 동의 필요"
+  remote: "외부 서버로 데이터가 나감"
+  server: "로컬 서버를 띄움"
+  manual: "수동 설치 단계 있음"
+record_as:
+  resource: "자원 하나 → kind=resource (type, name, good_for, flags)"
+  loadout: "프로젝트에 쓴 묶음 → kind=loadout (items, fit, profile, result)"
+recommend_rule: "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선."

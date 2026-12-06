@@ -19,7 +19,7 @@
 1. README·package.json 등을 읽고 프로젝트 목적을 한 문장으로 정리합니다.
 2. `cli.js recommend` 로 파일 구성·키워드 기반 추천을 받고, 카탈로그 설명을 읽어 직접 판단해 더하거나 뺍니다. 훅·유료·약관 항목은 근거가 있을 때만 넣습니다.
 3. 항목, 하는 일, 이 프로젝트에 필요한 이유를 표로 보여 주고 확인을 받습니다.
-4. 공통 필수는 `--scope user`, 이 프로젝트에만 필요한 것은 `--scope project` 로 설치합니다. 로그인처럼 사람이 해야 하는 단계는 실행하지 않고 끝에 안내합니다.
+4. 기본 장비는 `--scope user`, 이 프로젝트에만 필요한 것은 `--scope project` 로 설치합니다. 로그인처럼 사람이 해야 하는 단계는 실행하지 않고 끝에 안내합니다.
 
 ### 웹 화면 쓰는 법
 
@@ -32,7 +32,7 @@
 
 | 구분 | 항목 | 기준 |
 | --- | --- | --- |
-| 공통 필수 (기본 체크) | Claude Code Setup, Superpowers, Karpathy Skills | 누구에게나 도움이 되고, 훅·로그인·요금이 없어 부작용이 적음 |
+| 기본 장비 (기본 체크) | Claude Code Setup, Superpowers, Karpathy Skills | 누구에게나 도움이 되고, 훅·로그인·요금이 없어 부작용이 적음 |
 | 작업 영역 추천 | 영역별 (`catalog/items.json` 의 `profiles`) | 고른 영역에 맞으면 자동 체크 |
 | 그 밖의 선택 | 나머지 | 직접 체크 |
 
@@ -45,27 +45,31 @@
 - Claude Desktop 채팅을 고르면 `claude_desktop_config.json` 을 `.bak` 으로 백업한 뒤 MCP만 합쳐 넣습니다.
 - 항목 하나가 실패해도 계속 진행하고, 끝에 완료·실패·건너뜀과 “다음에 할 일”을 정리해 보여 줍니다.
 
-### 목록·추천·기준을 바꾸는 법
+### 도구 목록을 바꾸는 법
 
 코드는 건드리지 않고 `installer/catalog/` 의 데이터만 고칩니다.
 
 | 파일 | 내용 |
 | --- | --- |
-| `items.json` | 항목 목록: 설명, 공통 필수 여부(`tier`), 작업 영역, 배지, 설치 단계 |
-| `profiles.json` | 작업 영역 |
-| `rules.json` | 프로젝트 분석 규칙(`signals`), 목표 키워드(`keywords`), 겹치는 조합(`overlaps`), 근거 없이 넣지 않을 배지(`riskyFlags`) |
-| `meta.json` | 배지·준비물 정의 |
+| `items.json` | 항목 목록: 설명, 기본 장비(core)·골라 쓰는 장비(pick) 구분(`tier`), 무닌 자원 종류(`type`, 없으면 설치 단계로 추정), 작업 영역, 배지, 설치 단계 |
+| `meta.json` | 배지의 초보자용 설명(이름과 뜻은 무닌 기준), 준비물 정의 |
+
+작업 영역과 추천 규칙은 무닌 기준 몫이라 `installer/standards/` 에 있습니다 (아래 참고).
 
 고친 뒤 `node installer/build.js` 를 실행하면 데이터를 검사하고(없는 항목을 가리키는 규칙, 중복 id, 모르는 작업 영역 등) `catalog.js` 를 다시 만듭니다. 테스트가 `catalog.js` 와 데이터가 어긋나면 실패하므로 빠뜨릴 수 없습니다. 웹 화면 아래쪽과 `recommend` 결과에 데이터 버전이 표시됩니다.
 
-### 2nd brain 과의 관계 (원본은 git)
+### 무닌(2nd brain)과의 관계
 
-- 기준(도구 목록, 설명, 공통 필수 여부, 추천 규칙)의 원본은 이 저장소의 `installer/catalog/` 입니다. 바꾸는 일은 모두 PR 로 하고, 리뷰·이력·데이터 검사·삭제가 여기서 이뤄집니다.
-- 2nd brain(self-assetizer)은 제안과 경험이 쌓이는 곳입니다. 도구 하나당 항목 하나(`setup-<id>`)와 규칙 항목 하나(`setup-catalog-rules`)가 참고본으로 있고, 본문의 ```` ```json setup-catalog ```` 블록을 고쳐 제안을 남깁니다.
-- Claude Code 에서 `/plugin-picker:sync` → 2nd brain 에서 **proven** 이 된 제안만 골라 저장소에 PR 을 엽니다. candidate 는 목록으로만 보여 주고, 2nd brain 에 없다고 저장소 항목을 지우지 않습니다. 받을지는 PR 리뷰에서 정합니다.
-- PR 이 머지되면 같은 스킬로 바뀐 항목을 2nd brain 참고본에 다시 올립니다.
-- `/plugin-picker:setup` 은 2nd brain 의 경험을 판단에 참고만 하고, 카탈로그를 덮어쓰지 않습니다.
-- 2nd brain 에서 proven 인 항목은 웹 화면에 "검증됨" 으로 표시됩니다.
+| 무엇 | 원본 | 이 저장소에서 |
+| --- | --- | --- |
+| 기준: 자원 종류, 배지, 기본 장비(core)/골라 쓰는 장비(pick), 추천 규칙, 기록 형식 | 무닌 `standards/wings/wings.yaml` | `installer/standards/wings.yaml` 사본 (+ `SOURCE.json` 에 커밋). 직접 고치지 않음 |
+| 도구 목록 | `installer/catalog/items.json` | PR 로 고침 |
+| 사용 결과 | 무닌 기록 (loadout, feedback) | 세팅 스킬이 남김 |
+
+- `node installer/build.js` 는 도구 목록이 무닌 기준을 지키는지 검사합니다 (자원 종류, 배지, core/pick, 아는 wings 버전). 배지 이름도 wings 에서 가져옵니다.
+- wings 에 아직 없는 작업 영역과 추천 규칙은 `installer/standards/draft-*.json` 에 **임시 초안**으로 둡니다. 여기서 새 규칙을 정하지 않고 무닌 기준에 제안합니다. wings 에 `profiles`, `recommend` 가 생기면 빌드가 그쪽을 쓰고 초안은 지웁니다. 웹 화면 아래쪽에 기준 버전과 임시안 여부가 보입니다.
+- `/plugin-picker:sync`: 최신 wings 를 가져오고, 무닌에서 **자산(asset)** 이 된 도구 제안만 PR 로 올리고(후보는 목록만, 무닌에 없다고 지우지 않음), 머지 뒤 바뀐 도구를 무닌 resource 기록으로 올립니다.
+- `/plugin-picker:setup`: 무닌 기준 `recommend_rule` 대로 무닌 자산과 같은 목적(fit)에서 결과가 좋았던 묶음을 먼저 보고, 설치 결과를 loadout 기록으로 남깁니다.
 
 ### 파일
 
@@ -74,7 +78,8 @@
 - `installer/index.html` — 선택 화면.
 - `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
 - `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
-- `installer/sync.js`, `installer/skills/sync/SKILL.md` — 2nd brain 제안 반영과 참고본 갱신.
+- `installer/sync.js`, `installer/skills/sync/SKILL.md` — 무닌 기준 가져오기, 자산 제안 반영, 도구 기록 올리기.
+- `installer/standards/` — 무닌 wings 기준 사본과 임시 초안. `installer/yaml-lite.js` 가 읽습니다.
 - `installer/test/` — `node --test installer/test/*.test.js`
 
 ### 알아 둘 점

@@ -26,7 +26,7 @@ test('잘못된 작업 영역·배지·중복 id 를 찾아냄', () => {
   const errs = validate(d).join('\n');
   assert.match(errs, /id 중복/);
   assert.match(errs, /모르는 작업 영역 nope/);
-  assert.match(errs, /모르는 배지 zzz/);
+  assert.match(errs, /무닌 기준에 없는 배지 zzz/);
 });
 
 test('데이터에 새 항목을 넣으면 코드 수정 없이 스크립트에 반영', () => {
@@ -38,4 +38,33 @@ test('데이터에 새 항목을 넣으면 코드 수정 없이 스크립트에 
   const { generate } = require('../generator.js');
   const g = generate({ os: 'linux', code: true, scope: 'user', ids: ['new-tool'] }, CAT);
   assert.match(g.script, /plugin 'new-tool' 'acme\/new-tool' 'new-tool@acme'/);
+});
+
+test('무닌 기준(wings)을 따름: 자원 종류·배지·core/pick', () => {
+  const d = load();
+  assert.strictEqual(d.wings.standard, 'muninn.wings');
+  const { typeOf } = require('../build.js');
+  d.items.forEach((it) => assert.ok(d.wings.resource_types.includes(typeOf(it)), it.id));
+  const bad = load();
+  bad.wings = { ...bad.wings, flags: Object.fromEntries(Object.entries(bad.wings.flags).filter(([k]) => k !== 'hooks')), resource_types: bad.wings.resource_types.filter((t) => t !== 'mcp') };
+  const errs = validate(bad).join('\n');
+  assert.match(errs, /무닌 기준에 없는 배지 hooks/);
+  assert.match(errs, /무닌 기준에 없는 자원 종류 mcp/);
+  const v2 = load();
+  v2.wings = { ...v2.wings, version: 99 };
+  assert.match(validate(v2).join('\n'), /모르는 버전 99/);
+});
+
+test('배지 이름은 무닌 기준에서, 추천 규칙은 wings 에 없을 때만 임시 초안에서', () => {
+  const CAT = require('../catalog.js');
+  const d = load();
+  for (const [f, label] of Object.entries(d.wings.flags)) if (!['core', 'pick'].includes(f)) assert.strictEqual(CAT.FLAGS[f].label, label);
+  assert.deepStrictEqual(CAT.WINGS.draft, { profiles: !Array.isArray(d.wings.profiles), rules: !d.wings.recommend });
+});
+
+test('yaml-lite: 무닌 기준 파일 형식', () => {
+  const { parse } = require('../yaml-lite.js');
+  assert.deepStrictEqual(parse('a: 1\nb: [x, "y z", 3]\nc:   # 주석\n  d: "e # f"\n  g: {h: true}\nlist:\n  - one\n  - k: v\n    k2: [1]\n'),
+    { a: 1, b: ['x', 'y z', 3], c: { d: 'e # f', g: { h: true } }, list: ['one', { k: 'v', k2: [1] }] });
+  assert.throws(() => parse('a: |\n  b'), /지원하지 않는/);
 });

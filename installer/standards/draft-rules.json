@@ -1,5 +1,5 @@
 {
-  "_doc": "추천 기준. 코드 수정 없이 여기만 고치면 웹 화면·CLI·에이전트가 모두 따라갑니다. 조건(if)은 적힌 키를 모두 만족해야 하고, any 는 그중 하나만 만족하면 됩니다. 키: deps(package.json 의존성 이름 정규식), exts+min(확장자 파일 수), names(있어야 하는 파일·폴더, 폴더는 끝에 /), python(requirements/pyproject 존재), minFiles(전체 파일 수), docsHeavy(문서가 코드보다 많고 10개 이상).",
+  "_doc": "임시 초안: 무닌 wings 기준에 추천 규칙(recommend)이 생기면 그쪽을 쓰고 이 파일은 지웁니다. 여기서 새 규칙을 정하지 말고 무닌 기준에 제안하세요. 형식: 조건(if)은 적힌 키를 모두 만족해야 하고, any 는 그중 하나만 만족하면 됩니다. 키: deps(package.json 의존성 이름 정규식), exts+min(확장자 파일 수), names(있어야 하는 파일·폴더, 폴더는 끝에 /), python(requirements/pyproject 존재), minFiles(전체 파일 수), docsHeavy(문서가 코드보다 많고 10개 이상).",
   "riskyFlags": ["hooks", "paid", "terms", "server", "remote"],
   "overlaps": [
     { "items": ["ecc", "superpowers"], "note": "ECC는 Superpowers와 역할이 겹칩니다. 둘 중 하나만 쓰는 편이 깔끔합니다." },
