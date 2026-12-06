@@ -33,7 +33,7 @@
 | 구분 | 항목 | 기준 |
 | --- | --- | --- |
 | 공통 필수 (기본 체크) | Claude Code Setup, Superpowers, Karpathy Skills | 누구에게나 도움이 되고, 훅·로그인·요금이 없어 부작용이 적음 |
-| 작업 영역 추천 | 영역별 (catalog.js 의 `profiles`) | 고른 영역에 맞으면 자동 체크 |
+| 작업 영역 추천 | 영역별 (`catalog/items.json` 의 `profiles`) | 고른 영역에 맞으면 자동 체크 |
 | 그 밖의 선택 | 나머지 | 직접 체크 |
 
 ### 설치 스크립트가 하는 일
