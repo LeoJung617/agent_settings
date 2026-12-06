@@ -58,6 +58,14 @@
 
 고친 뒤 `node installer/build.js` 를 실행하면 데이터를 검사하고(없는 항목을 가리키는 규칙, 중복 id, 모르는 작업 영역 등) `catalog.js` 를 다시 만듭니다. 테스트가 `catalog.js` 와 데이터가 어긋나면 실패하므로 빠뜨릴 수 없습니다. 웹 화면 아래쪽과 `recommend` 결과에 데이터 버전이 표시됩니다.
 
+### 2nd brain 과 동기화 (원본은 2nd brain)
+
+- 기준(도구 목록, 설명, 공통 필수 여부, 추천 규칙)의 원본은 2nd brain(self-assetizer)입니다. `installer/catalog/` 는 웹 화면·CLI가 쓰는 사본입니다.
+- 2nd brain 에는 도구 하나당 항목 하나(`setup-<id>`), 그리고 작업 영역·추천 규칙 항목 하나(`setup-catalog-rules`)가 있고, 본문의 ```` ```json setup-catalog ```` 블록이 데이터입니다.
+- Claude Code 에서 `/plugin-picker:sync` → 2nd brain 을 읽어 차이(추가·삭제·수정·검증됨 승격)를 표로 보여 주고, 저장소에 반영하는 PR 을 만듭니다. 데이터가 깨져 있으면 반영하지 않습니다.
+- `/plugin-picker:setup` 은 2nd brain 에 접근할 수 있으면 동기화 전이라도 최신 기준을 먼저 읽습니다.
+- 2nd brain 에서 proven 인 항목은 웹 화면에 "검증됨" 으로 표시됩니다.
+
 ### 파일
 
 - `installer/catalog/` — 원본 데이터. `installer/build.js` 가 검사 후 `installer/catalog.js` 로 만듭니다 (직접 고치지 않음).
@@ -65,6 +73,7 @@
 - `installer/index.html` — 선택 화면.
 - `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
 - `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
+- `installer/sync.js`, `installer/skills/sync/SKILL.md` — 2nd brain 동기화.
 - `installer/test/` — `node --test installer/test/*.test.js`
 
 ### 알아 둘 점

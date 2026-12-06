@@ -207,7 +207,7 @@ function itemHTML(it) {
     <label class="row"><input type="checkbox" id="c-${esc(it.id)}" ${on ? 'checked' : ''}>
       <span><span class="nm"><span class="no">${String(it.no).padStart(2, '0')}</span>${esc(it.name)}</span>
       <span class="ln"> · ${esc(it.line)}</span>
-      <span class="tags">${it.tier === 'core' ? '<span class="tag x">공통 필수</span>' : ''}${rec ? '<span class="tag r">추천</span>' : ''}<span class="tag">${esc(it.cat)}</span>${flags}${needs}${av ? `<span class="tag w">${esc(av)}</span>` : ''}</span></span>
+      <span class="tags">${it.tier === 'core' ? '<span class="tag x">공통 필수</span>' : ''}${it.brainStatus === 'proven' ? '<span class="tag x" title="2nd brain에서 써 보고 효과가 확인된 항목">검증됨</span>' : ''}${rec ? '<span class="tag r">추천</span>' : ''}<span class="tag">${esc(it.cat)}</span>${flags}${needs}${av ? `<span class="tag w">${esc(av)}</span>` : ''}</span></span>
     </label>
     <details class="more"><summary>무엇을 해 주나요</summary>
       <p>${esc(it.what)}</p><p><span class="k">쓰는 법</span> ${esc(it.use)}</p>
