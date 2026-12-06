@@ -6,6 +6,7 @@
  *     desktop Claude Desktop 채팅 앱에 MCP를 붙일지 (windows, mac만)
  *     scope   'user'(내 모든 프로젝트) | 'project'(지금 폴더만)
  *     ids     설치할 항목 id 목록
+ *     agent   true 면 에이전트가 실행하는 모드: 묻는 단계·로그인 단계는 빼고 안내로 돌림
  *   반환: { shell, filename, script, paste, runHint, items, skipped, notes, needs }
  */
 (function (root) {
@@ -23,7 +24,9 @@
     const notes = [];
     const needs = new Set();
     for (const it of chosen) {
-      const codeSteps = code ? it.steps.filter((s) => !(win && s.op === 'run' && s.ps === null)) : [];
+      const agentOnly = (s) => opts.agent && s.op === 'run' && s.interactive;
+      const codeSteps = code ? it.steps.filter((s) => !(win && s.op === 'run' && s.ps === null) && !agentOnly(s)) : [];
+      if (code) it.steps.filter(agentOnly).forEach((s) => notes.push(`${it.name}: 터미널에서 직접 실행 → ${win ? s.ps : s.sh}`));
       const blocked = code ? it.steps.filter((s) => win && s.op === 'run' && s.ps === null) : [];
       const dMcp = desktop && it.desktop && it.desktop.mcp;
       const dConn = desktop && it.desktop && it.desktop.connector;
@@ -48,7 +51,7 @@
       if (dConn) notes.push(`${it.name}: Claude Desktop → 설정 → 커넥터 → 커스텀 커넥터 추가 → ${it.desktop.connector}`);
       if (useCode && it.after) notes.push(...it.after.map((a) => `${it.name}: ${a}`));
     }
-    return { os, win, code, desktop, desktopOk, scope: opts.scope === 'project' ? 'project' : 'user', items, skipped, notes, needs: [...needs] };
+    return { os, win, code, desktop, desktopOk, agent: !!opts.agent, scope: opts.scope === 'project' ? 'project' : 'user', items, skipped, notes, needs: [...needs] };
   }
 
   /* ---------- 공통 유틸 ---------- */
@@ -93,7 +96,7 @@
       L.push('# 1. Claude Code 확인');
       L.push('if ! have claude; then');
       L.push('  printf "%sClaude Code(claude 명령)가 없습니다.%s\\n" "$Y" "$N"');
-      L.push('  if ask "공식 설치 스크립트로 지금 설치할까요?"; then curl -fsSL https://claude.ai/install.sh | bash; export PATH="$HOME/.local/bin:$PATH"; fi');
+      if (!p.agent) L.push('  if ask "공식 설치 스크립트로 지금 설치할까요?"; then curl -fsSL https://claude.ai/install.sh | bash; export PATH="$HOME/.local/bin:$PATH"; fi');
       L.push('fi');
       L.push('if have claude; then CLAUDE_OK=1; echo "Claude Code: $(claude --version 2>/dev/null | head -1)"; else CLAUDE_OK=0; printf "%sClaude Code 없이 진행합니다. 플러그인·MCP 항목은 건너뜁니다.%s\\n" "$R" "$N"; fi');
       if (usesPlugin(p)) {
@@ -142,6 +145,7 @@
     L.push('for x in "${FAIL[@]+"${FAIL[@]}"}"; do printf "%s  실패%s  %s\\n" "$R" "$N" "$x"; done');
     L.push('for x in "${SKIP[@]+"${SKIP[@]}"}"; do printf "%s  건너뜀%s %s\\n" "$Y" "$N" "$x"; done');
     L.push(...afterLinesSh(p));
+    L.push('[ ${#FAIL[@]} -eq 0 ]');
     return L.join('\n') + '\n';
   }
 
@@ -200,8 +204,10 @@
       L.push('# 1. Claude Code 확인');
       L.push('if (-not (Have claude)) {');
       L.push('  Write-Host "Claude Code(claude 명령)가 없습니다." -ForegroundColor Yellow');
-      L.push("  $a = Read-Host '공식 설치 스크립트로 지금 설치할까요? [y/N]'");
-      L.push("  if ($a -match '^[Yy]') { irm https://claude.ai/install.ps1 | iex; Add-UserPath }");
+      if (!p.agent) {
+        L.push("  $a = Read-Host '공식 설치 스크립트로 지금 설치할까요? [y/N]'");
+        L.push("  if ($a -match '^[Yy]') { irm https://claude.ai/install.ps1 | iex; Add-UserPath }");
+      }
       L.push('}');
       L.push('$ClaudeOk = Have claude');
       L.push('if ($ClaudeOk) { Write-Host ("Claude Code: " + (claude --version | Select-Object -First 1)) } else { Write-Host "Claude Code 없이 진행합니다. 플러그인·MCP 항목은 건너뜁니다." -ForegroundColor Red }');
@@ -283,7 +289,8 @@
       L.push('Write-Host "`n다음에 할 일" -ForegroundColor White');
       a.forEach((t) => L.push(`Write-Host ${psq('  - ' + t)}`));
     }
-    L.push('Read-Host "`n엔터를 누르면 창을 닫습니다" | Out-Null');
+    if (!p.agent) L.push('Read-Host "`n엔터를 누르면 창을 닫습니다" | Out-Null');
+    L.push('if ($Fail.Count -gt 0) { exit 1 }');
     return L.join('\r\n') + '\r\n';
   }
 

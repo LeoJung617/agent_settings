@@ -16,7 +16,8 @@
  *             {op:'mcphttp', name, url}      claude mcp add --transport http
  *             {op:'skills', args}            npx skills add ... -a claude-code
  *             {op:'clone', repo, from, to}   git clone 후 폴더 복사 (to: skills | agents)
- *             {op:'run', label, sh, ps}      셸 명령 그대로. ps 가 null 이면 Windows 미지원
+ *             {op:'run', label, sh, ps}      셸 명령 그대로. ps 가 null 이면 Windows 미지원.
+ *                                            interactive:true 면 에이전트 모드에서 실행하지 않고 안내만
  *   desktop   Claude Desktop 채팅에 붙일 수 있는 MCP
  *             {mcp:{command,args}} 설정 파일에 자동 추가 / {connector:url} 커넥터 화면에서 수동 추가
  *   after     설치 뒤 사람이 직접 할 일
@@ -117,7 +118,7 @@
       profiles: ['research', 'marketing'], needs: ['uv'], flags: ['login'],
       steps: [
         { op: 'run', label: 'Agent Reach 설치 (uv tool)', sh: 'uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip', ps: 'uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip' },
-        { op: 'run', label: 'Agent Reach 초기 설정', sh: 'agent-reach setup', ps: 'agent-reach setup' },
+        { op: 'run', label: 'Agent Reach 초기 설정', sh: 'agent-reach setup', ps: 'agent-reach setup', interactive: true },
       ],
       after: ['PyPI의 agent-reach 패키지는 이 프로젝트가 아닙니다. pip로 따로 설치하지 마세요.', '유튜브 음성→텍스트 등은 Groq/OpenAI 키가 필요합니다.'],
     },
@@ -130,7 +131,7 @@
       profiles: ['creative'], needs: ['node'], flags: ['paid', 'login'],
       steps: [
         { op: 'run', label: 'Higgsfield CLI 설치', sh: 'npm i -g @higgsfield/cli', ps: "npm i -g '@higgsfield/cli'" },
-        { op: 'run', label: 'Higgsfield 로그인', sh: 'higgsfield auth login', ps: 'higgsfield auth login' },
+        { op: 'run', label: 'Higgsfield 로그인', sh: 'higgsfield auth login', ps: 'higgsfield auth login', interactive: true },
         { op: 'skills', args: 'higgsfield-ai/skills' },
       ],
       desktop: { connector: 'https://mcp.higgsfield.ai/mcp' },
@@ -242,7 +243,7 @@
       use: '설정 후 에이전트(Claude)를 재시작하세요.',
       repo: 'https://github.com/morluto/rea',
       profiles: ['reverse'], needs: ['node'], flags: ['terms'],
-      steps: [{ op: 'run', label: 'REA 설정', sh: 'npx -y rea-agents setup', ps: 'npx -y rea-agents setup' }],
+      steps: [{ op: 'run', label: 'REA 설정', sh: 'npx -y rea-agents setup', ps: 'npx -y rea-agents setup', interactive: true }],
     },
     {
       no: 19, id: 'claude-seo', name: 'Claude SEO', cat: '마케팅/SEO', tier: 'pick',

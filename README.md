@@ -4,7 +4,24 @@
 
 「클로드 코드 플러그인 34개」 설치 가이드를 바탕으로, 환경과 작업 영역에 맞춰 플러그인·스킬·MCP를 골라 **한 번에 설치하는 명령**을 만들어 주는 화면입니다.
 
-### 쓰는 법
+### 시작하는 3가지 방법
+
+| 방법 | 누가 | 어떻게 |
+| --- | --- | --- |
+| 에이전트에게 맡기기 | Claude Code 쓰는 사람 | `claude plugin install plugin-picker --marketplace LeoJung617/agent_settings` 한 번 실행 → 프로젝트 폴더에서 `/plugin-picker:setup` 또는 “이 프로젝트에 맞게 세팅해줘” |
+| 웹 화면에서 고르기 | 처음 쓰는 사람 | 공유 링크(또는 `installer/index.html`)를 열고 고른 뒤 명령 복사 → 터미널에 붙여넣기 |
+| 명령줄 | 스크립트·CI | `node installer/cli.js recommend --dir . --goal "하려는 일"` → `node installer/cli.js install --recommended --yes` |
+
+저장소가 비공개인 동안에는 저장소에 접근 권한이 있는 사람만 플러그인을 설치할 수 있습니다 (git 인증 사용).
+
+### 에이전트 모드가 하는 일 (`installer/skills/setup/SKILL.md`)
+
+1. README·package.json 등을 읽고 프로젝트 목적을 한 문장으로 정리합니다.
+2. `cli.js recommend` 로 파일 구성·키워드 기반 추천을 받고, 카탈로그 설명을 읽어 직접 판단해 더하거나 뺍니다. 훅·유료·약관 항목은 근거가 있을 때만 넣습니다.
+3. 항목, 하는 일, 이 프로젝트에 필요한 이유를 표로 보여 주고 확인을 받습니다.
+4. 공통 필수는 `--scope user`, 이 프로젝트에만 필요한 것은 `--scope project` 로 설치합니다. 로그인처럼 사람이 해야 하는 단계는 실행하지 않고 끝에 안내합니다.
+
+### 웹 화면 쓰는 법
 
 1. `installer/index.html` 을 브라우저로 엽니다.
 2. 환경(Windows / macOS / Linux / WSL), 붙일 대상(Claude Code / Claude Desktop 채팅), 적용 범위(내 모든 프로젝트 / 지금 폴더)를 고릅니다.
@@ -33,6 +50,8 @@
 - `installer/catalog.js` — 34개 항목 데이터 (설명, 분류, 설치 방식, 주의점). 항목을 바꾸려면 여기만 고치면 됩니다.
 - `installer/generator.js` — 선택 → bash / PowerShell 스크립트 생성.
 - `installer/index.html` — 선택 화면.
+- `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
+- `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
 - `installer/test/` — `node --test installer/test/*.test.js`
 
 ### 알아 둘 점
