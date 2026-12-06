@@ -121,7 +121,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
   <div class="box">
     <h2>2. 어떤 Claude에 붙일까요</h2>
     <label class="opt"><input type="checkbox" id="tCode" checked><span>Claude Code<small>터미널, Desktop 앱의 Code 탭, VS Code가 같은 설정을 씁니다</small></span></label>
-    <label class="opt"><input type="checkbox" id="tDesk"><span>Claude Desktop 채팅<small>일반 대화 창에 MCP(브라우저, 블렌더 등)를 연결합니다</small></span></label>
+    <label class="opt"><input type="checkbox" id="tDesk"><span>Claude Desktop 채팅<small>일반 대화 창에 MCP(브라우저, 블렌더, Supabase 등)를 연결하고, 스킬은 올릴 수 있게 zip으로 만들어 둡니다</small></span></label>
   </div>
   <div class="box">
     <h2>3. 적용 범위</h2>
@@ -186,12 +186,12 @@ const OSNOTE = {
   windows: 'PowerShell 명령을 만듭니다. bash 전용 항목 2개는 WSL을 고르면 설치됩니다.',
   mac: '터미널(bash/zsh)에 붙여넣는 명령을 만듭니다.',
   linux: '터미널에 붙여넣는 명령을 만듭니다. Claude Desktop 앱은 Linux 공식판이 없어 Code만 설치합니다.',
-  wsl: 'WSL 안에 Claude Code가 따로 설치돼 있어야 합니다. Windows 쪽 Desktop 채팅은 Windows를 골라 따로 설치하세요.',
+  wsl: 'WSL 안에 Claude Code가 따로 설치돼 있어야 합니다. Desktop 앱 Code 탭에서 WSL 세션을 고르면 여기 설치한 스킬·MCP를 씁니다(플러그인은 WSL 세션 미지원). Desktop 채팅을 고르면 WSL 안의 MCP를 Windows Desktop에 연결합니다.',
 };
 
 function availability(it) {
-  const win = S.os === 'windows', deskOk = (S.os === 'windows' || S.os === 'mac') && S.desk;
-  if (!S.code) return it.desktop && deskOk ? (it.desktop.mcp ? 'Desktop 자동 연결' : 'Desktop 커넥터 안내') : 'Desktop 채팅 미지원';
+  const win = S.os === 'windows', deskOk = (S.os === 'windows' || S.os === 'mac' || S.os === 'wsl') && S.desk;
+  if (!S.code) return it.desktop && deskOk ? (it.desktop.mcp ? 'Desktop 자동 연결' : 'Desktop 자동 연결 (로그인)') : 'Desktop 채팅 미지원';
   if (it.steps.length === 0) return '수동 설치 (안내만)';
   if (win && it.steps.some((s) => s.op === 'run' && s.ps === null)) return 'Windows 미지원 (WSL 사용)';
   return '';
@@ -254,7 +254,7 @@ function renderSide() {
 function renderTop() {
   document.querySelectorAll('#os button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S.os));
   $('#osNote').textContent = OSNOTE[S.os];
-  const deskOk = S.os === 'windows' || S.os === 'mac';
+  const deskOk = S.os === 'windows' || S.os === 'mac' || S.os === 'wsl';
   $('#tDesk').disabled = !deskOk; $('#tDesk').checked = S.desk && deskOk; $('#tCode').checked = S.code;
   $('#sUser').checked = S.scope === 'user'; $('#sProj').checked = S.scope === 'project';
   $('#profiles').innerHTML = C.PROFILES.map((p) => `<button class="chip" data-p="${p.id}" aria-pressed="${S.prof.includes(p.id)}">${esc(p.name)}<small>${esc(p.hint)}</small></button>`).join('');

@@ -42,7 +42,14 @@
 - 필요한 도구(Node.js, uv, Git, Python, Docker)를 확인합니다. uv는 없으면 자동 설치하고, 나머지가 없으면 그 항목만 건너뜁니다.
 - 플러그인은 `claude plugin install … --scope user|project` 로 설치합니다. Claude Code 2.1.292 이상이면 `--marketplace` 한 줄 설치, 그보다 낮으면 마켓플레이스 추가 후 설치합니다.
 - MCP는 `claude mcp add` 로 등록합니다(이미 있으면 건너뜀). Windows에서 npx 기반 MCP는 `cmd /c` 로 감쌉니다.
-- Claude Desktop 채팅을 고르면 `claude_desktop_config.json` 을 `.bak` 으로 백업한 뒤 MCP만 합쳐 넣습니다.
+- Claude Desktop 채팅을 고르면 `claude_desktop_config.json` 을 `.bak` 으로 백업한 뒤 MCP를 합쳐 넣습니다. Higgsfield·Supabase 같은 원격 MCP는 `mcp-remote` 로 연결해 처음 쓸 때 브라우저 로그인만 하면 됩니다. 설치한 스킬은 바탕화면 `Claude 스킬 업로드` 폴더에 zip 으로 만들어 두니, Desktop 앱 → 사용자 지정 → 스킬 에서 올리면 채팅에서도 씁니다.
+
+### 어디에 적용되나
+
+| 설치한 곳 | Desktop 앱 Code 탭 | Desktop 채팅 |
+| --- | --- | --- |
+| Windows / macOS, 내 모든 프로젝트 범위 | 그대로 씀 (같은 `~/.claude`, 2026-12-06 Windows Desktop 18.35363 에서 확인) | MCP는 "Desktop 채팅" 을 고르면 자동, 스킬은 zip 업로드, 플러그인은 안 됨 |
+| WSL | 환경 선택에서 WSL 배포판을 고르면 스킬·MCP 씀. **플러그인은 WSL 세션에서 지원 안 됨** (공식 문서) | "Desktop 채팅" 을 고르면 WSL 안의 MCP를 `wsl.exe` 로 감싸 Windows Desktop 설정에 넣음 |
 - 항목 하나가 실패해도 계속 진행하고, 끝에 완료·실패·건너뜀과 “다음에 할 일”을 정리해 보여 줍니다.
 
 ### 도구 목록을 바꾸는 법
@@ -86,4 +93,5 @@
 
 - 설치 명령은 가이드 PDF와 각 저장소 README 기준이며, 서드파티 저장소는 바뀔 수 있습니다.
 - Free LLM API, Agency Agents 는 bash 전용이라 Windows에서는 건너뛰고 WSL에서 설치하도록 안내합니다. Craft Anything 은 데스크톱 앱이라 다운로드 링크만 안내합니다.
-- Higgsfield, Supabase 의 Desktop 채팅 연결은 커넥터 화면에서 URL을 직접 추가해야 합니다(스크립트 마지막에 안내).
+- Desktop 채팅의 Higgsfield, Supabase 는 `mcp-remote`(서드파티 다리)로 붙입니다. 공식 커스텀 커넥터로 붙이고 싶으면 그쪽만 쓰세요. 둘 다 하면 중복됩니다.
+- WSL에서 Desktop 채팅에 붙인 Blender MCP가 Windows 블렌더에 닿으려면 WSL 네트워크를 mirrored 로 바꿔야 합니다.
