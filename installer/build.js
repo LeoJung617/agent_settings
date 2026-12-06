@@ -22,7 +22,7 @@ const OUT = path.join(__dirname, 'catalog.js');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 const readStd = (f) => fs.readFileSync(path.join(STD, f), 'utf8');
 
-const WINGS_VERSIONS = [1];
+const WINGS_VERSIONS = [1, 2]; // v2: source_of_truth·sync_rule 추가 (검사 규칙은 v1 과 같음)
 const TIERS = ['core', 'pick'];
 
 // 무닌 wings 의 자원 종류(resource_types) 중 무엇인지. items.json 에 type 이 있으면 그 값을 씁니다.

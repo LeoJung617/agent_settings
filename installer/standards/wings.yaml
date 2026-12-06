@@ -1,5 +1,5 @@
 standard: muninn.wings
-version: 1
+version: 2
 summary: 에이전트가 쓰는 자원(역할·스킬·플러그인·MCP·설정)과 프로젝트별 장비 세트의 기준. agent_settings가 따른다.
 
 resource_types: [role, skill, plugin, mcp, connector, model, hook, setting]
@@ -17,3 +17,13 @@ record_as:
   resource: "자원 하나 → kind=resource (type, name, good_for, flags)"
   loadout: "프로젝트에 쓴 묶음 → kind=loadout (items, fit, profile, result)"
 recommend_rule: "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선."
+
+# 원본과 경험의 역할 분담 (2026-12-06, 사용자 합의)
+source_of_truth:
+  standard: "무닌 이 파일 (자원 종류·표시·추천 규칙). 서비스 목록은 이 기준을 따른다."
+  list: "자원 목록의 원본은 각 서비스의 git (agent_settings: installer/catalog.js). 추가·수정·삭제 확정은 git PR로."
+  muninn: "무닌은 경험(써 보니 좋았던 조합, 실패 이유)을 쌓는 곳이자 제안이 들어오는 곳."
+sync_rule:
+  to_git: "무닌에서 state=asset(proven)이 된 resource·loadout의 추가·수정만 서비스의 sync가 git PR로 올린다."
+  removal: "도구를 빼는 일은 git에서 한다. 무닌은 해당 기록을 retired로 바꾸고 원본 링크를 남긴다."
+  link: "무닌의 resource 기록은 links에 git 원본 위치를 둔다 (rel=derived_from, basis=stated, 예: .../installer/catalog.js#id=<id>)."

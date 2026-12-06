@@ -26,7 +26,7 @@ const DIR = path.join(__dirname, 'catalog');
 const STD = path.join(__dirname, 'standards');
 const TAG = 'setup-catalog';
 const REPO = 'LeoJung617/agent_settings';
-const refOf = (id) => `https://github.com/${REPO}/blob/main/installer/catalog/items.json#${id}`;
+const refOf = (id) => `https://github.com/${REPO}/blob/main/installer/catalog/items.json#id=${id}`;
 
 function exportRecords(data, only) {
   const pname = new Map(data.profiles.map((p) => [p.id, p.name]));
@@ -50,6 +50,7 @@ function exportRecords(data, only) {
         how_to: `${it.what}\n\n쓰는 법: ${it.use}\n\n저장소: ${it.repo}\n\n원본은 ${refOf(it.id)} 입니다. 바꾸자는 제안은 아래 블록을 고친 기록으로 남기세요. 자산이 되면 저장소에 PR 로 제안되고, 결정은 PR 리뷰에서 합니다.\n\n\`\`\`json ${TAG}\n${JSON.stringify(plain, null, 2)}\n\`\`\``,
       },
       evidence: [{ type: 'doc', ref: refOf(it.id), note: data.meta.source }],
+      links: [{ to: refOf(it.id), rel: 'derived_from', basis: 'stated' }], // wings v2 sync_rule.link
     };
   });
 }

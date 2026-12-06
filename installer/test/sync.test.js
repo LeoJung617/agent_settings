@@ -23,7 +23,8 @@ test('내보내기: 도구마다 resource 기록 1건, 무닌 형식과 git 원�
     assert.deepStrictEqual(Object.keys(r.body).filter((k) => !['type', 'name', 'ref', 'flags', 'good_for', 'cost_note', 'how_to'].includes(k)), []);
     assert.ok(wings.resource_types.includes(r.body.type));
     r.body.flags.forEach((f) => assert.ok(f in wings.flags, f));
-    assert.match(r.body.ref, /agent_settings\/blob\/main\/installer\/catalog\/items\.json#/);
+    assert.match(r.body.ref, /agent_settings\/blob\/main\/installer\/catalog\/items\.json#id=/);
+    assert.deepStrictEqual(r.links, [{ to: r.body.ref, rel: 'derived_from', basis: 'stated' }]);
   }
 });
 
