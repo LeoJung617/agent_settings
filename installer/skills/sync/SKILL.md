@@ -1,51 +1,36 @@
 ---
 name: sync
-description: 무닌(2nd brain)의 기준(wings)을 이 저장소에 가져오고, 무닌에서 자산이 된 도구 제안을 도구 목록 PR로 올리고, 머지된 목록을 무닌에 resource 기록으로 올린다. "세팅 기준 동기화", "무닌이랑 맞춰줘", "plugin-picker sync" 같은 요청에 쓴다.
+description: 무닌(2nd brain)이 정한 기준(wings.yaml)과 도구 목록(tools.json)을 이 저장소로 가져와 검사하고 반영한다. "세팅 기준 동기화", "무닌이랑 맞춰줘", "plugin-picker sync" 같은 요청에 쓴다. 매일 예약 작업도 이 순서를 따른다.
 ---
 
-# 무닌 ↔ 세팅 도구 동기화
+# 무닌 → 세팅 도구 동기화 (가져오기만)
 
-나눠 맡는 것:
+**무닌이 모든 것의 원본입니다.** 이 저장소에서는 기준도 도구 목록도 고치지 않습니다.
+바꾸고 싶은 것이 있으면 무닌에 요청하고, 여기서는 가져와 반영만 합니다.
 
-| 무엇 | 원본 | 이 저장소에서 |
+| 무엇 | 원본 (무닌 저장소 LeoJung617/muninn) | 이 저장소 사본 |
 | --- | --- | --- |
-| 기준: 자원 종류, 배지, core/pick, 추천 규칙, 기록 형식 | 무닌 저장소 `standards/wings/wings.yaml` | `installer/standards/wings.yaml` 은 사본. 직접 고치지 않음 |
-| 도구 목록: 무엇을, 어떻게 설치하는지 | 이 저장소 `installer/catalog/items.json` | PR 로 고침 |
-| 사용 결과: 잘 맞은 조합, 실패 원인 | 무닌 기록 (loadout, feedback) | `/plugin-picker:setup` 이 남김 |
+| 기준: 자원 종류, 배지, core/pick, 작업 영역, 모드, 추천 규칙, 기록 형식 | `standards/wings/wings.yaml` | `installer/standards/wings.yaml` |
+| 도구 목록: 무엇을, 어떻게 설치하는지 | `standards/wings/tools.json` (`muninn.wings.tools` v1) | `installer/standards/tools.json` |
+| 사용 결과 | 무닌 기록 (loadout, feedback) | `/plugin-picker:setup` 이 남김 |
 
-작업 영역(`profiles`, 무닌 영역 `area` 포함), 모드(`modes`), 추천 규칙(`recommend`: signals, keywords, overlaps, riskyFlags)도 wings 가 정합니다 (v3). 바꾸고 싶으면 이 저장소가 아니라 무닌 기준에 제안합니다.
+화면(index.html)과 설치 스크립트 생성기는 데이터만 읽으므로, 도구가 늘거나 줄어도 코드 수정은 필요 없습니다.
+`tools.json` 이 아직 무닌에 없으면 예전 `installer/catalog/items.json` + `meta.json` 을 씁니다. 한 번 무닌 목록을 받으면 이 두 파일은 지워집니다.
 
-도구: `installer/sync.js` (아래 `SYNC`), `installer/build.js` (`BUILD`). 이 스킬 폴더의 `../../` 아래에 있습니다.
+도구: `installer/sync.js` (아래 `SYNC`), `installer/build.js` (`BUILD`).
 
-## 1. 무닌 기준 가져오기
+## 순서
 
-1. 무닌 저장소의 최신 `standards/wings/wings.yaml` 과 그 커밋을 받습니다 (예: `gh api repos/LeoJung617/muninn/contents/standards/wings/wings.yaml` 의 내용을 base64 디코드해 `/tmp/wings.yaml` 로, 커밋은 `gh api 'repos/LeoJung617/muninn/commits?path=standards/wings/wings.yaml&per_page=1' --jq '.[0].sha'`).
-2. `node SYNC wings /tmp/wings.yaml <커밋>`
-   - 도구 목록이 새 기준을 어기면(없어진 배지, 모르는 자원 종류 등) 바꾸지 않고 어긴 곳을 보여 줍니다. 도구 목록을 고치는 PR 에 함께 넣습니다.
-   - 모르는 wings 버전이면 도구 코드(`build.js` 의 `WINGS_VERSIONS`)를 먼저 고쳐야 한다고 알립니다.
+1. 무닌 저장소를 받습니다: 세션에 붙어 있으면 그 폴더, 아니면 `git clone --depth 1 https://github.com/LeoJung617/muninn /tmp/muninn`. 커밋은 `git -C /tmp/muninn rev-parse HEAD`.
+2. `node SYNC pull /tmp/muninn --commit <커밋>`
+   - "바뀐 점 없음" 이면 끝입니다. 아무것도 커밋하지 않습니다.
+   - 검사 실패(모르는 배지·자원 종류, 없는 작업 영역, 모르는 wings/tools 버전 등)면 **아무것도 쓰지 않습니다.** 오류를 그대로 보고합니다. 무닌 쪽 데이터 문제면 무닌에 고쳐 달라고 할 내용을, 이 저장소가 새 버전을 모르는 것이면(`WINGS_VERSIONS`, `TOOLS_VERSIONS`) 코드 수정이 필요하다고 알립니다.
+   - 한 번 받은 `tools.json` 이 무닌에서 사라지면 실수로 보고 멈춥니다.
+3. `node BUILD` → `node --test installer/test/*.test.js`
+4. `installer/.claude-plugin/plugin.json` 의 `version` 패치 번호를 올립니다.
+5. 새 브랜치 `claude/muninn-sync-<날짜>` 에 커밋하고 PR. 본문에 무닌 커밋과 2번 출력(추가/수정/삭제 표)을 넣습니다. 테스트가 통과하면 머지합니다 (Leo 지시).
+6. 웹 화면 아티팩트를 다시 게시합니다: `installer/index.html`, `installer/catalog.js`, `installer/generator.js` (slug `585165f3-c297-4572-8258-8c1806086ad4`).
 
-## 2. 무닌의 도구 제안 읽기
+## 처음 한 번: 무닌으로 목록 옮기기
 
-1. 무닌 `ask` 로 `setup-catalog` 와 도구 이름을 찾아 resource 기록을 모으고(후보 포함 옵션을 켭니다), 각 id 를 `get` 으로 읽어 받은 텍스트를 **그대로** 문자열 배열에 담아 `/tmp/muninn.json` 으로 저장합니다.
-2. `node SYNC propose /tmp/muninn.json`
-   - **자산(asset)** 인 기록의 추가·수정과 "검증됨 표시" 만 제안합니다.
-   - 후보는 "아직 후보" 목록으로만 보여 줍니다. 사용자가 원하면 `--include-candidates`.
-   - 무닌에 없는 도구는 지우지 않습니다. 도구 삭제는 이 저장소에서 PR 로 합니다.
-   - 제안이 기준을 어기면 쓰지 않고 오류를 보여 줍니다.
-
-## 3. PR
-
-1. 새 브랜치 (`sync/muninn-<날짜>`).
-2. 필요한 것만: `node SYNC wings ...`, `node SYNC propose /tmp/muninn.json --write` → `node BUILD` → `node --test installer/test/*.test.js`
-3. 플러그인 내용이 바뀌었으면 `installer/.claude-plugin/plugin.json` 의 `version` 을 올립니다.
-4. PR 본문: 기준 변경(wings 커밋), 제안 표(무닌 기록 id 포함), 후보 목록. 머지는 사람이 리뷰 후 합니다.
-
-## 4. 머지 뒤: 무닌에 도구 기록 올리기
-
-```
-node SYNC export --only id1,id2     # 바뀐 도구만
-```
-
-- 출력은 무닌 `record` 도구의 `records` 배열에 그대로 넣을 수 있는 resource 기록입니다. `body.ref` 가 이 저장소 원본을 가리킵니다.
-- 무닌에 쓰는 일이므로 **몇 건을 올릴지 먼저 알리고 확인을 받습니다.**
-- 이미 무닌에 있는 기록은 무닌 쪽에서 원본 링크로 관리합니다. 같은 도구를 새 기록으로 거듭 올리지 말고, 무닌이 같은 것으로 묶는지 확인합니다.
+`node SYNC export-tools > tools.json` 의 출력을 무닌 저장소 `standards/wings/tools.json` 으로 넣습니다 (무닌 쪽 작업). 이후 목록 수정은 무닌에서만 합니다.

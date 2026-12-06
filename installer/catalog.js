@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
- * 데이터 버전: f462c8fa17c1
+ * 데이터 버전: 50ff5b21ce34
  */
 (function (root) {
   const CATALOG = {
@@ -1489,10 +1489,11 @@
         "core": "기본 장비",
         "pick": "골라 쓰는 장비"
       },
-      "recommendRule": "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선."
+      "recommendRule": "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선.",
+      "toolsFrom": "local"
     }
   };
-  CATALOG.VERSION = 'f462c8fa17c1';
+  CATALOG.VERSION = '50ff5b21ce34';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
