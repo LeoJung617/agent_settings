@@ -12,10 +12,10 @@ const all = CAT.ITEMS.map((i) => i.id);
 const core = CAT.ITEMS.filter((i) => i.tier === 'core').map((i) => i.id);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cs-'));
 
-test('카탈로그: 34개, id 중복 없음, 번호 1~34', () => {
-  assert.strictEqual(CAT.ITEMS.length, 34);
-  assert.strictEqual(new Set(all).size, 34);
-  assert.deepStrictEqual(CAT.ITEMS.map((i) => i.no).sort((a, b) => a - b), Array.from({ length: 34 }, (_, i) => i + 1));
+test('카탈로그: id·번호 중복 없음', () => {
+  assert.ok(CAT.ITEMS.length >= 1);
+  assert.strictEqual(new Set(all).size, CAT.ITEMS.length);
+  assert.strictEqual(new Set(CAT.ITEMS.map((i) => i.no)).size, CAT.ITEMS.length);
   const pids = new Set(CAT.PROFILES.map((p) => p.id));
   for (const it of CAT.ITEMS) {
     for (const p of it.profiles) assert.ok(pids.has(p), `${it.id} 의 작업영역 ${p}`);

@@ -65,66 +65,52 @@ function scan(dir, limit = 4000) {
 }
 
 const count = (s, list) => list.reduce((n, x) => n + (s.exts[x] || 0), 0);
-const hasDep = (s, re) => Object.keys(s.deps).some((d) => re.test(d));
+const DOCS = ['.md', '.pdf', '.docx', '.txt'];
+const CODE = ['.js', '.ts', '.py'];
 
-// 신호 → 작업 영역·항목. 각 규칙은 근거 문장을 남깁니다.
-const RULES = [
-  { when: (s) => Object.keys(s.deps).length > 0 || s.py || count(s, ['.js', '.ts', '.tsx', '.jsx', '.py', '.go', '.rs', '.java', '.kt', '.swift', '.rb', '.php', '.cs']) >= 5,
-    why: '소스 코드가 있음', profiles: ['dev'], ids: ['ponytail', 'security-audit'] },
-  { when: (s) => hasDep(s, /^(react|next|vue|nuxt|svelte|@sveltejs\/kit|vite|astro|@angular\/core|solid-js)$/) || count(s, ['.html', '.css', '.tsx', '.jsx', '.vue', '.svelte']) >= 3,
-    why: '웹 화면 코드가 있음', profiles: ['dev'], ids: ['playwright-mcp', 'unslop'] },
-  { when: (s) => s.names.has('tsconfig.json') || hasDep(s, /^typescript$/), why: 'TypeScript 프로젝트', ids: ['mattpocock-skills'] },
-  { when: (s) => hasDep(s, /playwright/), why: 'Playwright를 이미 씀', ids: ['playwright-mcp'] },
-  { when: (s) => hasDep(s, /supabase/) || s.names.has('supabase/'), why: 'Supabase를 씀', ids: ['supabase-mcp'] },
-  { when: (s) => hasDep(s, /remotion/), why: 'Remotion 영상 프로젝트', profiles: ['creative'], ids: ['remotion'] },
-  { when: (s) => count(s, ['.blend']) > 0, why: '블렌더 파일(.blend)이 있음', profiles: ['creative'], ids: ['blender-mcp'] },
-  { when: (s) => count(s, ['.mp4', '.mov', '.webm', '.mkv']) > 0, why: '영상 파일이 있음', profiles: ['creative'], ids: ['hyperframes'] },
-  { when: (s) => count(s, ['.wav', '.mp3', '.ogg']) >= 3, why: '오디오 파일이 여러 개 있음', profiles: ['creative'], ids: ['earshot'] },
-  { when: (s) => s.files >= 300, why: '파일이 많음(${n}개)', ids: ['graphify', 'claude-mem'] },
-  { when: (s) => count(s, ['.md', '.pdf', '.docx', '.txt']) >= 10 && count(s, ['.md', '.pdf', '.docx', '.txt']) > count(s, ['.js', '.ts', '.py']),
-    why: '문서 위주 폴더', profiles: ['plan'], ids: ['egm', 'graphify'] },
-];
-// 목표 문장·README 키워드 → 작업 영역
-const WORDS = [
-  [/설계|기획|명세|스펙|spec|design doc|prd/i, 'plan', ['egm']],
-  [/리서치|조사|트렌드|research|trend|뉴스/i, 'research', ['last30days', 'agent-reach']],
-  [/영상|비디오|video|애니메이션|animation|모션|3d|블렌더|blender|효과음|sound/i, 'creative', []],
-  [/seo|검색 최적화|마케팅|marketing|블로그|blog|랜딩/i, 'marketing', ['claude-seo']],
-  [/인스타|instagram|릴스|reels|sns/i, 'marketing', ['instagram']],
-  [/창업|스타트업|startup|사업|비즈니스|business|아이디어 검증/i, 'biz', ['founder-skill']],
-  [/이력서|구직|채용|취업|resume|job/i, 'biz', ['career-ops']],
-  [/토큰|비용|cost|token|절약/i, 'saver', ['caveman']],
-  [/리버스|reverse|바이너리|binary|분석해서 재현|clone/i, 'reverse', []],
-  [/웹|앱|개발|코딩|프론트|백엔드|페이지|사이트|api|web|app|site|frontend|backend/i, 'dev', []],
-];
+// rules.json 의 조건(if)을 평가합니다. 적힌 키를 모두 만족해야 참, any 는 하나만 참이면 됨
+function holds(s, c) {
+  if (!c) return true;
+  if (c.any && !c.any.some((x) => holds(s, x))) return false;
+  if (c.deps && !Object.keys(s.deps).some((d) => new RegExp(c.deps).test(d))) return false;
+  if (c.exts && count(s, c.exts) < (c.min || 1)) return false;
+  if (c.names && !c.names.every((n) => s.names.has(n))) return false;
+  if (c.python && !s.py) return false;
+  if (c.minFiles && s.files < c.minFiles) return false;
+  if (c.docsHeavy && !(count(s, DOCS) >= 10 && count(s, DOCS) > count(s, CODE))) return false;
+  return true;
+}
 
 function recommend(dir, goal) {
   const s = scan(dir);
   const reasons = {}; const profiles = new Set();
   const add = (id, why) => { (reasons[id] = reasons[id] || []).includes(why) || reasons[id].push(why); };
   CAT.ITEMS.filter((it) => it.tier === 'core').forEach((it) => add(it.id, '공통 필수'));
-  for (const r of RULES) {
-    if (!r.when(s)) continue;
-    const why = r.why.replace('${n}', s.files);
+  const R = CAT.RULES;
+  for (const r of R.signals) {
+    if (!holds(s, r.if)) continue;
     (r.profiles || []).forEach((p) => profiles.add(p));
-    r.ids.forEach((id) => add(id, why));
+    r.items.forEach((id) => add(id, r.why));
   }
-  const text = (goal || '') + '\n' + s.text;
-  for (const [re, prof, ids] of WORDS) {
-    const src = goal && re.test(goal) ? '목표' : re.test(s.text) ? 'README' : null;
-    if (!src) continue;
-    profiles.add(prof);
-    ids.forEach((id) => add(id, `${src}에 “${text.match(re)[0]}” 언급`));
+  for (const k of R.keywords) {
+    const re = new RegExp(k.pattern, 'i');
+    const m = (goal && (goal.match(re) || null)) || null;
+    const hit = m ? ['목표', m[0]] : (s.text.match(re) ? ['README', s.text.match(re)[0]] : null);
+    if (!hit) continue;
+    profiles.add(k.profile);
+    k.items.forEach((id) => add(id, `${hit[0]}에 “${hit[1]}” 언급`));
   }
-  // 고른 작업 영역의 대표 항목도 넣되, 위험 배지(훅·유료·약관·서버)가 있는 것은 근거가 따로 있을 때만
-  const risky = (it) => it.flags.some((f) => ['hooks', 'paid', 'terms', 'server', 'remote'].includes(f));
+  // 고른 작업 영역의 대표 항목도 넣되, 위험 배지가 있는 것은 근거가 따로 있을 때만
+  const risky = (it) => it.flags.some((f) => R.riskyFlags.includes(f));
   for (const it of CAT.ITEMS) {
     if (it.tier !== 'pick' || reasons[it.id] || risky(it)) continue;
     const hit = it.profiles.find((p) => profiles.has(p));
     if (hit) add(it.id, `작업 영역: ${CAT.PROFILES.find((p) => p.id === hit).name}`);
   }
   const ids = CAT.ITEMS.filter((it) => reasons[it.id]).map((it) => it.id);
-  return { dir: path.resolve(dir), scanned: s.files, profiles: [...profiles], items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
+  const chosen = new Set(Object.keys(reasons));
+  const overlaps = R.overlaps.filter((o) => o.items.every((id) => chosen.has(id))).map((o) => o.note);
+  return { dir: path.resolve(dir), catalogVersion: CAT.VERSION, scanned: s.files, profiles: [...profiles], overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
 }
 
 /* ---------- 출력 ---------- */

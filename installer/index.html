@@ -161,7 +161,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
   </aside>
 </div>
 <div class="bar"><span id="barTxt">0개 선택</span><button id="barGo">설치 명령 보기</button></div>
-<footer>출처: 「클로드 코드 플러그인 34개」 설치 가이드(2026-11-28). 명령은 각 저장소 README 기준이며 서드파티 항목은 바뀔 수 있습니다. 설치 전에 README를 확인하세요.</footer>
+<footer>카탈로그 버전 <span id="ver"></span>. 출처: 「클로드 코드 플러그인 34개」 설치 가이드(2026-11-28). 명령은 각 저장소 README 기준이며 서드파티 항목은 바뀔 수 있습니다. 설치 전에 README를 확인하세요.</footer>
 </div>
 
 <script src="catalog.js"></script>
@@ -169,6 +169,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <script>
 {
 const C = window.CATALOG, G = window.ClaudeSetupGen;
+document.getElementById('ver').textContent = C.VERSION;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'claude-setup-v1';
@@ -201,7 +202,7 @@ function itemHTML(it) {
   const flags = it.flags.map((f) => `<span class="tag w" title="${esc(C.FLAGS[f].tip)}">${esc(C.FLAGS[f].label)}</span>`).join('');
   const needs = it.needs.map((n) => `<span class="tag">${esc(C.NEEDS[n].name.replace(' (자동 설치됨)', ''))} 필요</span>`).join('');
   const how = it.steps.map((s) => s.op === 'plugin' ? `플러그인 <code>${esc(s.id)}</code>` : s.op === 'mcp' ? `MCP <code>${esc(s.cmd.join(' '))}</code>` : s.op === 'mcphttp' ? `원격 MCP <code>${esc(s.url)}</code>` : s.op === 'skills' ? `스킬 <code>npx skills add ${esc(s.args)}</code>` : s.op === 'clone' ? `저장소에서 <code>${esc(s.from + '/' + s.match)}</code> 복사` : `<code>${esc(s.sh)}</code>`).join('<br>') || '자동 설치 없음';
-  const ov = (it.overlaps || []).filter((o) => S.sel.includes(o));
+  const ov = C.RULES.overlaps.filter((o) => o.items.includes(it.id) && o.items.every((x) => x === it.id || S.sel.includes(x))).map((o) => o.note);
   return `<div class="item${on ? ' on' : ''}${rec ? ' rec' : ''}" data-id="${esc(it.id)}">
     <label class="row"><input type="checkbox" id="c-${esc(it.id)}" ${on ? 'checked' : ''}>
       <span><span class="nm"><span class="no">${String(it.no).padStart(2, '0')}</span>${esc(it.name)}</span>
@@ -210,7 +211,7 @@ function itemHTML(it) {
     </label>
     <details class="more"><summary>무엇을 해 주나요</summary>
       <p>${esc(it.what)}</p><p><span class="k">쓰는 법</span> ${esc(it.use)}</p>
-      ${ov.length ? `<p class="k" style="color:var(--acc)">${esc(ov.map((o) => C.ITEMS.find((x) => x.id === o).name).join(', '))}와 역할이 겹칩니다.</p>` : ''}
+      ${ov.map((n) => `<p class="k" style="color:var(--acc)">${esc(n)}</p>`).join('')}
       ${(it.after || []).map((a) => `<p>· ${esc(a)}</p>`).join('')}
       <p><span class="k">설치 방식</span><br>${how}</p>
       <p><a href="${esc(it.repo)}" target="_blank" rel="noopener">저장소 보기</a></p>
@@ -236,8 +237,7 @@ function renderSide() {
   $('#barTxt').textContent = items.length + '개 선택';
   $('#sel').innerHTML = items.map((it) => `<li>${esc(it.name)}${availability(it) ? ` <span class="tag w">${esc(availability(it))}</span>` : ''}</li>`).join('') || '<li>아직 고른 항목이 없습니다</li>';
   const w = [];
-  if (S.sel.includes('ecc') && S.sel.some((i) => ['superpowers', 'claude-mem'].includes(i))) w.push('<b>겹침</b> ECC는 Superpowers·Claude-Mem과 역할이 겹칩니다. 둘 중 하나만 쓰는 편이 깔끔합니다.');
-  if (S.sel.includes('omniroute') && S.sel.includes('freellmapi')) w.push('<b>겹침</b> OmniRoute와 Free LLM API는 둘 다 AI 게이트웨이입니다. 하나만 고르세요.');
+  C.RULES.overlaps.filter((o) => o.items.every((x) => S.sel.includes(x))).forEach((o) => w.push(`<b>겹침</b> ${esc(o.note)}`));
   const hooks = items.filter((it) => it.flags.includes('hooks')).map((it) => it.name);
   if (hooks.length) w.push(`<b>훅 포함</b> ${esc(hooks.join(', '))}: 작업 중 자동 실행되는 스크립트가 들어옵니다.`);
   const pay = items.filter((it) => it.flags.includes('paid') || it.flags.includes('terms')).map((it) => it.name);

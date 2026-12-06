@@ -45,9 +45,22 @@
 - Claude Desktop 채팅을 고르면 `claude_desktop_config.json` 을 `.bak` 으로 백업한 뒤 MCP만 합쳐 넣습니다.
 - 항목 하나가 실패해도 계속 진행하고, 끝에 완료·실패·건너뜀과 “다음에 할 일”을 정리해 보여 줍니다.
 
+### 목록·추천·기준을 바꾸는 법
+
+코드는 건드리지 않고 `installer/catalog/` 의 데이터만 고칩니다.
+
+| 파일 | 내용 |
+| --- | --- |
+| `items.json` | 항목 목록: 설명, 공통 필수 여부(`tier`), 작업 영역, 배지, 설치 단계 |
+| `profiles.json` | 작업 영역 |
+| `rules.json` | 프로젝트 분석 규칙(`signals`), 목표 키워드(`keywords`), 겹치는 조합(`overlaps`), 근거 없이 넣지 않을 배지(`riskyFlags`) |
+| `meta.json` | 배지·준비물 정의 |
+
+고친 뒤 `node installer/build.js` 를 실행하면 데이터를 검사하고(없는 항목을 가리키는 규칙, 중복 id, 모르는 작업 영역 등) `catalog.js` 를 다시 만듭니다. 테스트가 `catalog.js` 와 데이터가 어긋나면 실패하므로 빠뜨릴 수 없습니다. 웹 화면 아래쪽과 `recommend` 결과에 데이터 버전이 표시됩니다.
+
 ### 파일
 
-- `installer/catalog.js` — 34개 항목 데이터 (설명, 분류, 설치 방식, 주의점). 항목을 바꾸려면 여기만 고치면 됩니다.
+- `installer/catalog/` — 원본 데이터. `installer/build.js` 가 검사 후 `installer/catalog.js` 로 만듭니다 (직접 고치지 않음).
 - `installer/generator.js` — 선택 → bash / PowerShell 스크립트 생성.
 - `installer/index.html` — 선택 화면.
 - `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
