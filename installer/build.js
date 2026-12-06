@@ -5,9 +5,11 @@
  *   node installer/build.js          검사 후 catalog.js 생성
  *   node installer/build.js --check  검사만, catalog.js 가 데이터와 다르면 실패
  *
- * 이 저장소가 정하는 것은 도구 목록(catalog/items.json)뿐입니다.
- * 자원 종류·배지·추천 규칙 같은 기준은 무닌(muninn 저장소 standards/wings/wings.yaml)이 정하고,
- * standards/wings.yaml 은 그 사본입니다. 직접 고치지 않습니다.
+ * 기준과 도구 목록은 모두 무닌(muninn 저장소 standards/wings/)이 정합니다. 이 저장소는 따라가기만 합니다.
+ *   standards/wings.yaml  무닌 wings 사본 (자원 종류·배지·작업 영역·추천 규칙)
+ *   standards/tools.json  무닌 도구 목록 사본 (있으면 이것을 씀)
+ *   catalog/items.json, catalog/meta.json  무닌에 도구 목록이 생기기 전까지 쓰는 이전 목록
+ * 사본은 직접 고치지 않고 node installer/sync.js pull <muninn 폴더> 로 가져옵니다.
  * 작업 영역(profiles), 모드(modes), 추천 규칙(recommend)도 wings 에서 읽습니다 (wings v3 부터).
  */
 'use strict';
@@ -24,6 +26,7 @@ const readStd = (f) => fs.readFileSync(path.join(STD, f), 'utf8');
 
 const WINGS_VERSIONS = [3]; // v3: profiles·modes·recommend 가 wings 로 들어옴
 const TIERS = ['core', 'pick'];
+const TOOLS_VERSIONS = [1];
 
 // 무닌 wings 의 자원 종류(resource_types) 중 무엇인지. items.json 에 type 이 있으면 그 값을 씁니다.
 function typeOf(it) {
@@ -38,14 +41,26 @@ function typeOf(it) {
 function load() {
   const wings = yaml.parse(readStd('wings.yaml'));
   const source = JSON.parse(readStd('SOURCE.json'));
-  return { items: read('items.json'), meta: read('meta.json'), profiles: wings.profiles || [], modes: wings.modes || [], rules: wings.recommend || {}, wings, source };
+  const toolsFile = path.join(STD, 'tools.json');
+  let items, meta, tools = null;
+  if (fs.existsSync(toolsFile)) {
+    tools = JSON.parse(fs.readFileSync(toolsFile, 'utf8'));
+    items = tools.items;
+    meta = { source: tools.source, official: tools.official, flagTips: tools.flagTips || {}, needs: tools.needs || {} };
+  } else {
+    items = read('items.json');
+    meta = read('meta.json');
+  }
+  return { items, meta, tools, profiles: wings.profiles || [], modes: wings.modes || [], rules: wings.recommend || {}, wings, source };
 }
 
 const OPS = new Set(['plugin', 'mcp', 'mcphttp', 'skills', 'clone', 'run']);
 
 // 데이터가 서로, 그리고 무닌 기준과 맞는지 검사합니다. 문제 목록을 돌려줍니다.
-function validate({ items, profiles, modes = [], meta, rules, wings }) {
+function validate({ items, profiles, modes = [], meta, rules, wings, tools }) {
   const errs = [];
+  if (tools && (tools.standard !== 'muninn.wings.tools' || !TOOLS_VERSIONS.includes(tools.version))) errs.push(`standards/tools.json: standard 가 muninn.wings.tools 가 아니거나 모르는 버전 ${tools.version} (아는 버전 ${TOOLS_VERSIONS.join(', ')})`);
+  if (!Array.isArray(items)) { errs.push('도구 목록(items)이 배열이 아님'); return errs; }
   if (!wings || wings.standard !== 'muninn.wings') errs.push('standards/wings.yaml: standard 가 muninn.wings 가 아님');
   else if (!WINGS_VERSIONS.includes(wings.version)) errs.push(`standards/wings.yaml: 모르는 버전 ${wings.version} (아는 버전 ${WINGS_VERSIONS.join(', ')}). 도구를 먼저 고쳐야 합니다`);
   const wflags = (wings && wings.flags) || {};
@@ -114,6 +129,7 @@ function render(data) {
       commit: data.source.commit.slice(0, 7),
       tiers: { core: wings.flags.core, pick: wings.flags.pick },
       recommendRule: wings.recommend_rule || '',
+      toolsFrom: data.tools ? 'muninn' : 'local',
     },
   };
   const json = JSON.stringify(body, null, 2);

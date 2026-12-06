@@ -33,7 +33,7 @@
 | 구분 | 항목 | 기준 |
 | --- | --- | --- |
 | 기본 장비 (기본 체크) | Claude Code Setup, Superpowers, Karpathy Skills | 누구에게나 도움이 되고, 훅·로그인·요금이 없어 부작용이 적음 |
-| 작업 영역 추천 | 영역별 (`catalog/items.json` 의 `profiles`) | 고른 영역에 맞으면 자동 체크 |
+| 작업 영역 추천 | 영역별 (도구 목록의 `profiles`) | 고른 영역에 맞으면 자동 체크 |
 | 그 밖의 선택 | 나머지 | 직접 체크 |
 
 ### 설치 스크립트가 하는 일
@@ -70,12 +70,12 @@
 | 무엇 | 원본 | 이 저장소에서 |
 | --- | --- | --- |
 | 기준: 자원 종류, 배지, 기본 장비(core)/골라 쓰는 장비(pick), 추천 규칙, 기록 형식 | 무닌 `standards/wings/wings.yaml` | `installer/standards/wings.yaml` 사본 (+ `SOURCE.json` 에 커밋). 직접 고치지 않음 |
-| 도구 목록 | `installer/catalog/items.json` | PR 로 고침 |
+| 도구 목록 | 무닌 `standards/wings/tools.json` | `installer/standards/tools.json` 사본. 무닌에 아직 없으면 `installer/catalog/items.json` 을 씀 |
 | 사용 결과 | 무닌 기록 (loadout, feedback) | 세팅 스킬이 남김 |
 
 - `node installer/build.js` 는 도구 목록이 무닌 기준을 지키는지 검사합니다 (자원 종류, 배지, core/pick, 아는 wings 버전). 배지 이름도 wings 에서 가져옵니다.
 - 작업 영역(무닌 영역 `area` 가 붙음), 모드(겹쳐 켜는 제약, 예: 비용 절약), 추천 규칙(signals, keywords, overlaps, riskyFlags)도 wings(v3)에서 읽습니다. 추천 순서는 무닌 경험 → 파일 신호 → 목표 키워드입니다. 리버스처럼 `needs_reason` 이 붙은 영역은 이유를 받아 기록에 남깁니다. 웹 화면 아래쪽에 기준 버전이 보입니다.
-- `/plugin-picker:sync`: 최신 wings 를 가져오고, 무닌에서 **자산(asset)** 이 된 도구 제안만 PR 로 올리고(후보는 목록만, 무닌에 없다고 지우지 않음), 머지 뒤 바뀐 도구를 무닌 resource 기록으로 올립니다.
+- **무닌이 기준과 도구 목록 모두의 원본입니다.** 이 저장소에서는 고치지 않고 무닌에 요청합니다. `node installer/sync.js pull <무닌 폴더>` 가 wings.yaml 과 tools.json 을 가져와 검사하고 반영합니다. 매일 예약 작업이 이를 돌려 PR·머지·화면 갱신까지 합니다 (`/plugin-picker:sync` 도 같은 순서). 화면은 데이터만 읽어서 도구가 늘거나 줄어도 코드 수정이 없습니다.
 - `/plugin-picker:setup`: 무닌 기준 `recommend_rule` 대로 무닌 자산과 같은 목적(fit)에서 결과가 좋았던 묶음을 먼저 보고, 설치 결과를 loadout 기록으로 남깁니다.
 
 ### 파일
@@ -85,7 +85,7 @@
 - `installer/index.html` — 선택 화면.
 - `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
 - `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
-- `installer/sync.js`, `installer/skills/sync/SKILL.md` — 무닌 기준 가져오기, 자산 제안 반영, 도구 기록 올리기.
+- `installer/sync.js`, `installer/skills/sync/SKILL.md` — 무닌 기준과 도구 목록 가져오기.
 - `installer/standards/` — 무닌 wings 기준 사본(`SOURCE.json` 에 커밋). `installer/yaml-lite.js` 가 읽습니다.
 - `installer/test/` — `node --test installer/test/*.test.js`
 
