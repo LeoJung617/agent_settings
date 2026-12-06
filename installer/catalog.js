@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
- * 데이터 버전: 5d8dd8e96dfe
+ * 데이터 버전: f462c8fa17c1
  */
 (function (root) {
   const CATALOG = {
@@ -647,6 +647,9 @@
             "id": "ecc@ecc"
           }
         ],
+        "after": [
+          "훅 구성을 직접 고르려면 터미널에서 npx ecc-universal@2.2.3 setup (Node.js 18 이상). 이 도구의 플러그인 설치와 같은 ecc@ecc 를 다루니 한 가지 방법만 쓰고, 훅을 settings.json 에 따로 복사하지 마세요."
+        ],
         "type": "plugin"
       },
       {
@@ -907,8 +910,12 @@
             "label": "Agency Agents 설치",
             "sh": "tmp=\"$(mktemp -d)\" && git clone --depth 1 https://github.com/msitarzewski/agency-agents \"$tmp/agency-agents\" && (cd \"$tmp/agency-agents\" && ./scripts/install.sh --tool claude-code)",
             "ps": null,
-            "why": "설치 스크립트가 bash 전용입니다. WSL에서 설치하거나 README의 수동 복사 방법을 쓰세요."
+            "why": "설치 스크립트가 bash 전용입니다. Windows에서는 Agency Agents 앱(Windows·macOS·Linux)으로 클릭 설치하거나 WSL에서 설치하세요."
           }
+        ],
+        "after": [
+          "앱으로 설치하려면: https://github.com/msitarzewski/agency-agents/releases/latest (macOS는 brew install --cask msitarzewski/agency-agents/agency-agents)",
+          "일부 팀만: ./scripts/install.sh --tool claude-code --division engineering,security"
         ]
       },
       {
@@ -1143,6 +1150,36 @@
           }
         ],
         "type": "skill"
+      },
+      {
+        "no": 35,
+        "id": "ui-ux-pro-max",
+        "name": "UI UX Pro Max",
+        "cat": "디자인/UI",
+        "tier": "pick",
+        "line": "스타일·색·폰트·UX 지침으로 화면 설계를 돕는 스킬",
+        "what": "UI 스타일, 색상 팔레트, 폰트 조합, UX 지침을 검색해 프로젝트에 맞는 디자인 시스템을 만들어 줍니다. 화면을 새로 만들 때 방향을 잡는 데 좋습니다. 검색 스크립트는 Python 표준 라이브러리만 쓰고 네트워크를 쓰지 않습니다.",
+        "use": "화면 작업을 요청하면 자동으로 쓰입니다. 디자인 시스템을 먼저 만들어 달라고 해도 됩니다.",
+        "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+        "profiles": [
+          "dev"
+        ],
+        "needs": [
+          "python"
+        ],
+        "flags": [],
+        "steps": [
+          {
+            "op": "plugin",
+            "name": "ui-ux-pro-max",
+            "src": "nextlevelbuilder/ui-ux-pro-max-skill",
+            "id": "ui-ux-pro-max@ui-ux-pro-max-skill"
+          }
+        ],
+        "after": [
+          "Unslop 과 같이 쓸 수 있습니다: UI UX Pro Max 로 방향을 잡고, Unslop 으로 AI 티를 걷어 내는 식입니다."
+        ],
+        "type": "plugin"
       }
     ],
     "RULES": {
@@ -1455,7 +1492,7 @@
       "recommendRule": "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선."
     }
   };
-  CATALOG.VERSION = '5d8dd8e96dfe';
+  CATALOG.VERSION = 'f462c8fa17c1';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

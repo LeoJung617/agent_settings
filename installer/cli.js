@@ -3,7 +3,7 @@
  * Claude 원클릭 세팅 · 명령줄 도구 (사람과 에이전트 공용, 의존성 없음)
  *
  *   node cli.js list [--json]
- *       34개 항목과 작업 영역 목록
+ *       카탈로그 항목과 작업 영역 목록
  *   node cli.js recommend [--dir 폴더] [--goal "하려는 일"] [--json]
  *       폴더를 훑어보고 작업 영역과 설치 항목을 근거와 함께 추천
  *   node cli.js script --ids a,b [--os auto|windows|mac|linux|wsl] [--scope user|project] [--desktop] [--no-code] [--agent]

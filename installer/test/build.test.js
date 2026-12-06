@@ -31,7 +31,7 @@ test('잘못된 작업 영역·배지·중복 id 를 찾아냄', () => {
 
 test('데이터에 새 항목을 넣으면 코드 수정 없이 스크립트에 반영', () => {
   const d = load();
-  d.items.push({ no: 35, id: 'new-tool', name: 'New Tool', cat: '테스트', tier: 'pick', line: 'l', what: 'w', use: 'u', repo: 'https://example.com',
+  d.items.push({ no: 99, id: 'new-tool', name: 'New Tool', cat: '테스트', tier: 'pick', line: 'l', what: 'w', use: 'u', repo: 'https://example.com',
     profiles: ['dev'], needs: [], flags: [], steps: [{ op: 'plugin', name: 'new-tool', src: 'acme/new-tool', id: 'new-tool@acme' }] });
   assert.deepStrictEqual(validate(d), []);
   const CAT = { ITEMS: d.items, OFFICIAL: d.meta.official };
