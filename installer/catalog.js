@@ -1,0 +1,401 @@
+/*
+ * 클로드 코드 플러그인 34개 카탈로그 (원본: 「클로드 코드 플러그인 34개」 설치 가이드 PDF, 2026-11-28)
+ *
+ * 브라우저에서는 window.CATALOG, Node에서는 require('./catalog.js') 로 씁니다.
+ *
+ * 항목 구조
+ *   tier      'core'  : 누구나 쓰는 공통 필수. 기본 체크됨
+ *             'pick'  : 작업 영역에 따라 고르는 선택 항목
+ *   profiles  이 항목을 추천하는 작업 영역 id (PROFILES 참고)
+ *   needs     미리 있어야 하는 도구: node, uv, git, python, docker
+ *   flags     주의 배지: hooks(훅 실행), paid(유료), login(로그인 필요), terms(약관 확인),
+ *             remote(외부 스크립트 실행), server(별도 서버), heavy(설치 무거움), manual(수동 단계 있음)
+ *   steps     설치 동작. generator.js 가 셸별 명령으로 바꿉니다.
+ *             {op:'plugin', name, src, id}   claude plugin install (마켓플레이스 자동 추가)
+ *             {op:'mcp', name, cmd:[...]}    claude mcp add (로컬 실행형 MCP)
+ *             {op:'mcphttp', name, url}      claude mcp add --transport http
+ *             {op:'skills', args}            npx skills add ... -a claude-code
+ *             {op:'clone', repo, from, to}   git clone 후 폴더 복사 (to: skills | agents)
+ *             {op:'run', label, sh, ps}      셸 명령 그대로. ps 가 null 이면 Windows 미지원
+ *   desktop   Claude Desktop 채팅에 붙일 수 있는 MCP
+ *             {mcp:{command,args}} 설정 파일에 자동 추가 / {connector:url} 커넥터 화면에서 수동 추가
+ *   after     설치 뒤 사람이 직접 할 일
+ */
+(function (root) {
+  const PROFILES = [
+    { id: 'dev', name: '웹·앱 개발', hint: '코드를 짜고 고치고 테스트하는 일' },
+    { id: 'plan', name: '기획·설계', hint: '명세서, 설계 리뷰, 문서 정리' },
+    { id: 'research', name: '리서치', hint: '웹·SNS 정보 수집과 요약' },
+    { id: 'creative', name: '영상·3D·사운드', hint: '영상, 이미지, 3D, 효과음 제작' },
+    { id: 'marketing', name: '마케팅·SNS', hint: '검색 최적화, 인스타 운영' },
+    { id: 'biz', name: '창업·커리어', hint: '사업 검증, 구직, 직군별 에이전트' },
+    { id: 'saver', name: '비용·토큰 절약', hint: '답변과 코드를 줄여 비용 절감' },
+    { id: 'reverse', name: '분석·리버스 (고급)', hint: '남의 앱·바이너리 분석. 약관 주의' },
+  ];
+
+  const FLAGS = {
+    hooks: { label: '훅 포함', tip: '설치하면 작업 중 자동으로 실행되는 스크립트(훅)가 들어옵니다. 설치 전 README를 보세요.' },
+    paid: { label: '유료', tip: '유료 구독이나 요금제가 필요합니다.' },
+    login: { label: '로그인', tip: '설치 중이나 첫 사용 때 계정 로그인 창이 뜹니다.' },
+    terms: { label: '약관 확인', tip: '다른 서비스·소프트웨어의 약관이나 저작권 확인이 필요합니다.' },
+    remote: { label: '외부 스크립트', tip: '인터넷에서 받은 설치 스크립트를 실행합니다.' },
+    server: { label: '별도 서버', tip: 'Claude 플러그인이 아니라 내 컴퓨터에서 따로 켜 두는 서버입니다.' },
+    manual: { label: '수동 단계', tip: '자동 설치 뒤 직접 해야 하는 단계가 있습니다.' },
+  };
+
+  const NEEDS = {
+    node: { name: 'Node.js', url: 'https://nodejs.org' },
+    uv: { name: 'uv (자동 설치됨)', url: 'https://docs.astral.sh/uv/' },
+    git: { name: 'Git', url: 'https://git-scm.com/downloads' },
+    python: { name: 'Python 3', url: 'https://www.python.org/downloads/' },
+    docker: { name: 'Docker', url: 'https://docs.docker.com/get-docker/' },
+  };
+
+  const OFFICIAL = 'anthropics/claude-plugins-official';
+
+  const ITEMS = [
+    {
+      no: 5, id: 'claude-code-setup', name: 'Claude Code Setup', cat: '시작/세팅', tier: 'core',
+      line: '내 프로젝트를 읽고 맞는 자동화를 추천',
+      what: '프로젝트 코드를 훑어보고 이 프로젝트에 도움이 될 훅·스킬·MCP·서브에이전트를 1~2개씩 골라 줍니다. 파일은 읽기만 하고 바꾸지 않아 처음 쓰기에 가장 안전합니다.',
+      use: 'Claude에게 “이 프로젝트에 맞는 자동화 추천해줘” 라고 말하세요.',
+      repo: 'https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup',
+      profiles: [], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'claude-code-setup', src: OFFICIAL, id: 'claude-code-setup@claude-plugins-official' }],
+    },
+    {
+      no: 21, id: 'superpowers', name: 'Superpowers', cat: '개발 방법론', tier: 'core',
+      line: '설계·디버깅·TDD 작업 습관을 잡아 주는 스킬',
+      what: '큰 작업을 하기 전에 먼저 질문하고 계획을 세우고, 버그는 원인부터 찾고, 테스트를 먼저 쓰게 만드는 작업 습관 모음입니다. 개발이 아니어도 “계획 먼저” 습관이 결과물 품질을 올려 줍니다.',
+      use: '평소처럼 일을 시키면 상황에 맞는 습관(브레인스토밍, 계획, 디버깅)이 자동으로 켜집니다.',
+      repo: 'https://github.com/obra/superpowers',
+      profiles: [], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'superpowers', src: OFFICIAL, id: 'superpowers@claude-plugins-official' }],
+    },
+    {
+      no: 10, id: 'karpathy-skills', name: 'Karpathy Skills', cat: '코딩 습관', tier: 'core',
+      line: 'LLM 코딩 4원칙을 CLAUDE.md 한 파일로',
+      what: '안드레이 카파시가 지적한 AI 코딩의 흔한 실수(과한 코드, 추측, 범위 넘는 수정)를 막는 4가지 원칙을 Claude에게 항상 적용합니다. 가볍고 부작용이 적습니다.',
+      use: '설치만 하면 항상 적용됩니다.',
+      repo: 'https://github.com/multica-ai/andrej-karpathy-skills',
+      profiles: [], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'andrej-karpathy-skills', src: 'forrestchang/andrej-karpathy-skills', id: 'andrej-karpathy-skills@karpathy-skills' }],
+    },
+    {
+      no: 1, id: 'ponytail', name: 'Ponytail', cat: '코드 품질/비용 절감', tier: 'pick',
+      line: '불필요한 코드를 안 짜게 막아 주는 플러그인',
+      what: '코드를 쓰기 전에 “꼭 필요한가, 이미 있는 걸로 되나”를 먼저 따지게 합니다. 제작자 벤치마크 기준 코드 -53%, 토큰 -45%, 위험한 로직에 테스트가 붙는 비율 98%.',
+      use: '설치만 하면 코딩할 때 자동으로 적용됩니다.',
+      repo: 'https://github.com/DietrichGebert/ponytail',
+      profiles: ['dev', 'saver'], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'ponytail', src: 'DietrichGebert/ponytail', id: 'ponytail@ponytail' }],
+    },
+    {
+      no: 2, id: 'unslop', name: 'Unslop', cat: '디자인/UI', tier: 'pick',
+      line: 'AI 티 나는 UI를 깔끔하게 고쳐 주는 스킬',
+      what: '보라색 그라데이션, 글로우, 이모지 라벨, 들쑥날쑥한 여백 같은 “AI가 만든 티”를 찾아내고, 제품 성격에 맞는 디자인으로 고쳐 줍니다.',
+      use: '화면 작업 중에 /unslop 을 입력하세요.',
+      repo: 'https://github.com/heydamir/unslop',
+      profiles: ['dev'], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'unslop', src: 'heydamir/unslop', id: 'unslop@heydamir' }],
+    },
+    {
+      no: 3, id: 'egm', name: 'Elephant-Goldfish (EGM)', cat: '기획/검토', tier: 'pick',
+      line: '설계서를 쓰고 맥락 없는 AI가 검토',
+      what: '맥락을 다 아는 AI(코끼리)가 설계서를 쓰고, 이전 대화를 모르는 AI들(금붕어)이 초안만 보고 빈틈을 찾습니다. 혼자 기획할 때 놓치는 가정을 잡아 줍니다. Google 저장소.',
+      use: '설계나 기획을 시작할 때 EGM으로 명세서를 써 달라고 하세요. 설치 후 새 세션을 여세요.',
+      repo: 'https://github.com/google/elephant-goldfish-model',
+      profiles: ['plan', 'dev'], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'egm', src: 'google/elephant-goldfish-model', id: 'egm@egm' }],
+    },
+    {
+      no: 4, id: 'agent-reach', name: 'Agent Reach', cat: '리서치/인터넷 접근', tier: 'pick',
+      line: 'SNS·웹을 CLI 하나로 읽고 검색',
+      what: 'GitHub, YouTube, 웹 등을 Claude가 직접 읽고 검색하게 해 주는 CLI와 스킬 묶음입니다. 레딧·트위터·샤오홍슈 등은 선택 추가이고 일부는 로그인이 필요하거나 막힐 수 있습니다.',
+      use: '설치 뒤 agent-reach setup 이 채널 설정을 물어봅니다.',
+      repo: 'https://github.com/Panniantong/Agent-Reach',
+      profiles: ['research', 'marketing'], needs: ['uv'], flags: ['login'],
+      steps: [
+        { op: 'run', label: 'Agent Reach 설치 (uv tool)', sh: 'uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip', ps: 'uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip' },
+        { op: 'run', label: 'Agent Reach 초기 설정', sh: 'agent-reach setup', ps: 'agent-reach setup' },
+      ],
+      after: ['PyPI의 agent-reach 패키지는 이 프로젝트가 아닙니다. pip로 따로 설치하지 마세요.', '유튜브 음성→텍스트 등은 Groq/OpenAI 키가 필요합니다.'],
+    },
+    {
+      no: 6, id: 'higgsfield', name: 'Higgsfield', cat: '영상/이미지 생성', tier: 'pick',
+      line: '힉스필드 이미지·영상 생성을 Claude에서 호출',
+      what: 'Claude가 힉스필드의 이미지·영상 생성 모델을 직접 부릅니다. 유료 구독과 계정 로그인이 필요합니다.',
+      use: '“이 장면으로 5초 영상 만들어줘” 처럼 요청하세요.',
+      repo: 'https://higgsfield.ai/mcp',
+      profiles: ['creative'], needs: ['node'], flags: ['paid', 'login'],
+      steps: [
+        { op: 'run', label: 'Higgsfield CLI 설치', sh: 'npm i -g @higgsfield/cli', ps: "npm i -g '@higgsfield/cli'" },
+        { op: 'run', label: 'Higgsfield 로그인', sh: 'higgsfield auth login', ps: 'higgsfield auth login' },
+        { op: 'skills', args: 'higgsfield-ai/skills' },
+      ],
+      desktop: { connector: 'https://mcp.higgsfield.ai/mcp' },
+    },
+    {
+      no: 7, id: 'hyperframes', name: 'HyperFrames', cat: '영상 제작', tier: 'pick',
+      line: 'HTML로 영상을 쓰고 렌더링 (HeyGen)',
+      what: '영상을 HTML로 작성하고 렌더링하는 HeyGen의 오픈소스 도구입니다. 자막, 모션그래픽, 설명 영상을 코드로 만듭니다.',
+      use: '/hyperframes:hyperframes 로 호출합니다.',
+      repo: 'https://github.com/heygen-com/hyperframes',
+      profiles: ['creative'], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'hyperframes', src: 'heygen-com/hyperframes', id: 'hyperframes@hyperframes' }],
+    },
+    {
+      no: 8, id: 'blender-mcp', name: 'Blender MCP', cat: '3D/크리에이티브', tier: 'pick',
+      line: '블렌더(3D)를 말로 조작',
+      what: 'Claude가 블렌더에 연결돼 “빨간 정육면체를 만들고 조명을 추가해” 같은 말로 3D 작업을 합니다. 블렌더가 설치돼 있어야 하고, 블렌더 쪽 애드온 설정이 필요합니다.',
+      use: '블렌더를 연 상태에서 Claude에게 3D 작업을 요청하세요.',
+      repo: 'https://github.com/ahujasid/mcp-for-blender',
+      profiles: ['creative'], needs: ['uv'], flags: ['manual'],
+      steps: [{ op: 'mcp', name: 'blender', cmd: ['uvx', 'mcp-for-blender'] }],
+      desktop: { mcp: { command: 'uvx', args: ['mcp-for-blender'] } },
+      after: ['블렌더 애드온 설치·연결 방법은 저장소 README를 따르세요. 설치 후 Claude 앱을 완전히 껐다 켜세요.'],
+    },
+    {
+      no: 9, id: 'playwright-mcp', name: 'Playwright MCP', cat: '브라우저 자동화', tier: 'pick',
+      line: '실제 브라우저를 열어 클릭·입력·확인',
+      what: 'Claude가 진짜 브라우저를 열어 페이지를 클릭하고 입력하고 화면을 확인합니다. 내가 만든 웹사이트가 실제로 동작하는지 검사하거나 반복 웹 작업을 시킬 때 씁니다. 마이크로소프트 공식.',
+      use: '“localhost:3000 열어서 로그인 버튼 눌러보고 확인해줘” 처럼 요청하세요.',
+      repo: 'https://github.com/microsoft/playwright-mcp',
+      profiles: ['dev', 'research'], needs: ['node'], flags: [],
+      steps: [{ op: 'mcp', name: 'playwright', cmd: ['npx', '@playwright/mcp@latest'] }],
+      desktop: { mcp: { command: 'npx', args: ['@playwright/mcp@latest'] } },
+    },
+    {
+      no: 11, id: 'security-audit', name: 'Security Audit (Cloudflare)', cat: '보안', tier: 'pick',
+      line: '단계별 코드 보안 감사 스킬',
+      what: '여러 단계로 코드의 보안 취약점을 찾고, 검증된 결과만 남겨 줍니다. 배포 전에 한 번 돌려 보기 좋습니다. Cloudflare 제작.',
+      use: '“이 저장소 보안 감사해줘” 라고 요청하세요.',
+      repo: 'https://github.com/cloudflare/security-audit-skill',
+      profiles: ['dev'], needs: ['node'], flags: [],
+      steps: [{ op: 'skills', args: 'https://github.com/cloudflare/security-audit-skill --skill security-audit' }],
+    },
+    {
+      no: 12, id: 'graphify', name: 'Graphify', cat: '코드 이해', tier: 'pick',
+      line: '코드·문서를 질문 가능한 지식 그래프로',
+      what: '코드, 문서, PDF를 서로 연결된 지식 그래프로 바꿔 “이 함수는 어디서 쓰여?”, “이 문서들의 핵심 개념은?” 같은 질문에 답하게 합니다. 처음 보는 큰 코드베이스를 파악할 때 좋습니다.',
+      use: '폴더에서 /graphify . 을 입력하세요.',
+      repo: 'https://github.com/Graphify-Labs/graphify',
+      profiles: ['dev', 'plan', 'research'], needs: ['uv'], flags: [],
+      steps: [
+        { op: 'run', label: 'Graphify 설치 (패키지명 graphifyy)', sh: 'uv tool install graphifyy', ps: 'uv tool install graphifyy' },
+        { op: 'run', label: 'Graphify를 Claude에 연결', sh: 'graphify install', ps: 'graphify install' },
+      ],
+      after: ['Python 3.11.5~3.14 가 필요합니다.'],
+    },
+    {
+      no: 13, id: 'lemo-opuscar', name: 'Lemo Opuscar', cat: '영상 제작', tier: 'pick',
+      line: '영화 스타일 99종 영상 제작 스킬',
+      what: '코드로 만드는 영화 스타일 99가지(색감, 카메라 무빙, 타이틀 등)를 제공합니다. 짧은 영상에 분위기를 입힐 때 씁니다.',
+      use: '원하는 영화 스타일을 말하며 영상을 만들어 달라고 하세요.',
+      repo: 'https://github.com/lemomo-ai/lemo-opuscar',
+      profiles: ['creative'], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'lemo-opuscar', src: 'lemomo-ai/lemo-opuscar', id: 'lemo-opuscar@lemolab' }],
+    },
+    {
+      no: 14, id: 'last30days', name: 'Last 30 Days', cat: '리서치', tier: 'pick',
+      line: '최근 30일 이야기를 모아 요약',
+      what: '레딧, X, 유튜브, 해커뉴스, 웹에서 특정 주제의 최근 30일 이야기를 모아 요약합니다. 트렌드 파악, 경쟁사 동향, 콘텐츠 아이디어에 좋습니다.',
+      use: '/last30days 주제 로 호출합니다.',
+      repo: 'https://github.com/mvanhorn/last30days-skill',
+      profiles: ['research', 'marketing'], needs: ['node'], flags: [],
+      steps: [{ op: 'skills', args: 'mvanhorn/last30days-skill' }],
+      after: ['플러그인 방식과 npx skills 방식을 둘 다 설치하면 /last30days 가 중복됩니다. 이 도구는 npx skills 방식 하나만 씁니다.'],
+    },
+    {
+      no: 15, id: 'omniroute', name: 'OmniRoute', cat: 'AI 게이트웨이', tier: 'pick',
+      line: '여러 AI 제공사를 한 주소로 묶는 게이트웨이',
+      what: '여러 AI 회사와 무료 모델을 한 주소로 묶어 주는 서버입니다. 내 컴퓨터에서 따로 켜 두고 Claude Code에 연결합니다. 초보자에게는 필요하지 않습니다.',
+      use: '설치 뒤 터미널에서 omniroute 를 실행하고 API 키를 만든 다음 Claude에 연결하세요.',
+      repo: 'https://github.com/cheaper-inference/OmniRoute',
+      profiles: ['saver'], needs: ['node'], flags: ['server', 'terms', 'manual'],
+      steps: [{ op: 'run', label: 'OmniRoute 설치', sh: 'npm install -g omniroute', ps: 'npm install -g omniroute' }],
+      after: ['Node.js 22.22 이상이 필요합니다.', '서버 실행: omniroute', '연결: claude mcp add --transport http omniroute http://localhost:20128/api/mcp/stream --header "Authorization: Bearer <manage 권한 API 키>"'],
+    },
+    {
+      no: 16, id: 'ecc', name: 'Everything Claude Code (ECC)', cat: '올인원 세팅', tier: 'pick',
+      line: '스킬·에이전트·보안 규칙 올인원 세팅',
+      what: '스킬, 에이전트, 메모리, 보안 규칙을 한 번에 깔아 주는 대형 묶음입니다. 강력하지만 훅이 많이 들어오고 Superpowers 등과 역할이 겹칩니다. 다른 것과 섞기보다 이것 하나로 가고 싶을 때 고르세요.',
+      use: '설치 뒤 /plugin list 에 ecc@ecc 가 보이면 됩니다.',
+      repo: 'https://github.com/affaan-m/ECC',
+      profiles: [], needs: [], flags: ['hooks'],
+      overlaps: ['superpowers', 'claude-mem'],
+      steps: [{ op: 'plugin', name: 'ecc', src: 'affaan-m/ECC', id: 'ecc@ecc' }],
+    },
+    {
+      no: 17, id: 'mattpocock-skills', name: 'Matt Pocock Skills', cat: '개발 습관', tier: 'pick',
+      line: 'TypeScript 개발자의 실무 스킬 모음',
+      what: 'TypeScript 전문가 매트 포콕이 실제로 쓰는 개발 스킬 모음입니다. TypeScript·JavaScript 프로젝트에서 특히 좋습니다.',
+      use: '설치 후 setup-matt-pocock-skills 스킬을 한 번 실행하세요.',
+      repo: 'https://github.com/mattpocock/skills',
+      profiles: ['dev'], needs: [], flags: ['manual'],
+      steps: [{ op: 'plugin', name: 'mattpocock-skills', src: OFFICIAL, id: 'mattpocock-skills@claude-plugins-official' }],
+    },
+    {
+      no: 18, id: 'rea', name: 'REA (Reverse Engineer Anything)', cat: '리버스 엔지니어링', tier: 'pick',
+      line: '앱·바이너리를 AI로 분석하는 MCP',
+      what: '앱 동작부터 바이너리까지 AI로 분석합니다. 남의 소프트웨어 분석 도구라 라이선스·약관을 확인하고 학습용이나 내 제품에만 쓰세요.',
+      use: '설정 후 에이전트(Claude)를 재시작하세요.',
+      repo: 'https://github.com/morluto/rea',
+      profiles: ['reverse'], needs: ['node'], flags: ['terms'],
+      steps: [{ op: 'run', label: 'REA 설정', sh: 'npx -y rea-agents setup', ps: 'npx -y rea-agents setup' }],
+    },
+    {
+      no: 19, id: 'claude-seo', name: 'Claude SEO', cat: '마케팅/SEO', tier: 'pick',
+      line: '검색 최적화 점검 서브스킬 26개',
+      what: '웹사이트의 검색 최적화(SEO)를 점검하고 콘텐츠를 분석하는 서브스킬 26개 묶음입니다. 블로그, 쇼핑몰, 랜딩페이지 운영자에게 좋습니다.',
+      use: '설치 후 Claude Code에서 /seo setup 을 한 번 실행하세요.',
+      repo: 'https://github.com/AgriciDaniel/claude-seo',
+      profiles: ['marketing'], needs: [], flags: ['manual'],
+      steps: [{ op: 'plugin', name: 'claude-seo', src: 'AgriciDaniel/claude-seo', id: 'claude-seo@agricidaniel-claude-seo' }],
+      after: ['Claude Code에서 /seo setup 실행'],
+    },
+    {
+      no: 20, id: 'freellmapi', name: 'Free LLM API', cat: 'AI 게이트웨이', tier: 'pick',
+      line: '무료 AI 제공사를 /v1 주소 하나로',
+      what: '무료 AI 제공사 수십 곳을 한 주소로 묶어 주는 서버입니다. Docker가 필요하고 제공사마다 약관과 안정성이 다릅니다. 초보자에게는 필요하지 않습니다.',
+      use: '설치 뒤 통합 키를 받아 npx freellmapi setup-claude 로 연결합니다.',
+      repo: 'https://github.com/tashfeenahmed/freellmapi',
+      profiles: ['saver'], needs: ['docker'], flags: ['server', 'terms', 'remote', 'manual'],
+      steps: [{ op: 'run', label: 'Free LLM API 설치 (Docker)', sh: 'curl -fsSL https://freellmapi.co/install.sh | bash', ps: null, why: '설치 스크립트가 bash 전용입니다. WSL에서 설치하세요.' }],
+      after: ['연결: npx freellmapi setup-claude --url http://localhost:3001 --api-key <통합 키>'],
+    },
+    {
+      no: 22, id: 'remotion', name: 'Remotion Skills', cat: '영상 제작', tier: 'pick',
+      line: '리액트 영상 도구 Remotion용 스킬',
+      what: '리액트로 영상을 만드는 Remotion을 Claude가 잘 다루도록 돕는 스킬입니다. 데이터 기반 영상, 반복 템플릿 영상에 좋습니다.',
+      use: '새 영상 프로젝트는 npx create-video@latest --skills 로 시작해도 됩니다.',
+      repo: 'https://github.com/remotion-dev/skills',
+      profiles: ['creative'], needs: ['node'], flags: [],
+      steps: [{ op: 'skills', args: 'remotion-dev/skills' }],
+    },
+    {
+      no: 23, id: 'craft-anything', name: 'Craft Anything', cat: '리버스/제작', tier: 'pick',
+      line: '웹·앱·게임을 분석해 내 버전을 만드는 앱',
+      what: 'Claude 플러그인이 아니라 데스크톱 앱입니다. 웹·앱·게임이 어떻게 만들어졌는지 분석합니다. 자동 설치하지 않고 다운로드 페이지만 안내합니다.',
+      use: '릴리스 페이지에서 내 OS용 앱을 받으세요.',
+      repo: 'https://github.com/storytold/craft-anything',
+      profiles: ['reverse'], needs: [], flags: ['terms', 'manual'],
+      steps: [],
+      after: ['다운로드: https://github.com/storytold/craft-anything/releases/latest'],
+    },
+    {
+      no: 24, id: 'claude-mem', name: 'Claude-Mem', cat: '메모리', tier: 'pick',
+      line: '세션 기억을 저장해 다음에 불러옴',
+      what: '세션에서 한 일을 저장했다가 다음 세션에 자동으로 불러옵니다. 같은 프로젝트를 며칠씩 이어서 할 때 매번 설명하는 수고를 덜어 줍니다. 익명 사용 통계가 기본으로 켜져 있습니다.',
+      use: '설치만 하면 자동으로 기록·회상합니다.',
+      repo: 'https://github.com/thedotmack/claude-mem',
+      profiles: ['dev', 'plan'], needs: ['node'], flags: ['hooks'],
+      steps: [{ op: 'run', label: 'Claude-Mem 설치', sh: 'npx -y claude-mem install', ps: 'npx -y claude-mem install' }],
+      after: ['통계 끄기: npx claude-mem telemetry disable', 'npm install -g claude-mem 은 SDK만 설치하니 쓰지 마세요.'],
+    },
+    {
+      no: 25, id: 'caveman', name: 'Caveman', cat: '토큰 절약', tier: 'pick',
+      line: '짧은 말투로 답변을 줄여 토큰 절약',
+      what: 'Claude의 답변을 원시인처럼 아주 짧게 만들어 토큰(비용)을 아낍니다. 대신 설명이 줄어 초보자에게는 불친절할 수 있습니다.',
+      use: '설치하면 답변 말투가 짧아집니다. 필요 없을 때는 /plugin 에서 끄세요.',
+      repo: 'https://github.com/JuliusBrussee/caveman',
+      profiles: ['saver'], needs: [], flags: [],
+      steps: [{ op: 'plugin', name: 'caveman', src: 'JuliusBrussee/caveman', id: 'caveman@caveman' }],
+    },
+    {
+      no: 26, id: 'agency-agents', name: 'Agency Agents', cat: '에이전트 모음', tier: 'pick',
+      line: '직군별 AI 에이전트 모음',
+      what: '프런트엔드 개발자, 마케터, 디자이너 등 직군별 AI 에이전트 인격을 한꺼번에 추가합니다. “마케터 에이전트로 검토해줘” 처럼 역할을 나눠 맡길 수 있습니다.',
+      use: '설치 뒤 Claude Code의 /agents 에서 목록을 볼 수 있습니다.',
+      repo: 'https://github.com/msitarzewski/agency-agents',
+      profiles: ['biz', 'marketing'], needs: ['git'], flags: [],
+      steps: [{ op: 'run', label: 'Agency Agents 설치',
+        sh: 'tmp="$(mktemp -d)" && git clone --depth 1 https://github.com/msitarzewski/agency-agents "$tmp/agency-agents" && (cd "$tmp/agency-agents" && ./scripts/install.sh --tool claude-code)',
+        ps: null, why: '설치 스크립트가 bash 전용입니다. WSL에서 설치하거나 README의 수동 복사 방법을 쓰세요.' }],
+    },
+    {
+      no: 27, id: 'supabase-mcp', name: 'Supabase MCP', cat: '데이터베이스', tier: 'pick',
+      line: '슈파베이스 프로젝트를 읽고 관리하는 공식 MCP',
+      what: 'Claude가 내 Supabase 데이터베이스의 테이블을 읽고 마이그레이션을 만들고 관리합니다. Supabase를 쓰는 사람만 필요합니다. 데이터 권한이 크니 보안 안내를 먼저 읽으세요.',
+      use: '처음 쓸 때 Supabase 로그인 창이 뜹니다.',
+      repo: 'https://github.com/supabase/mcp',
+      profiles: [], needs: [], flags: ['login'],
+      steps: [{ op: 'mcphttp', name: 'supabase', url: 'https://mcp.supabase.com/mcp' }],
+      desktop: { connector: 'https://mcp.supabase.com/mcp' },
+    },
+    {
+      no: 28, id: 'replica', name: 'Replica', cat: '리버스/제작', tier: 'pick',
+      line: '앱을 분석·재현·테스트하는 스킬 11개',
+      what: '앱을 분석하고 재현하고 버그까지 테스트하는 스킬 11개입니다. 다른 서비스 복제에는 저작권·약관 문제가 있을 수 있습니다.',
+      use: '분석할 앱을 알려 주고 구조를 파악해 달라고 하세요.',
+      repo: 'https://github.com/Jakeschincariol/replica-skill',
+      profiles: ['reverse'], needs: ['python'], flags: ['terms'],
+      steps: [{ op: 'plugin', name: 'replica-skill', src: 'Jakeschincariol/replica-skill', id: 'replica-skill@replica-skill' }],
+    },
+    {
+      no: 29, id: 'instagram', name: 'Instagram Agent Skill', cat: 'SNS 운영', tier: 'pick',
+      line: '인스타 운영용 스킬 13개',
+      what: '릴스 훅 26종, 바이럴 리서치 등 인스타그램 운영을 돕는 스킬 13개입니다.',
+      use: '“이 주제로 릴스 훅 10개 뽑아줘” 처럼 요청하세요.',
+      repo: 'https://github.com/Jakeschincariol/instagram-agent-skill',
+      profiles: ['marketing'], needs: ['git'], flags: [],
+      steps: [{ op: 'clone', repo: 'https://github.com/Jakeschincariol/instagram-agent-skill.git', from: 'skills', match: 'ig-*', to: 'skills' }],
+    },
+    {
+      no: 30, id: 'founder-skill', name: 'Founder Skill', cat: '창업/사업', tier: 'pick',
+      line: '출시 전 사업 아이디어를 검증하는 스킬 11개',
+      what: '출시 전에 사업 아이디어를 여러 관점으로 검증해 줍니다. 실제 인물과 무관한 AI 시뮬레이션입니다.',
+      use: '아이디어를 설명하고 검증해 달라고 하세요.',
+      repo: 'https://github.com/Jakeschincariol/founder-skill',
+      profiles: ['biz', 'plan'], needs: ['python'], flags: [],
+      steps: [{ op: 'plugin', name: 'founder-skill', src: 'Jakeschincariol/founder-skill', id: 'founder-skill@founder-skill' }],
+    },
+    {
+      no: 31, id: 'career-ops', name: 'Career Ops', cat: '취업/커리어', tier: 'pick',
+      line: '채용 공고를 내 이력서와 점수로 비교',
+      what: '채용 공고를 모아 내 이력서와 1~5점으로 비교해 주는 구직 에이전트입니다. 구직 중일 때만 필요합니다.',
+      use: '구직용 폴더에서 career-ops init 을 실행해 시작하세요.',
+      repo: 'https://github.com/career-ops-hq/career-ops',
+      profiles: ['biz'], needs: ['node'], flags: ['manual'],
+      steps: [{ op: 'run', label: 'Career Ops 설치', sh: 'npm i -g @santifer/career-ops', ps: "npm i -g '@santifer/career-ops'" }],
+      after: ['구직용 폴더에서: npx @santifer/career-ops init', 'PDF 만들기용: npx playwright install chromium'],
+    },
+    {
+      no: 32, id: 'cli-anything', name: 'CLI-Anything', cat: '에이전트 도구화', tier: 'pick',
+      line: '어떤 소프트웨어든 AI용 CLI로 변환',
+      what: '여러 소프트웨어를 AI가 다룰 수 있는 명령줄 도구로 바꿔 주는 허브입니다. 여기서는 허브 안내 스킬을 설치합니다.',
+      use: '쓰고 싶은 프로그램을 말하면 맞는 CLI를 찾아 설치하도록 안내합니다.',
+      repo: 'https://github.com/HKUDS/CLI-Anything',
+      profiles: ['reverse'], needs: ['node'], flags: [],
+      steps: [{ op: 'skills', args: 'HKUDS/CLI-Anything --skill cli-hub-meta-skill' }],
+    },
+    {
+      no: 33, id: 'earshot', name: 'Earshot', cat: '오디오', tier: 'pick',
+      line: '말로 설명하면 효과음을 코드로 생성',
+      what: '“문이 삐걱 열리는 소리” 처럼 말로 설명하면 효과음을 코드로 만들어 줍니다. 게임, 앱, 영상 효과음에 씁니다.',
+      use: '원하는 소리를 설명하세요.',
+      repo: 'https://github.com/Leonxlnx/earshot',
+      profiles: ['creative'], needs: ['node', 'python'], flags: [],
+      steps: [
+        { op: 'skills', args: 'Leonxlnx/earshot' },
+        { op: 'run', label: 'Earshot 파이썬 패키지 (GitHub에서)',
+          sh: 'python3 -m pip install --user "earshot @ git+https://github.com/Leonxlnx/earshot"',
+          ps: 'python -m pip install --user "earshot @ git+https://github.com/Leonxlnx/earshot"' },
+      ],
+      after: ['PyPI의 earshot 은 다른 프로젝트입니다. 꼭 GitHub 주소로 설치하세요.'],
+    },
+    {
+      no: 34, id: 'reanimate', name: 'Reanimate', cat: '모션/애니메이션', tier: 'pick',
+      line: '화면 속 애니메이션을 분석해 재현',
+      what: '화면 녹화 속 애니메이션을 프레임 단위로 분석해 똑같이 움직이는 코드로 재현합니다. 저작권 있는 애니메이션 복제에는 주의하세요.',
+      use: '/reanimate 로 호출합니다.',
+      repo: 'https://github.com/NiazMorshed2007/reanimate',
+      profiles: ['creative', 'dev'], needs: ['node'], flags: ['terms'],
+      steps: [{ op: 'skills', args: 'NiazMorshed2007/reanimate' }],
+    },
+  ];
+
+  const CATALOG = { PROFILES, FLAGS, NEEDS, ITEMS, OFFICIAL, source: '클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)' };
+  if (typeof module === 'object' && module.exports) module.exports = CATALOG;
+  else root.CATALOG = CATALOG;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
