@@ -1,0 +1,84 @@
+standard: muninn.wings
+version: 3
+summary: 에이전트가 쓰는 자원(역할·스킬·플러그인·MCP·설정)과 프로젝트별 장비 세트의 기준. agent_settings가 따른다.
+
+resource_types: [role, skill, plugin, mcp, connector, model, hook, setting]
+flags:            # 고를 때 알아야 할 주의 표시
+  core: "기본 장비"
+  pick: "골라 쓰는 장비"
+  hooks: "훅을 설치함"
+  paid: "유료"
+  login: "로그인 필요"
+  terms: "약관 동의 필요"
+  remote: "외부 서버로 데이터가 나감"
+  server: "로컬 서버를 띄움"
+  manual: "수동 설치 단계 있음"
+record_as:
+  resource: "자원 하나 → kind=resource (type, name, good_for, flags)"
+  loadout: "프로젝트에 쓴 묶음 → kind=loadout (items, fit, profile, modes, result)"
+recommend_rule: "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선."
+
+# 원본과 경험의 역할 분담 (2026-12-06, 사용자 합의)
+source_of_truth:
+  standard: "무닌 이 파일 (자원 종류·표시·추천 규칙). 서비스 목록은 이 기준을 따른다."
+  list: "자원 목록의 원본은 각 서비스의 git (agent_settings: installer/catalog.js). 추가·수정·삭제 확정은 git PR로."
+  muninn: "무닌은 경험(써 보니 좋았던 조합, 실패 이유)을 쌓는 곳이자 제안이 들어오는 곳."
+sync_rule:
+  to_git: "무닌에서 state=asset(proven)이 된 resource·loadout의 추가·수정만 서비스의 sync가 git PR로 올린다."
+  removal: "도구를 빼는 일은 git에서 한다. 무닌은 해당 기록을 retired로 바꾸고 원본 링크를 남긴다."
+  link: "무닌의 resource 기록은 links에 git 원본 위치를 둔다 (rel=derived_from, basis=stated, 예: .../installer/catalog.js#id=<id>)."
+
+# ------------------------------------------------------------ v3 (2026-12-06): 작업 영역과 추천 규칙
+# agent_settings 임시 초안(draft-profiles.json, draft-rules.json)을 무닌 기준으로 옮김. 이제 원본은 여기.
+# profiles = 장비 세트(loadout)의 fit 어휘. 무닌 영역(area)과 이어 두어, 쓴 결과가 같은 영역의 기억과 연결되게 한다.
+# 무닌 영역: self, family, health, work, making, learning, money, expression (standards/memory 참고)
+profiles:
+  - {id: dev,       name: "웹·앱 개발",        hint: "코드를 짜고 고치고 테스트하는 일",       area: [making]}
+  - {id: plan,      name: "기획·설계",          hint: "명세서, 설계 리뷰, 문서 정리",           area: [making, work]}
+  - {id: research,  name: "리서치",             hint: "웹·SNS 정보 수집과 요약",                area: [learning]}
+  - {id: creative,  name: "영상·3D·사운드",      hint: "영상, 이미지, 3D, 효과음 제작",          area: [expression, making]}
+  - {id: marketing, name: "마케팅·SNS",          hint: "검색 최적화, 인스타 운영",               area: [expression, money]}
+  - {id: biz,       name: "창업·커리어",         hint: "사업 검증, 구직, 직군별 에이전트",       area: [money, work]}
+  - {id: reverse,   name: "분석·리버스 (고급)",  hint: "남의 앱·바이너리 분석. 약관 주의",       area: [making], flags: [terms], needs_reason: true}
+
+# 모드 = 어떤 작업 영역에도 겹쳐 켜는 방식. 작업의 종류가 아니라 제약이라 profiles와 분리했다.
+modes:
+  - {id: saver, name: "비용·토큰 절약", hint: "답변과 코드를 줄여 비용 절감"}
+
+recommend:
+  # 우선순위: 1) 무닌 경험(같은 fit에서 state=asset인 resource, 결과가 좋았던 loadout) 2) 아래 signals 3) keywords.
+  # signals·keywords는 경험이 없을 때의 출발점이다. 경험과 부딪히면 경험이 이긴다.
+  # items는 서비스 목록(agent_settings installer/catalog.js)의 id. 목록에 없는 id는 무시한다.
+  # if 형식: 적힌 키를 모두 만족, any는 하나만 만족. 키: deps(package.json 의존성 이름 정규식), exts+min(확장자 파일 수),
+  #   names(있어야 할 파일·폴더, 폴더는 끝에 /), python(requirements/pyproject 존재), minFiles(전체 파일 수), docsHeavy(문서가 코드보다 많고 10개 이상).
+  signals:
+    - {"why": "소스 코드가 있음", "profiles": ["dev"], "items": ["ponytail", "security-audit"], "if": {"any": [{"deps": "."}, {"python": true}, {"exts": [".js", ".ts", ".tsx", ".jsx", ".py", ".go", ".rs", ".java", ".kt", ".swift", ".rb", ".php", ".cs"], "min": 5}]}}
+    - {"why": "웹 화면 코드가 있음", "profiles": ["dev"], "items": ["playwright-mcp", "unslop"], "if": {"any": [{"deps": "^(react|next|vue|nuxt|svelte|@sveltejs/kit|vite|astro|@angular/core|solid-js)$"}, {"exts": [".html", ".css", ".tsx", ".jsx", ".vue", ".svelte"], "min": 3}]}}
+    - {"why": "TypeScript 프로젝트", "items": ["mattpocock-skills"], "if": {"any": [{"names": ["tsconfig.json"]}, {"deps": "^typescript$"}]}}
+    - {"why": "Playwright를 이미 씀", "items": ["playwright-mcp"], "if": {"deps": "playwright"}}
+    - {"why": "Supabase를 씀", "items": ["supabase-mcp"], "if": {"any": [{"deps": "supabase"}, {"names": ["supabase/"]}]}}
+    - {"why": "Remotion 영상 프로젝트", "profiles": ["creative"], "items": ["remotion"], "if": {"deps": "remotion"}}
+    - {"why": "블렌더 파일(.blend)이 있음", "profiles": ["creative"], "items": ["blender-mcp"], "if": {"exts": [".blend"], "min": 1}}
+    - {"why": "영상 파일이 있음", "profiles": ["creative"], "items": ["hyperframes"], "if": {"exts": [".mp4", ".mov", ".webm", ".mkv"], "min": 1}}
+    - {"why": "오디오 파일이 여러 개 있음", "profiles": ["creative"], "items": ["earshot"], "if": {"exts": [".wav", ".mp3", ".ogg"], "min": 3}}
+    - {"why": "파일이 많음", "items": ["graphify", "claude-mem"], "if": {"minFiles": 300}}
+    - {"why": "문서 위주 폴더", "profiles": ["plan"], "items": ["egm", "graphify"], "if": {"docsHeavy": true}}
+  # keywords: 목표 문장에 맞으면 profile(또는 mode)과 items를 제안. 위에서부터 처음 맞는 것 모두.
+  keywords:
+    - {"pattern": "설계|기획|명세|스펙|spec|design doc|prd", "profile": "plan", "items": ["egm"]}
+    - {"pattern": "리서치|조사|트렌드|research|trend|뉴스", "profile": "research", "items": ["last30days", "agent-reach"]}
+    - {"pattern": "영상|비디오|video|애니메이션|animation|모션|3d|블렌더|blender|효과음|sound", "profile": "creative", "items": []}
+    - {"pattern": "seo|검색 최적화|마케팅|marketing|블로그|blog|랜딩", "profile": "marketing", "items": ["claude-seo"]}
+    - {"pattern": "인스타|instagram|릴스|reels|sns", "profile": "marketing", "items": ["instagram"]}
+    - {"pattern": "창업|스타트업|startup|사업|비즈니스|business|아이디어 검증", "profile": "biz", "items": ["founder-skill"]}
+    - {"pattern": "이력서|구직|채용|취업|resume|job", "profile": "biz", "items": ["career-ops"]}
+    - {"pattern": "토큰|비용|cost|token|절약", "items": ["caveman"], "mode": "saver"}
+    - {"pattern": "리버스|reverse|바이너리|binary|분석해서 재현|clone", "profile": "reverse", "items": []}
+    - {"pattern": "웹|앱|개발|코딩|프론트|백엔드|페이지|사이트|api|web|app|site|frontend|backend", "profile": "dev", "items": []}
+  # overlaps: 같이 넣으면 역할이 겹치는 쌍. 둘 다 고르면 note를 보여 주고 하나를 고르게 한다.
+  overlaps:
+    - {"items": ["ecc", "superpowers"], "note": "ECC는 Superpowers와 역할이 겹칩니다. 둘 중 하나만 쓰는 편이 깔끔합니다."}
+    - {"items": ["ecc", "claude-mem"], "note": "ECC는 Claude-Mem과 메모리 기능이 겹칩니다."}
+    - {"items": ["omniroute", "freellmapi"], "note": "OmniRoute와 Free LLM API는 둘 다 AI 게이트웨이입니다. 하나만 고르세요."}
+  # riskyFlags: 이 표시가 있는 항목은 넣는 이유를 받아야 한다(위 flags 중 일부). 이유는 loadout 기록의 fit/why에 남긴다.
+  riskyFlags: ["hooks", "paid", "terms", "server", "remote"]

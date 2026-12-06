@@ -3,9 +3,12 @@
  *   generate({ os, code, desktop, scope, ids }, CATALOG)
  *     os      'windows' | 'mac' | 'linux' | 'wsl'
  *     code    Claude Code(터미널·Desktop Code 탭·IDE 공통)에 설치할지
- *     desktop Claude Desktop 채팅 앱에 MCP를 붙일지 (windows, mac만)
+ *     desktop Claude Desktop 채팅 앱에도 붙일지 (windows, mac, wsl). MCP는 설정 파일에 넣고,
+ *             원격 MCP는 mcp-remote 로 다리 놓고, 스킬은 업로드용 zip 을 만듭니다.
+ *             wsl 이면 WSL 안에 설치한 MCP를 wsl.exe 로 감싸 Windows Desktop 설정에 넣습니다.
  *     scope   'user'(내 모든 프로젝트) | 'project'(지금 폴더만)
  *     ids     설치할 항목 id 목록
+ *     agent   true 면 에이전트가 실행하는 모드: 묻는 단계·로그인 단계는 빼고 안내로 돌림
  *   반환: { shell, filename, script, paste, runHint, items, skipped, notes, needs }
  */
 (function (root) {
@@ -14,7 +17,7 @@
   function plan(opts, CAT) {
     const os = opts.os;
     const win = os === 'windows';
-    const desktopOk = os === 'windows' || os === 'mac';
+    const desktopOk = os === 'windows' || os === 'mac' || os === 'wsl';
     const desktop = !!opts.desktop && desktopOk;
     const code = !!opts.code;
     const chosen = CAT.ITEMS.filter((it) => opts.ids.includes(it.id));
@@ -23,13 +26,15 @@
     const notes = [];
     const needs = new Set();
     for (const it of chosen) {
-      const codeSteps = code ? it.steps.filter((s) => !(win && s.op === 'run' && s.ps === null)) : [];
+      const agentOnly = (s) => opts.agent && s.op === 'run' && s.interactive;
+      const codeSteps = code ? it.steps.filter((s) => !(win && s.op === 'run' && s.ps === null) && !agentOnly(s)) : [];
+      if (code) it.steps.filter(agentOnly).forEach((s) => notes.push(`${it.name}: 터미널에서 직접 실행 → ${win ? s.ps : s.sh}`));
       const blocked = code ? it.steps.filter((s) => win && s.op === 'run' && s.ps === null) : [];
-      const dMcp = desktop && it.desktop && it.desktop.mcp;
-      const dConn = desktop && it.desktop && it.desktop.connector;
+      const dMcp = desktop && deskMcp(it);
+      const dConn = false;
       if (blocked.length) skipped.push({ id: it.id, name: it.name, why: blocked[0].why || 'Windows에서는 자동 설치할 수 없습니다.' });
       else if (code && it.steps.length === 0) skipped.push({ id: it.id, name: it.name, why: '자동 설치 대상이 아닙니다. 아래 안내를 따르세요.' });
-      else if (!code && !it.desktop) skipped.push({ id: it.id, name: it.name, why: 'Claude Desktop 채팅에는 붙일 수 없는 항목입니다. Claude Code를 같이 선택하면 Desktop의 Code 탭에서 쓸 수 있습니다.' });
+      else if (!code && !it.desktop) skipped.push({ id: it.id, name: it.name, why: 'Desktop 채팅에는 MCP와 스킬만 붙일 수 있습니다. Claude Code를 같이 고르면 Desktop의 Code 탭에서 쓸 수 있고, 스킬은 채팅용 업로드 파일도 만들어 드립니다.' });
       const useCode = blocked.length === 0 && codeSteps.length > 0;
       if (!useCode && !dMcp && !dConn) {
         if (it.after && (code || it.desktop)) notes.push(...it.after.map((a) => `${it.name}: ${a}`));
@@ -37,7 +42,7 @@
       }
       const itNeeds = new Set(useCode ? it.needs : []);
       if (dMcp) {
-        const c = it.desktop.mcp.command;
+        const c = dMcp.command;
         if (c === 'npx') itNeeds.add('node');
         if (c === 'uvx') itNeeds.add('uv');
       }
@@ -45,11 +50,26 @@
       if (useCode && codeSteps.some((s) => s.op === 'clone')) itNeeds.add('git');
       itNeeds.forEach((n) => needs.add(n));
       items.push({ it, steps: useCode ? codeSteps : [], dMcp, dConn, needs: [...itNeeds] });
-      if (dConn) notes.push(`${it.name}: Claude Desktop → 설정 → 커넥터 → 커스텀 커넥터 추가 → ${it.desktop.connector}`);
+      if (dMcp && os === 'wsl' && it.desktop.wslNote) notes.push(`${it.name} (Desktop 채팅): ${it.desktop.wslNote}`);
+      if (dMcp && it.desktop.connector) notes.push(`${it.name}: Desktop 채팅에서 처음 쓸 때 브라우저 로그인 창이 뜹니다 (mcp-remote 로 연결). 공식 커스텀 커넥터(설정 → 커넥터 → ${it.desktop.connector})로 따로 추가하면 중복되니 하나만 쓰세요.`);
       if (useCode && it.after) notes.push(...it.after.map((a) => `${it.name}: ${a}`));
     }
-    return { os, win, code, desktop, desktopOk, scope: opts.scope === 'project' ? 'project' : 'user', items, skipped, notes, needs: [...needs] };
+    const skillZip = desktop && code && items.some((x) => x.steps.some((s) => s.op === 'skills' || (s.op === 'clone' && s.to === 'skills')));
+    if (skillZip) notes.push(`Desktop 채팅에서도 스킬을 쓰려면: Desktop 앱 → 사용자 지정(Customize) → 스킬 → + → 스킬 업로드 에서 바탕화면 "${SKILL_DIR}" 폴더의 zip 을 올리세요 (코드 실행이 켜져 있어야 함). 올린 스킬은 같은 계정의 Claude Code에도 동기화되어 두 번 보일 수 있습니다. 싫으면 Claude Code 설정에 "syncClaudeAiSkills": false.`);
+    if (os === 'wsl' && code) notes.push('Desktop 앱 Code 탭에서 쓰려면 환경 선택에서 WSL의 배포판을 고르세요. 여기서 설치한 스킬·MCP는 그 세션에서 쓰이지만, 플러그인은 Desktop의 WSL 세션에서 지원되지 않습니다. 플러그인까지 쓰려면 Windows용으로도 한 번 설치하세요.');
+    if (os === 'wsl' && desktop && items.some((x) => x.dMcp)) notes.push('Desktop 채팅의 MCP는 WSL 안의 것을 wsl.exe 로 불러 씁니다. WSL에서 node·uv 를 지우거나 옮기면 다시 실행하세요.');
+    return { os, win, code, desktop, desktopOk, skillZip, agent: !!opts.agent, scope: opts.scope === 'project' ? 'project' : 'user', items, skipped, notes, needs: [...needs] };
   }
+
+  const SKILL_DIR = 'Claude 스킬 업로드';
+  // Desktop 채팅용 MCP. 원격(HTTP) MCP는 mcp-remote 로 stdio 다리를 놓습니다.
+  function deskMcp(it) {
+    if (!it.desktop) return null;
+    if (it.desktop.mcp) return it.desktop.mcp;
+    if (it.desktop.connector) return { command: 'npx', args: ['-y', 'mcp-remote', it.desktop.connector] };
+    return null;
+  }
+  const deskName = (x) => (x.it.steps.find((s) => s.op === 'mcp' || s.op === 'mcphttp') || {}).name || x.it.id;
 
   /* ---------- 공통 유틸 ---------- */
   const shq = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
@@ -93,7 +113,7 @@
       L.push('# 1. Claude Code 확인');
       L.push('if ! have claude; then');
       L.push('  printf "%sClaude Code(claude 명령)가 없습니다.%s\\n" "$Y" "$N"');
-      L.push('  if ask "공식 설치 스크립트로 지금 설치할까요?"; then curl -fsSL https://claude.ai/install.sh | bash; export PATH="$HOME/.local/bin:$PATH"; fi');
+      if (!p.agent) L.push('  if ask "공식 설치 스크립트로 지금 설치할까요?"; then curl -fsSL https://claude.ai/install.sh | bash; export PATH="$HOME/.local/bin:$PATH"; fi');
       L.push('fi');
       L.push('if have claude; then CLAUDE_OK=1; echo "Claude Code: $(claude --version 2>/dev/null | head -1)"; else CLAUDE_OK=0; printf "%sClaude Code 없이 진행합니다. 플러그인·MCP 항목은 건너뜁니다.%s\\n" "$R" "$N"; fi');
       if (usesPlugin(p)) {
@@ -128,12 +148,46 @@
     if (dm.length) {
       L.push('');
       L.push('# 3. Claude Desktop 채팅 앱에 MCP 추가 (기존 설정은 .bak 으로 백업)');
-      L.push('CFG="$HOME/Library/Application Support/Claude/claude_desktop_config.json"');
+      if (p.os === 'wsl') {
+        L.push('# WSL 안에 설치한 MCP를 Windows 쪽 Desktop 설정에 wsl.exe 로 감싸 넣습니다');
+        L.push('winenv() { cmd.exe /c "echo %$1%" 2>/dev/null | tr -d \'\\r\'; }');
+        L.push('CFGS=(); if have cmd.exe && have wslpath; then WA="$(wslpath "$(winenv APPDATA)" 2>/dev/null)"; WL="$(wslpath "$(winenv LOCALAPPDATA)" 2>/dev/null)"; [ -n "$WA" ] && CFGS+=("$WA/Claude/claude_desktop_config.json"); for d in "$WL"/Packages/Claude_*; do [ -d "$d" ] && CFGS+=("$d/LocalCache/Roaming/Claude/claude_desktop_config.json"); done; fi');
+        L.push('export WRAP=wsl WSL_TOOLPATH="$(for t in npx uvx node; do command -v $t >/dev/null 2>&1 && dirname "$(command -v $t)"; done | sort -u | paste -sd: -):$HOME/.local/bin"');
+      } else {
+        L.push('CFGS=("$HOME/Library/Application Support/Claude/claude_desktop_config.json")');
+      }
       const servers = {};
-      dm.forEach((x) => { servers[x.it.steps.find((s) => s.op === 'mcp')?.name || x.it.id] = x.it.desktop.mcp; });
+      dm.forEach((x) => { servers[deskName(x)] = { command: x.dMcp.command, args: x.dMcp.args }; });
       L.push(`SERVERS=${shq(JSON.stringify(servers))}`);
-      L.push('desktop_merge() { mkdir -p "$(dirname "$CFG")"; [ -f "$CFG" ] && cp "$CFG" "$CFG.bak"; CFG="$CFG" SERVERS="$SERVERS" node -e \'const fs=require("fs"),f=process.env.CFG;let c={};try{c=JSON.parse(fs.readFileSync(f,"utf8")||"{}")}catch(e){if(fs.existsSync(f))throw e}c.mcpServers=Object.assign(c.mcpServers||{},JSON.parse(process.env.SERVERS));fs.writeFileSync(f,JSON.stringify(c,null,2));console.log("  저장: "+f)\'; }');
+      L.push('MERGE_JS="$(mktemp)"');
+      L.push("cat > \"$MERGE_JS\" <<'MERGE_JS_EOF'");
+      L.push('const fs = require("fs"), f = process.env.CFG;');
+      L.push('let c = {};');
+      L.push('try { c = JSON.parse(fs.readFileSync(f, "utf8") || "{}"); } catch (e) { if (fs.existsSync(f)) throw e; }');
+      L.push('const s = JSON.parse(process.env.SERVERS);');
+      L.push('if (process.env.WRAP === "wsl") {');
+      L.push('  const q = (a) => "\'" + String(a).replace(/\'/g, "\'\\\\\'\'") + "\'";');
+      L.push('  const d = process.env.WSL_DISTRO_NAME;');
+      L.push('  for (const k of Object.keys(s)) {');
+      L.push('    const m = s[k];');
+      L.push('    s[k] = { command: "wsl.exe", args: [...(d ? ["-d", d] : []), "--", "bash", "-lc", "export PATH=" + q(process.env.WSL_TOOLPATH) + ":\\"$PATH\\"; exec " + [m.command, ...m.args].map(q).join(" ")] };');
+      L.push('  }');
+      L.push('}');
+      L.push('c.mcpServers = Object.assign(c.mcpServers || {}, s);');
+      L.push('fs.writeFileSync(f, JSON.stringify(c, null, 2));');
+      L.push('console.log("  저장: " + f);');
+      L.push('MERGE_JS_EOF');
+      L.push('desktop_merge() { [ ${#CFGS[@]} -gt 0 ] || { echo "  Claude Desktop 설정 위치를 찾지 못했습니다"; return 1; }; local f; for f in "${CFGS[@]}"; do mkdir -p "$(dirname "$f")" && { [ ! -f "$f" ] || cp "$f" "$f.bak"; } && CFG="$f" SERVERS="$SERVERS" node "$MERGE_JS" || return 1; done; }');
       L.push('if have node; then step "Claude Desktop MCP 설정" desktop_merge; else skip "Claude Desktop MCP 설정" "Node.js 필요"; fi');
+    }
+    if (p.skillZip) {
+      L.push('');
+      L.push('# 3-1. Desktop 채팅에 올릴 스킬 zip 만들기');
+      L.push(`SK_DIR=${g ? '"$HOME/.claude/skills"' : '"$PWD/.claude/skills"'}`);
+      if (p.os === 'wsl') L.push(`DESK="$(wslpath "$(powershell.exe -NoProfile -Command '[Environment]::GetFolderPath("Desktop")' 2>/dev/null | tr -d '\\r')" 2>/dev/null)"; [ -d "$DESK" ] || DESK="$HOME"; ZIP_OUT="$DESK/${SKILL_DIR}"`);
+      else L.push(`ZIP_OUT="$HOME/Desktop/${SKILL_DIR}"`);
+      L.push('skill_zips() { [ -d "$SK_DIR" ] || return 1; mkdir -p "$ZIP_OUT" || return 1; local d n=0; for d in "$SK_DIR"/*/; do d="${d%/}"; [ -f "$d/SKILL.md" ] || continue; if have python3; then python3 -c \'import shutil,sys,os; shutil.make_archive(os.path.join(sys.argv[2], os.path.basename(sys.argv[1])), "zip", os.path.dirname(sys.argv[1]), os.path.basename(sys.argv[1]))\' "$d" "$ZIP_OUT" || return 1; elif have zip; then (cd "$SK_DIR" && zip -qr "$ZIP_OUT/$(basename "$d").zip" "$(basename "$d")") || return 1; else echo "  python3 나 zip 이 필요합니다"; return 1; fi; n=$((n+1)); done; echo "  $n 개 저장: $ZIP_OUT"; }');
+      L.push('step "Desktop 채팅용 스킬 zip" skill_zips');
     }
     L.push('');
     L.push('# 4. 결과');
@@ -142,6 +196,7 @@
     L.push('for x in "${FAIL[@]+"${FAIL[@]}"}"; do printf "%s  실패%s  %s\\n" "$R" "$N" "$x"; done');
     L.push('for x in "${SKIP[@]+"${SKIP[@]}"}"; do printf "%s  건너뜀%s %s\\n" "$Y" "$N" "$x"; done');
     L.push(...afterLinesSh(p));
+    L.push('[ ${#FAIL[@]} -eq 0 ]');
     return L.join('\n') + '\n';
   }
 
@@ -200,8 +255,10 @@
       L.push('# 1. Claude Code 확인');
       L.push('if (-not (Have claude)) {');
       L.push('  Write-Host "Claude Code(claude 명령)가 없습니다." -ForegroundColor Yellow');
-      L.push("  $a = Read-Host '공식 설치 스크립트로 지금 설치할까요? [y/N]'");
-      L.push("  if ($a -match '^[Yy]') { irm https://claude.ai/install.ps1 | iex; Add-UserPath }");
+      if (!p.agent) {
+        L.push("  $a = Read-Host '공식 설치 스크립트로 지금 설치할까요? [y/N]'");
+        L.push("  if ($a -match '^[Yy]') { irm https://claude.ai/install.ps1 | iex; Add-UserPath }");
+      }
       L.push('}');
       L.push('$ClaudeOk = Have claude');
       L.push('if ($ClaudeOk) { Write-Host ("Claude Code: " + (claude --version | Select-Object -First 1)) } else { Write-Host "Claude Code 없이 진행합니다. 플러그인·MCP 항목은 건너뜁니다." -ForegroundColor Red }');
@@ -254,8 +311,8 @@
       L.push('  if (-not $cfg) { $cfg = New-Object PSObject }');
       L.push("  if (-not $cfg.PSObject.Properties['mcpServers']) { $cfg | Add-Member -NotePropertyName mcpServers -NotePropertyValue (New-Object PSObject) }");
       for (const x of dm) {
-        const name = x.it.steps.find((s) => s.op === 'mcp')?.name || x.it.id;
-        const m = x.it.desktop.mcp;
+        const name = deskName(x);
+        const m = x.dMcp;
         const command = m.command === 'npx' ? 'cmd' : m.command;
         const args = m.command === 'npx' ? ['/c', 'npx', ...m.args] : m.args;
         L.push(`  $cfg.mcpServers | Add-Member -Force -NotePropertyName ${psq(name)} -NotePropertyValue ([pscustomobject]@{ command = ${psq(command)}; args = @(${args.map(psq).join(',')}) })`);
@@ -267,10 +324,17 @@
       L.push('$paths = @(Join-Path $env:APPDATA "Claude\\claude_desktop_config.json")');
       L.push('# Microsoft Store 판은 설정이 패키지 폴더에 있습니다');
       L.push('Get-ChildItem (Join-Path $env:LOCALAPPDATA "Packages") -Directory -Filter "Claude_*" -ErrorAction SilentlyContinue | ForEach-Object { $paths += (Join-Path $_.FullName "LocalCache\\Roaming\\Claude\\claude_desktop_config.json") }');
-      const n = dm.some((x) => x.it.desktop.mcp.command === 'npx') ? "'node'" : '';
-      const u = dm.some((x) => x.it.desktop.mcp.command === 'uvx') ? "'uv'" : '';
+      const n = dm.some((x) => x.dMcp.command === 'npx') ? "'node'" : '';
+      const u = dm.some((x) => x.dMcp.command === 'uvx') ? "'uv'" : '';
       const nl = [n, u].filter(Boolean).join(',');
       L.push(`if (Need @(${nl})) { Step "Claude Desktop MCP 설정" { foreach ($p in $paths) { Merge-DesktopConfig $p } } } else { Skip "Claude Desktop MCP 설정" "$($script:Missing) 필요" }`);
+    }
+    if (p.skillZip) {
+      L.push('');
+      L.push('# 3-1. Desktop 채팅에 올릴 스킬 zip 만들기');
+      L.push(`$SkDir = ${g ? '"$env:USERPROFILE\\.claude\\skills"' : '"$PWD\\.claude\\skills"'}`);
+      L.push(`$ZipOut = Join-Path ([Environment]::GetFolderPath('Desktop')) ${psq(SKILL_DIR)}`);
+      L.push('Step "Desktop 채팅용 스킬 zip" { if (-not (Test-Path $SkDir)) { throw "스킬 폴더 없음" }; New-Item -ItemType Directory -Force -Path $ZipOut | Out-Null; $n = 0; Get-ChildItem $SkDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName \'SKILL.md\') } | ForEach-Object { Compress-Archive -Path $_.FullName -DestinationPath (Join-Path $ZipOut ($_.Name + \'.zip\')) -Force; $n++ }; Write-Host "  $n 개 저장: $ZipOut" }');
     }
     L.push('');
     L.push('# 4. 결과');
@@ -283,7 +347,8 @@
       L.push('Write-Host "`n다음에 할 일" -ForegroundColor White');
       a.forEach((t) => L.push(`Write-Host ${psq('  - ' + t)}`));
     }
-    L.push('Read-Host "`n엔터를 누르면 창을 닫습니다" | Out-Null');
+    if (!p.agent) L.push('Read-Host "`n엔터를 누르면 창을 닫습니다" | Out-Null');
+    L.push('if ($Fail.Count -gt 0) { exit 1 }');
     return L.join('\r\n') + '\r\n';
   }
 
