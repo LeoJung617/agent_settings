@@ -20,7 +20,7 @@ node CLI list --json
 
 - `recommend` 는 파일 구성과 키워드로 기본 추천을 근거와 함께 줍니다.
 - `list` 의 `what`, `flags`, `profiles` 를 읽고 **직접 판단해서** 더하거나 뺍니다. 추천기는 단순 규칙이라 목적을 다 알지 못합니다.
-- 2nd brain(self-assetizer 커넥터, `get_guides` 도구)에 접근할 수 있으면 프로젝트에 맞는 도메인과 `common` 으로 `get_guides` 를 불러, 세팅 관련 항목(kind: mcp, skill, config)을 카탈로그보다 우선해 반영합니다. proven 은 그대로 따르고, candidate 는 근거가 맞을 때만 씁니다. 카탈로그에 없는 항목이면 설치 명령을 2nd brain 내용에서 그대로 가져오고, 지어내지 않습니다.
+- 기준은 저장소 카탈로그(`list`, `recommend`)가 원본입니다. 2nd brain(self-assetizer 커넥터, `get_guides` 도구)에 접근할 수 있으면 프로젝트에 맞는 도메인과 `common` 으로 `get_guides` 를 불러 세팅 관련 경험(잘 맞은 조합, 설치 실패 원인)을 판단에 참고합니다. 카탈로그를 덮어쓰지는 않습니다. 카탈로그에 없는 도구를 2nd brain 이 proven 으로 권하면, 설치하지 말고 "카탈로그에 없는 제안" 으로 사용자에게 따로 보여 줍니다.
 - 판단 원칙
   - 공통 필수(`tier: core`) 3개는 특별한 이유가 없으면 넣습니다.
   - `hooks`, `paid`, `terms`, `server`, `remote` 배지가 있는 항목은 목적에 분명히 필요할 때만 넣고, 넣으면 이유를 말합니다.
