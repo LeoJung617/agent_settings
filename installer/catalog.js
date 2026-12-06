@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
- * 데이터 버전: dfffb580e5a4
+ * 데이터 버전: 5d8dd8e96dfe
  */
 (function (root) {
   const CATALOG = {
@@ -8,42 +8,73 @@
       {
         "id": "dev",
         "name": "웹·앱 개발",
-        "hint": "코드를 짜고 고치고 테스트하는 일"
+        "hint": "코드를 짜고 고치고 테스트하는 일",
+        "area": [
+          "making"
+        ]
       },
       {
         "id": "plan",
         "name": "기획·설계",
-        "hint": "명세서, 설계 리뷰, 문서 정리"
+        "hint": "명세서, 설계 리뷰, 문서 정리",
+        "area": [
+          "making",
+          "work"
+        ]
       },
       {
         "id": "research",
         "name": "리서치",
-        "hint": "웹·SNS 정보 수집과 요약"
+        "hint": "웹·SNS 정보 수집과 요약",
+        "area": [
+          "learning"
+        ]
       },
       {
         "id": "creative",
         "name": "영상·3D·사운드",
-        "hint": "영상, 이미지, 3D, 효과음 제작"
+        "hint": "영상, 이미지, 3D, 효과음 제작",
+        "area": [
+          "expression",
+          "making"
+        ]
       },
       {
         "id": "marketing",
         "name": "마케팅·SNS",
-        "hint": "검색 최적화, 인스타 운영"
+        "hint": "검색 최적화, 인스타 운영",
+        "area": [
+          "expression",
+          "money"
+        ]
       },
       {
         "id": "biz",
         "name": "창업·커리어",
-        "hint": "사업 검증, 구직, 직군별 에이전트"
-      },
-      {
-        "id": "saver",
-        "name": "비용·토큰 절약",
-        "hint": "답변과 코드를 줄여 비용 절감"
+        "hint": "사업 검증, 구직, 직군별 에이전트",
+        "area": [
+          "money",
+          "work"
+        ]
       },
       {
         "id": "reverse",
         "name": "분석·리버스 (고급)",
-        "hint": "남의 앱·바이너리 분석. 약관 주의"
+        "hint": "남의 앱·바이너리 분석. 약관 주의",
+        "area": [
+          "making"
+        ],
+        "flags": [
+          "terms"
+        ],
+        "needs_reason": true
+      }
+    ],
+    "MODES": [
+      {
+        "id": "saver",
+        "name": "비용·토큰 절약",
+        "hint": "답변과 코드를 줄여 비용 절감"
       }
     ],
     "FLAGS": {
@@ -179,7 +210,9 @@
         "use": "설치만 하면 코딩할 때 자동으로 적용됩니다.",
         "repo": "https://github.com/DietrichGebert/ponytail",
         "profiles": [
-          "dev",
+          "dev"
+        ],
+        "modes": [
           "saver"
         ],
         "needs": [],
@@ -565,7 +598,8 @@
         "what": "여러 AI 회사와 무료 모델을 한 주소로 묶어 주는 서버입니다. 내 컴퓨터에서 따로 켜 두고 Claude Code에 연결합니다. 초보자에게는 필요하지 않습니다.",
         "use": "설치 뒤 터미널에서 omniroute 를 실행하고 API 키를 만든 다음 Claude에 연결하세요.",
         "repo": "https://github.com/cheaper-inference/OmniRoute",
-        "profiles": [
+        "profiles": [],
+        "modes": [
           "saver"
         ],
         "needs": [
@@ -713,7 +747,8 @@
         "what": "무료 AI 제공사 수십 곳을 한 주소로 묶어 주는 서버입니다. Docker가 필요하고 제공사마다 약관과 안정성이 다릅니다. 초보자에게는 필요하지 않습니다.",
         "use": "설치 뒤 통합 키를 받아 npx freellmapi setup-claude 로 연결합니다.",
         "repo": "https://github.com/tashfeenahmed/freellmapi",
-        "profiles": [
+        "profiles": [],
+        "modes": [
           "saver"
         ],
         "needs": [
@@ -831,7 +866,8 @@
         "what": "Claude의 답변을 원시인처럼 아주 짧게 만들어 토큰(비용)을 아낍니다. 대신 설명이 줄어 초보자에게는 불친절할 수 있습니다.",
         "use": "설치하면 답변 말투가 짧아집니다. 필요 없을 때는 /plugin 에서 끄세요.",
         "repo": "https://github.com/JuliusBrussee/caveman",
-        "profiles": [
+        "profiles": [],
+        "modes": [
           "saver"
         ],
         "needs": [],
@@ -1110,37 +1146,6 @@
       }
     ],
     "RULES": {
-      "_doc": "임시 초안: 무닌 wings 기준에 추천 규칙(recommend)이 생기면 그쪽을 쓰고 이 파일은 지웁니다. 여기서 새 규칙을 정하지 말고 무닌 기준에 제안하세요. 형식: 조건(if)은 적힌 키를 모두 만족해야 하고, any 는 그중 하나만 만족하면 됩니다. 키: deps(package.json 의존성 이름 정규식), exts+min(확장자 파일 수), names(있어야 하는 파일·폴더, 폴더는 끝에 /), python(requirements/pyproject 존재), minFiles(전체 파일 수), docsHeavy(문서가 코드보다 많고 10개 이상).",
-      "riskyFlags": [
-        "hooks",
-        "paid",
-        "terms",
-        "server",
-        "remote"
-      ],
-      "overlaps": [
-        {
-          "items": [
-            "ecc",
-            "superpowers"
-          ],
-          "note": "ECC는 Superpowers와 역할이 겹칩니다. 둘 중 하나만 쓰는 편이 깔끔합니다."
-        },
-        {
-          "items": [
-            "ecc",
-            "claude-mem"
-          ],
-          "note": "ECC는 Claude-Mem과 메모리 기능이 겹칩니다."
-        },
-        {
-          "items": [
-            "omniroute",
-            "freellmapi"
-          ],
-          "note": "OmniRoute와 Free LLM API는 둘 다 AI 게이트웨이입니다. 하나만 고르세요."
-        }
-      ],
       "signals": [
         {
           "why": "소스 코드가 있음",
@@ -1390,10 +1395,10 @@
         },
         {
           "pattern": "토큰|비용|cost|token|절약",
-          "profile": "saver",
           "items": [
             "caveman"
-          ]
+          ],
+          "mode": "saver"
         },
         {
           "pattern": "리버스|reverse|바이너리|binary|분석해서 재현|clone",
@@ -1405,26 +1410,52 @@
           "profile": "dev",
           "items": []
         }
+      ],
+      "overlaps": [
+        {
+          "items": [
+            "ecc",
+            "superpowers"
+          ],
+          "note": "ECC는 Superpowers와 역할이 겹칩니다. 둘 중 하나만 쓰는 편이 깔끔합니다."
+        },
+        {
+          "items": [
+            "ecc",
+            "claude-mem"
+          ],
+          "note": "ECC는 Claude-Mem과 메모리 기능이 겹칩니다."
+        },
+        {
+          "items": [
+            "omniroute",
+            "freellmapi"
+          ],
+          "note": "OmniRoute와 Free LLM API는 둘 다 AI 게이트웨이입니다. 하나만 고르세요."
+        }
+      ],
+      "riskyFlags": [
+        "hooks",
+        "paid",
+        "terms",
+        "server",
+        "remote"
       ]
     },
     "OFFICIAL": "anthropics/claude-plugins-official",
     "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
     "WINGS": {
       "standard": "muninn.wings",
-      "version": 2,
-      "commit": "8a7edc6",
+      "version": 3,
+      "commit": "9432884",
       "tiers": {
         "core": "기본 장비",
         "pick": "골라 쓰는 장비"
       },
-      "recommendRule": "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선.",
-      "draft": {
-        "profiles": true,
-        "rules": true
-      }
+      "recommendRule": "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선."
     }
   };
-  CATALOG.VERSION = 'dfffb580e5a4';
+  CATALOG.VERSION = '5d8dd8e96dfe';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -169,7 +169,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <script>
 {
 const C = window.CATALOG, G = window.ClaudeSetupGen;
-document.getElementById('ver').textContent = C.VERSION + ' · 기준 ' + C.WINGS.standard + ' v' + C.WINGS.version + ' (' + C.WINGS.commit + ')' + (C.WINGS.draft.rules || C.WINGS.draft.profiles ? ' · 추천 규칙은 무닌 반영 전 임시안' : '');
+document.getElementById('ver').textContent = C.VERSION + ' · 기준 ' + C.WINGS.standard + ' v' + C.WINGS.version + ' (' + C.WINGS.commit + ')' + '';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'claude-setup-v1';
@@ -178,7 +178,7 @@ let S = { os: guessOS(), code: true, desk: false, scope: 'user', prof: ['dev'], 
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-const isRec = (it) => it.profiles.some((p) => S.prof.includes(p));
+const isRec = (it) => it.profiles.some((p) => S.prof.includes(p)) || (it.modes || []).some((m) => S.prof.includes(m));
 const recIds = () => C.ITEMS.filter((it) => it.tier === 'core' || isRec(it)).map((it) => it.id);
 if (!Array.isArray(S.sel)) S.sel = recIds();
 
@@ -257,7 +257,8 @@ function renderTop() {
   const deskOk = S.os === 'windows' || S.os === 'mac' || S.os === 'wsl';
   $('#tDesk').disabled = !deskOk; $('#tDesk').checked = S.desk && deskOk; $('#tCode').checked = S.code;
   $('#sUser').checked = S.scope === 'user'; $('#sProj').checked = S.scope === 'project';
-  $('#profiles').innerHTML = C.PROFILES.map((p) => `<button class="chip" data-p="${p.id}" aria-pressed="${S.prof.includes(p.id)}">${esc(p.name)}<small>${esc(p.hint)}</small></button>`).join('');
+  $('#profiles').innerHTML = C.PROFILES.map((p) => `<button class="chip" data-p="${p.id}" aria-pressed="${S.prof.includes(p.id)}">${esc(p.name)}<small>${esc(p.hint)}</small></button>`).join('') +
+    (C.MODES || []).map((m) => `<button class="chip" data-p="${m.id}" aria-pressed="${S.prof.includes(m.id)}" title="어떤 작업 영역에도 겹쳐 켜는 모드">${esc(m.name)} (모드)<small>${esc(m.hint)}</small></button>`).join('');
 }
 const all = () => { renderTop(); renderGroups(); renderSide(); save(); };
 
@@ -287,7 +288,7 @@ $('#profiles').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;
   const p = b.dataset.p, had = S.prof.includes(p);
   S.prof = had ? S.prof.filter((x) => x !== p) : [...S.prof, p];
-  const touched = C.ITEMS.filter((it) => it.tier === 'pick' && it.profiles.includes(p)).map((it) => it.id);
+  const touched = C.ITEMS.filter((it) => it.tier === 'pick' && (it.profiles.includes(p) || (it.modes || []).includes(p))).map((it) => it.id);
   if (had) S.sel = S.sel.filter((id) => !touched.includes(id) || isRec(C.ITEMS.find((x) => x.id === id)));
   else S.sel = [...new Set([...S.sel, ...touched])];
   all();

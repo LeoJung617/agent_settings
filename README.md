@@ -74,7 +74,7 @@
 | 사용 결과 | 무닌 기록 (loadout, feedback) | 세팅 스킬이 남김 |
 
 - `node installer/build.js` 는 도구 목록이 무닌 기준을 지키는지 검사합니다 (자원 종류, 배지, core/pick, 아는 wings 버전). 배지 이름도 wings 에서 가져옵니다.
-- wings 에 아직 없는 작업 영역과 추천 규칙은 `installer/standards/draft-*.json` 에 **임시 초안**으로 둡니다. 여기서 새 규칙을 정하지 않고 무닌 기준에 제안합니다. wings 에 `profiles`, `recommend` 가 생기면 빌드가 그쪽을 쓰고 초안은 지웁니다. 웹 화면 아래쪽에 기준 버전과 임시안 여부가 보입니다.
+- 작업 영역(무닌 영역 `area` 가 붙음), 모드(겹쳐 켜는 제약, 예: 비용 절약), 추천 규칙(signals, keywords, overlaps, riskyFlags)도 wings(v3)에서 읽습니다. 추천 순서는 무닌 경험 → 파일 신호 → 목표 키워드입니다. 리버스처럼 `needs_reason` 이 붙은 영역은 이유를 받아 기록에 남깁니다. 웹 화면 아래쪽에 기준 버전이 보입니다.
 - `/plugin-picker:sync`: 최신 wings 를 가져오고, 무닌에서 **자산(asset)** 이 된 도구 제안만 PR 로 올리고(후보는 목록만, 무닌에 없다고 지우지 않음), 머지 뒤 바뀐 도구를 무닌 resource 기록으로 올립니다.
 - `/plugin-picker:setup`: 무닌 기준 `recommend_rule` 대로 무닌 자산과 같은 목적(fit)에서 결과가 좋았던 묶음을 먼저 보고, 설치 결과를 loadout 기록으로 남깁니다.
 
@@ -86,7 +86,7 @@
 - `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
 - `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
 - `installer/sync.js`, `installer/skills/sync/SKILL.md` — 무닌 기준 가져오기, 자산 제안 반영, 도구 기록 올리기.
-- `installer/standards/` — 무닌 wings 기준 사본과 임시 초안. `installer/yaml-lite.js` 가 읽습니다.
+- `installer/standards/` — 무닌 wings 기준 사본(`SOURCE.json` 에 커밋). `installer/yaml-lite.js` 가 읽습니다.
 - `installer/test/` — `node --test installer/test/*.test.js`
 
 ### 알아 둘 점

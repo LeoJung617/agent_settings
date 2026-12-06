@@ -55,11 +55,20 @@ test('무닌 기준(wings)을 따름: 자원 종류·배지·core/pick', () => {
   assert.match(validate(v2).join('\n'), /모르는 버전 99/);
 });
 
-test('배지 이름은 무닌 기준에서, 추천 규칙은 wings 에 없을 때만 임시 초안에서', () => {
+test('배지 이름·작업 영역·모드·추천 규칙은 모두 무닌 wings 에서', () => {
   const CAT = require('../catalog.js');
   const d = load();
   for (const [f, label] of Object.entries(d.wings.flags)) if (!['core', 'pick'].includes(f)) assert.strictEqual(CAT.FLAGS[f].label, label);
-  assert.deepStrictEqual(CAT.WINGS.draft, { profiles: !Array.isArray(d.wings.profiles), rules: !d.wings.recommend });
+  assert.deepStrictEqual(CAT.PROFILES, d.wings.profiles);
+  assert.deepStrictEqual(CAT.MODES, d.wings.modes);
+  assert.deepStrictEqual(CAT.RULES, d.wings.recommend);
+  assert.ok(!require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'standards', 'draft-rules.json')), '임시 초안은 지움');
+  const bad = load();
+  bad.items = bad.items.map((it) => (it.id === 'caveman' ? { ...it, profiles: ['saver'] } : it));
+  assert.match(validate(bad).join('\n'), /모르는 작업 영역 saver \(모드이므로 modes 에 넣으세요\)/);
+  const noRec = load();
+  noRec.wings = { ...noRec.wings, recommend: undefined };
+  assert.match(validate(noRec).join('\n'), /wings v3 이상 필요/);
 });
 
 test('yaml-lite: 무닌 기준 파일 형식', () => {

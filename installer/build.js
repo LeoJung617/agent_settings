@@ -8,7 +8,7 @@
  * 이 저장소가 정하는 것은 도구 목록(catalog/items.json)뿐입니다.
  * 자원 종류·배지·추천 규칙 같은 기준은 무닌(muninn 저장소 standards/wings/wings.yaml)이 정하고,
  * standards/wings.yaml 은 그 사본입니다. 직접 고치지 않습니다.
- * wings 에 아직 없는 작업 영역·추천 규칙은 standards/draft-*.json 에 임시 초안으로 두고, wings 에 생기면 그쪽을 씁니다.
+ * 작업 영역(profiles), 모드(modes), 추천 규칙(recommend)도 wings 에서 읽습니다 (wings v3 부터).
  */
 'use strict';
 const fs = require('fs');
@@ -22,7 +22,7 @@ const OUT = path.join(__dirname, 'catalog.js');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 const readStd = (f) => fs.readFileSync(path.join(STD, f), 'utf8');
 
-const WINGS_VERSIONS = [1, 2]; // v2: source_of_truth·sync_rule 추가 (검사 규칙은 v1 과 같음)
+const WINGS_VERSIONS = [3]; // v3: profiles·modes·recommend 가 wings 로 들어옴
 const TIERS = ['core', 'pick'];
 
 // 무닌 wings 의 자원 종류(resource_types) 중 무엇인지. items.json 에 type 이 있으면 그 값을 씁니다.
@@ -38,16 +38,13 @@ function typeOf(it) {
 function load() {
   const wings = yaml.parse(readStd('wings.yaml'));
   const source = JSON.parse(readStd('SOURCE.json'));
-  const fromWings = { profiles: Array.isArray(wings.profiles), rules: !!(wings.recommend && typeof wings.recommend === 'object') };
-  const profiles = fromWings.profiles ? wings.profiles : JSON.parse(readStd('draft-profiles.json'));
-  const rules = fromWings.rules ? wings.recommend : JSON.parse(readStd('draft-rules.json'));
-  return { items: read('items.json'), meta: read('meta.json'), profiles, rules, wings, source, fromWings };
+  return { items: read('items.json'), meta: read('meta.json'), profiles: wings.profiles || [], modes: wings.modes || [], rules: wings.recommend || {}, wings, source };
 }
 
 const OPS = new Set(['plugin', 'mcp', 'mcphttp', 'skills', 'clone', 'run']);
 
 // 데이터가 서로, 그리고 무닌 기준과 맞는지 검사합니다. 문제 목록을 돌려줍니다.
-function validate({ items, profiles, meta, rules, wings }) {
+function validate({ items, profiles, modes = [], meta, rules, wings }) {
   const errs = [];
   if (!wings || wings.standard !== 'muninn.wings') errs.push('standards/wings.yaml: standard 가 muninn.wings 가 아님');
   else if (!WINGS_VERSIONS.includes(wings.version)) errs.push(`standards/wings.yaml: 모르는 버전 ${wings.version} (아는 버전 ${WINGS_VERSIONS.join(', ')}). 도구를 먼저 고쳐야 합니다`);
@@ -58,6 +55,9 @@ function validate({ items, profiles, meta, rules, wings }) {
   Object.keys(meta.flagTips || {}).forEach((f) => badge(f) || errs.push(`meta.json flagTips: 무닌 기준에 없는 배지 ${f}`));
   const ids = new Set();
   const pids = new Set(profiles.map((p) => p.id));
+  const mids = new Set(modes.map((m) => m.id));
+  if (wings && wings.standard === 'muninn.wings' && !(Array.isArray(wings.profiles) && wings.recommend)) errs.push('standards/wings.yaml: profiles·recommend 가 없음 (wings v3 이상 필요)');
+  profiles.forEach((p) => (p.flags || []).forEach((f) => badge(f) || errs.push(`wings profiles ${p.id}: 무닌 기준에 없는 배지 ${f}`)));
   const nos = new Set();
   for (const it of items) {
     const at = `items.json ${it.id || '(id 없음)'}`;
@@ -69,7 +69,8 @@ function validate({ items, profiles, meta, rules, wings }) {
     for (const k of ['name', 'cat', 'line', 'what', 'use', 'repo']) if (!it[k]) errs.push(`${at}: ${k} 없음`);
     if (!TIERS.includes(it.tier)) errs.push(`${at}: tier 는 core 또는 pick (무닌 기준)`);
     if (!types.includes(typeOf(it))) errs.push(`${at}: 무닌 기준에 없는 자원 종류 ${typeOf(it)}`);
-    (it.profiles || []).forEach((p) => pids.has(p) || errs.push(`${at}: 모르는 작업 영역 ${p}`));
+    (it.profiles || []).forEach((p) => pids.has(p) || errs.push(`${at}: 모르는 작업 영역 ${p}${mids.has(p) ? ' (모드이므로 modes 에 넣으세요)' : ''}`));
+    (it.modes || []).forEach((m) => mids.has(m) || errs.push(`${at}: 모르는 모드 ${m}`));
     (it.flags || []).forEach((f) => badge(f) || errs.push(`${at}: 무닌 기준에 없는 배지 ${f}`));
     (it.needs || []).forEach((n) => meta.needs[n] || errs.push(`${at}: 모르는 준비물 ${n}`));
     (it.steps || []).forEach((s, i) => {
@@ -87,7 +88,7 @@ function validate({ items, profiles, meta, rules, wings }) {
   });
   (rules.keywords || []).forEach((k, i) => {
     k.items.forEach((id) => ref(`keywords[${i}]`, id));
-    if (!pids.has(k.profile)) errs.push(`추천 규칙 keywords[${i}]: 모르는 작업 영역 ${k.profile}`);
+    if (k.profile ? !pids.has(k.profile) : !mids.has(k.mode)) errs.push(`추천 규칙 keywords[${i}]: 모르는 작업 영역·모드 ${k.profile || k.mode}`);
     try { new RegExp(k.pattern, 'i'); } catch (e) { errs.push(`추천 규칙 keywords[${i}]: 잘못된 정규식`); }
   });
   (rules.riskyFlags || []).forEach((f) => badge(f) || errs.push(`추천 규칙 riskyFlags: 무닌 기준에 없는 배지 ${f}`));
@@ -100,6 +101,7 @@ function render(data) {
   for (const [f, label] of Object.entries(wings.flags)) if (!TIERS.includes(f)) FLAGS[f] = { label, tip: (meta.flagTips || {})[f] || label };
   const body = {
     PROFILES: data.profiles,
+    MODES: data.modes,
     FLAGS,
     NEEDS: meta.needs,
     ITEMS: data.items.map((it) => ({ ...it, type: typeOf(it) })),
@@ -112,7 +114,6 @@ function render(data) {
       commit: data.source.commit.slice(0, 7),
       tiers: { core: wings.flags.core, pick: wings.flags.pick },
       recommendRule: wings.recommend_rule || '',
-      draft: { profiles: !data.fromWings.profiles, rules: !data.fromWings.rules },
     },
   };
   const json = JSON.stringify(body, null, 2);

@@ -32,7 +32,8 @@ function exportRecords(data, only) {
   const pname = new Map(data.profiles.map((p) => [p.id, p.name]));
   return data.items.filter((it) => !only || only.includes(it.id)).map((it) => {
     const { brainStatus, ...plain } = it;
-    const fit = it.profiles.map((p) => pname.get(p) || p).join(', ');
+    const mname = new Map((data.modes || []).map((m) => [m.id, `${m.name} 모드`]));
+    const fit = [...it.profiles.map((p) => pname.get(p) || p), ...(it.modes || []).map((m) => mname.get(m) || m)].join(', ');
     return {
       kind: 'resource',
       title: it.name,

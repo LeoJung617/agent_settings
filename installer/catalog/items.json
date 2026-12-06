@@ -76,7 +76,9 @@
     "use": "설치만 하면 코딩할 때 자동으로 적용됩니다.",
     "repo": "https://github.com/DietrichGebert/ponytail",
     "profiles": [
-      "dev",
+      "dev"
+    ],
+    "modes": [
       "saver"
     ],
     "needs": [],
@@ -452,7 +454,8 @@
     "what": "여러 AI 회사와 무료 모델을 한 주소로 묶어 주는 서버입니다. 내 컴퓨터에서 따로 켜 두고 Claude Code에 연결합니다. 초보자에게는 필요하지 않습니다.",
     "use": "설치 뒤 터미널에서 omniroute 를 실행하고 API 키를 만든 다음 Claude에 연결하세요.",
     "repo": "https://github.com/cheaper-inference/OmniRoute",
-    "profiles": [
+    "profiles": [],
+    "modes": [
       "saver"
     ],
     "needs": [
@@ -597,7 +600,8 @@
     "what": "무료 AI 제공사 수십 곳을 한 주소로 묶어 주는 서버입니다. Docker가 필요하고 제공사마다 약관과 안정성이 다릅니다. 초보자에게는 필요하지 않습니다.",
     "use": "설치 뒤 통합 키를 받아 npx freellmapi setup-claude 로 연결합니다.",
     "repo": "https://github.com/tashfeenahmed/freellmapi",
-    "profiles": [
+    "profiles": [],
+    "modes": [
       "saver"
     ],
     "needs": [
@@ -714,7 +718,8 @@
     "what": "Claude의 답변을 원시인처럼 아주 짧게 만들어 토큰(비용)을 아낍니다. 대신 설명이 줄어 초보자에게는 불친절할 수 있습니다.",
     "use": "설치하면 답변 말투가 짧아집니다. 필요 없을 때는 /plugin 에서 끄세요.",
     "repo": "https://github.com/JuliusBrussee/caveman",
-    "profiles": [
+    "profiles": [],
+    "modes": [
       "saver"
     ],
     "needs": [],

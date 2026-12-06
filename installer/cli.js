@@ -68,7 +68,7 @@ const count = (s, list) => list.reduce((n, x) => n + (s.exts[x] || 0), 0);
 const DOCS = ['.md', '.pdf', '.docx', '.txt'];
 const CODE = ['.js', '.ts', '.py'];
 
-// rules.json 의 조건(if)을 평가합니다. 적힌 키를 모두 만족해야 참, any 는 하나만 참이면 됨
+// 무닌 wings recommend 의 조건(if)을 평가합니다. 적힌 키를 모두 만족해야 참, any 는 하나만 참이면 됨
 function holds(s, c) {
   if (!c) return true;
   if (c.any && !c.any.some((x) => holds(s, x))) return false;
@@ -83,7 +83,7 @@ function holds(s, c) {
 
 function recommend(dir, goal) {
   const s = scan(dir);
-  const reasons = {}; const profiles = new Set();
+  const reasons = {}; const profiles = new Set(); const modes = new Set();
   const add = (id, why) => { (reasons[id] = reasons[id] || []).includes(why) || reasons[id].push(why); };
   CAT.ITEMS.filter((it) => it.tier === 'core').forEach((it) => add(it.id, CAT.WINGS.tiers.core));
   const R = CAT.RULES;
@@ -97,7 +97,7 @@ function recommend(dir, goal) {
     const m = (goal && (goal.match(re) || null)) || null;
     const hit = m ? ['목표', m[0]] : (s.text.match(re) ? ['README', s.text.match(re)[0]] : null);
     if (!hit) continue;
-    profiles.add(k.profile);
+    if (k.profile) profiles.add(k.profile); else if (k.mode) modes.add(k.mode);
     k.items.forEach((id) => add(id, `${hit[0]}에 “${hit[1]}” 언급`));
   }
   // 고른 작업 영역의 대표 항목도 넣되, 위험 배지가 있는 것은 근거가 따로 있을 때만
@@ -105,17 +105,21 @@ function recommend(dir, goal) {
   for (const it of CAT.ITEMS) {
     if (it.tier !== 'pick' || reasons[it.id] || risky(it)) continue;
     const hit = it.profiles.find((p) => profiles.has(p));
+    const mhit = (it.modes || []).find((m) => modes.has(m));
     if (hit) add(it.id, `작업 영역: ${CAT.PROFILES.find((p) => p.id === hit).name}`);
+    else if (mhit) add(it.id, `모드: ${CAT.MODES.find((m) => m.id === mhit).name}`);
   }
   const ids = CAT.ITEMS.filter((it) => reasons[it.id]).map((it) => it.id);
   const chosen = new Set(Object.keys(reasons));
   const overlaps = R.overlaps.filter((o) => o.items.every((id) => chosen.has(id))).map((o) => o.note);
-  return { dir: path.resolve(dir), catalogVersion: CAT.VERSION, scanned: s.files, profiles: [...profiles], overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
+  // 무닌 기준: needs_reason 인 작업 영역은 사용자에게 이유를 받아 loadout 기록에 남겨야 함
+  const needsReason = CAT.PROFILES.filter((p) => p.needs_reason && profiles.has(p.id)).map((p) => p.id);
+  return { dir: path.resolve(dir), catalogVersion: CAT.VERSION, standard: `${CAT.WINGS.standard} v${CAT.WINGS.version}`, scanned: s.files, profiles: [...profiles], modes: [...modes], needsReason, overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
 }
 
 /* ---------- 출력 ---------- */
 function list(json) {
-  if (json) return console.log(JSON.stringify({ profiles: CAT.PROFILES, items: CAT.ITEMS.map(({ steps, ...rest }) => rest) }, null, 2));
+  if (json) return console.log(JSON.stringify({ profiles: CAT.PROFILES, modes: CAT.MODES, items: CAT.ITEMS.map(({ steps, ...rest }) => rest) }, null, 2));
   for (const it of CAT.ITEMS) {
     console.log(`${it.id.padEnd(20)} ${it.tier === 'core' ? '[필수] ' : ''}${it.name} · ${it.line}`);
     console.log(`${''.padEnd(20)} ${it.what}`);

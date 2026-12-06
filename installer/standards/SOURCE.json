@@ -1,6 +1,6 @@
 {
   "repo": "LeoJung617/muninn",
   "path": "standards/wings/wings.yaml",
-  "commit": "8a7edc61c84b235bf988606040998d8f2e31e9be",
+  "commit": "9432884306cf05408f6aca5d6b594c4accfcd119",
   "note": "무닌 기준 wings 의 사본입니다. 직접 고치지 말고 무닌에서 바꾼 뒤 /plugin-picker:sync 로 가져오세요."
 }

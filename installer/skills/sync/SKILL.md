@@ -13,7 +13,7 @@ description: 무닌(2nd brain)의 기준(wings)을 이 저장소에 가져오고
 | 도구 목록: 무엇을, 어떻게 설치하는지 | 이 저장소 `installer/catalog/items.json` | PR 로 고침 |
 | 사용 결과: 잘 맞은 조합, 실패 원인 | 무닌 기록 (loadout, feedback) | `/plugin-picker:setup` 이 남김 |
 
-`installer/standards/draft-*.json` 은 wings 에 아직 없는 작업 영역·추천 규칙의 임시 초안입니다. 새 규칙을 여기서 정하지 않습니다. 바꾸고 싶으면 무닌 기준에 제안합니다. wings 에 `profiles`, `recommend` 가 생기면 빌드가 자동으로 그쪽을 쓰고, 초안 파일은 PR 로 지웁니다.
+작업 영역(`profiles`, 무닌 영역 `area` 포함), 모드(`modes`), 추천 규칙(`recommend`: signals, keywords, overlaps, riskyFlags)도 wings 가 정합니다 (v3). 바꾸고 싶으면 이 저장소가 아니라 무닌 기준에 제안합니다.
 
 도구: `installer/sync.js` (아래 `SYNC`), `installer/build.js` (`BUILD`). 이 스킬 폴더의 `../../` 아래에 있습니다.
 
