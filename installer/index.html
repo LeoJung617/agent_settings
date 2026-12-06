@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude 원클릭 세팅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* VOICE work tool, calm and exact, for first-time users
+   IDEA a site foreman's install manifest: environment chosen, parts ticked, one printed work order to run
+   PICTURE the manifest itself (ticked item list) with the live work order (script) beside it
+   COLOUR stone ground, black ink, brick accent for what matters, white panels; night #171513
+   TYPE Schibsted Grotesk + Noto Sans KR
+   LAYOUT laptop: setup band on top, list left / sticky work order right; phone: stacked with slim sticky bar */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#eeeae4);--mut:light-dark(#5e5952,#a8a199);--pan:light-dark(#fff,#211e1b);--line:light-dark(#d3cec6,#3a3530);--acc:light-dark(#c8371e,#f0674d);--accbg:light-dark(#fbe9e5,#3a1d17);--ok:light-dark(#1f6b3a,#7fd39b);--code:light-dark(#141210,#0c0b0a);--codeink:#eeeae4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 8px}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0;color:var(--mut);max-width:62ch}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.setup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+label.opt small{display:block;color:var(--mut);font-size:13px}
+.prof{margin:8px 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip small{display:block;font-size:13px;opacity:.75}
+.chip{text-align:left;line-height:1.3}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;align-items:start;padding-bottom:40px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.tools button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.group{margin:0 0 22px}
+.group>h3{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+.group>h3 span{color:var(--mut);font-weight:400;font-size:14px}
+.item{background:var(--pan);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.item.on{border-color:var(--ink)}
+.item.rec{box-shadow:inset 4px 0 0 var(--acc)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 14px;cursor:pointer}
+.row input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--acc)}
+.nm{font-weight:700}
+.nm .no{color:var(--mut);font-weight:400;font-size:13px;margin-right:6px}
+.ln{color:var(--mut);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:13px;line-height:1.2;padding:3px 7px;border-radius:5px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.tag.r{background:var(--accbg);color:var(--acc);font-weight:600}
+.tag.w{border:1px solid var(--line);background:transparent}
+.tag.x{background:var(--ink);color:var(--bg)}
+details.more{padding:0 14px 12px 48px;font-size:15px}
+details.more summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:28px}
+details.more p{margin:6px 0}
+details.more .k{font-weight:600}
+details.more code{font-size:13px;overflow-wrap:anywhere}
+.side{position:sticky;top:12px}
+.order{background:var(--pan);border:1px solid var(--ink);border-radius:10px;padding:16px}
+.count{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.02em}
+.count small{font-size:16px;font-weight:400;color:var(--mut);margin-left:6px;letter-spacing:0}
+.list{margin:10px 0;padding:0;list-style:none;font-size:14px;max-height:180px;overflow:auto}
+.list li{padding:3px 0;border-bottom:1px solid var(--line)}
+.warn{background:var(--accbg);color:var(--ink);border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0}
+.warn b{color:var(--acc)}
+.needs{font-size:14px;margin:8px 0}
+.needs a{color:var(--ink)}
+.go{display:block;width:100%;font:inherit;font-weight:700;font-size:17px;min-height:52px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer;margin-top:10px}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.out{margin-top:14px}
+.out ol{padding-left:20px;margin:6px 0 10px;font-size:15px}
+.out ol li{margin:4px 0}
+pre{background:var(--code);color:var(--codeink);border-radius:8px;padding:12px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:340px;overflow:auto;margin:8px 0;white-space:pre}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btns button.alt{background:transparent;color:var(--ink)}
+.status{font-size:14px;color:var(--ok);min-height:20px;margin-top:6px}
+.bar{display:none}
+footer{color:var(--mut);font-size:13px;padding:0 0 32px}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static}.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.setup .box:first-child{grid-column:1/-1}}
+@media(max-width:600px){.setup{grid-template-columns:minmax(0,1fr)}details.more{padding-left:14px}.bar{display:flex;position:sticky;bottom:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:10px 16px;margin:0 calc(-1*max(4vw,16px))}.bar button{font:inherit;font-weight:700;min-height:44px;padding:6px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff}}
+@media(prefers-reduced-motion:no-preference){.item{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Claude 원클릭 세팅</h1>
+  <p class="lead">환경과 하는 일을 고르면 필요한 플러그인·스킬·MCP가 체크됩니다. 설명을 읽고 더하거나 빼신 다음, 만들어진 명령을 터미널에 한 번 붙여넣으면 전부 설치됩니다.</p>
+</header>
+
+<section class="setup" aria-label="설치 환경">
+  <div class="box">
+    <h2>1. 어디에서 쓰나요</h2>
+    <p class="sub">이 컴퓨터를 자동으로 골라 두었습니다.</p>
+    <div class="seg" id="os" role="group" aria-label="운영체제">
+      <button data-v="windows">Windows</button><button data-v="mac">macOS</button><button data-v="linux">Linux</button><button data-v="wsl">WSL (Windows 속 리눅스)</button>
+    </div>
+    <p class="sub" id="osNote" style="margin:10px 0 0"></p>
+  </div>
+  <div class="box">
+    <h2>2. 어떤 Claude에 붙일까요</h2>
+    <label class="opt"><input type="checkbox" id="tCode" checked><span>Claude Code<small>터미널, Desktop 앱의 Code 탭, VS Code가 같은 설정을 씁니다</small></span></label>
+    <label class="opt"><input type="checkbox" id="tDesk"><span>Claude Desktop 채팅<small>일반 대화 창에 MCP(브라우저, 블렌더 등)를 연결합니다</small></span></label>
+  </div>
+  <div class="box">
+    <h2>3. 적용 범위</h2>
+    <label class="opt"><input type="radio" name="scope" id="sUser" value="user" checked><span>내 모든 프로젝트 (추천)<small>한 번 설치하면 어디서나 켜집니다</small></span></label>
+    <label class="opt"><input type="radio" name="scope" id="sProj" value="project"><span>지금 폴더의 프로젝트만<small>스크립트를 그 프로젝트 폴더에서 실행하세요</small></span></label>
+  </div>
+</section>
+
+<section class="prof" aria-label="작업 영역">
+  <h2>4. 주로 하는 일을 고르세요 <span class="sub">(여러 개 가능)</span></h2>
+  <p class="sub">고른 영역에 맞는 항목이 빨간 줄과 “추천” 표시로 체크됩니다.</p>
+  <div class="chips" id="profiles"></div>
+</section>
+
+<div class="main">
+  <section aria-label="설치 항목">
+    <div class="tools">
+      <button id="bRec">추천대로 다시 체크</button><button id="bCore">공통 필수만</button><button id="bNone">모두 해제</button><button id="bOpen">설명 모두 펼치기</button>
+    </div>
+    <div id="groups"></div>
+  </section>
+
+  <aside class="side" id="order" aria-label="설치 요약">
+    <div class="order">
+      <div class="count" id="cnt">0<small>개 설치</small></div>
+      <ul class="list" id="sel"></ul>
+      <div id="warns"></div>
+      <div class="needs" id="needs"></div>
+      <button class="go" id="bGen">설치 명령 만들기</button>
+      <div class="out" id="out" hidden>
+        <ol id="how"></ol>
+        <div class="btns"><button id="bCopy">명령 복사</button><button class="alt" id="bDl" hidden>파일로 받기</button><button class="alt" id="bView">스크립트만 보기</button></div>
+        <div class="status" id="st" role="status"></div>
+        <pre id="code" tabindex="0"></pre>
+      </div>
+    </div>
+  </aside>
+</div>
+<div class="bar"><span id="barTxt">0개 선택</span><button id="barGo">설치 명령 보기</button></div>
+<footer>출처: 「클로드 코드 플러그인 34개」 설치 가이드(2026-11-28). 명령은 각 저장소 README 기준이며 서드파티 항목은 바뀔 수 있습니다. 설치 전에 README를 확인하세요.</footer>
+</div>
+
+<script src="catalog.js"></script>
+<script src="generator.js"></script>
+<script>
+{
+const C = window.CATALOG, G = window.ClaudeSetupGen;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'claude-setup-v1';
+const guessOS = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : 'linux'; };
+let S = { os: guessOS(), code: true, desk: false, scope: 'user', prof: ['dev'], sel: null, view: 'paste' };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const isRec = (it) => it.profiles.some((p) => S.prof.includes(p));
+const recIds = () => C.ITEMS.filter((it) => it.tier === 'core' || isRec(it)).map((it) => it.id);
+if (!Array.isArray(S.sel)) S.sel = recIds();
+
+const OSNOTE = {
+  windows: 'PowerShell 명령을 만듭니다. bash 전용 항목 2개는 WSL을 고르면 설치됩니다.',
+  mac: '터미널(bash/zsh)에 붙여넣는 명령을 만듭니다.',
+  linux: '터미널에 붙여넣는 명령을 만듭니다. Claude Desktop 앱은 Linux 공식판이 없어 Code만 설치합니다.',
+  wsl: 'WSL 안에 Claude Code가 따로 설치돼 있어야 합니다. Windows 쪽 Desktop 채팅은 Windows를 골라 따로 설치하세요.',
+};
+
+function availability(it) {
+  const win = S.os === 'windows', deskOk = (S.os === 'windows' || S.os === 'mac') && S.desk;
+  if (!S.code) return it.desktop && deskOk ? (it.desktop.mcp ? 'Desktop 자동 연결' : 'Desktop 커넥터 안내') : 'Desktop 채팅 미지원';
+  if (it.steps.length === 0) return '수동 설치 (안내만)';
+  if (win && it.steps.some((s) => s.op === 'run' && s.ps === null)) return 'Windows 미지원 (WSL 사용)';
+  return '';
+}
+
+function itemHTML(it) {
+  const on = S.sel.includes(it.id), rec = it.tier === 'pick' && isRec(it), av = availability(it);
+  const flags = it.flags.map((f) => `<span class="tag w" title="${esc(C.FLAGS[f].tip)}">${esc(C.FLAGS[f].label)}</span>`).join('');
+  const needs = it.needs.map((n) => `<span class="tag">${esc(C.NEEDS[n].name.replace(' (자동 설치됨)', ''))} 필요</span>`).join('');
+  const how = it.steps.map((s) => s.op === 'plugin' ? `플러그인 <code>${esc(s.id)}</code>` : s.op === 'mcp' ? `MCP <code>${esc(s.cmd.join(' '))}</code>` : s.op === 'mcphttp' ? `원격 MCP <code>${esc(s.url)}</code>` : s.op === 'skills' ? `스킬 <code>npx skills add ${esc(s.args)}</code>` : s.op === 'clone' ? `저장소에서 <code>${esc(s.from + '/' + s.match)}</code> 복사` : `<code>${esc(s.sh)}</code>`).join('<br>') || '자동 설치 없음';
+  const ov = (it.overlaps || []).filter((o) => S.sel.includes(o));
+  return `<div class="item${on ? ' on' : ''}${rec ? ' rec' : ''}" data-id="${esc(it.id)}">
+    <label class="row"><input type="checkbox" id="c-${esc(it.id)}" ${on ? 'checked' : ''}>
+      <span><span class="nm"><span class="no">${String(it.no).padStart(2, '0')}</span>${esc(it.name)}</span>
+      <span class="ln"> · ${esc(it.line)}</span>
+      <span class="tags">${it.tier === 'core' ? '<span class="tag x">공통 필수</span>' : ''}${rec ? '<span class="tag r">추천</span>' : ''}<span class="tag">${esc(it.cat)}</span>${flags}${needs}${av ? `<span class="tag w">${esc(av)}</span>` : ''}</span></span>
+    </label>
+    <details class="more"><summary>무엇을 해 주나요</summary>
+      <p>${esc(it.what)}</p><p><span class="k">쓰는 법</span> ${esc(it.use)}</p>
+      ${ov.length ? `<p class="k" style="color:var(--acc)">${esc(ov.map((o) => C.ITEMS.find((x) => x.id === o).name).join(', '))}와 역할이 겹칩니다.</p>` : ''}
+      ${(it.after || []).map((a) => `<p>· ${esc(a)}</p>`).join('')}
+      <p><span class="k">설치 방식</span><br>${how}</p>
+      <p><a href="${esc(it.repo)}" target="_blank" rel="noopener">저장소 보기</a></p>
+    </details></div>`;
+}
+
+function renderGroups() {
+  const core = C.ITEMS.filter((it) => it.tier === 'core');
+  const rec = C.ITEMS.filter((it) => it.tier === 'pick' && isRec(it));
+  const rest = C.ITEMS.filter((it) => it.tier === 'pick' && !isRec(it));
+  const open = [...document.querySelectorAll('details.more[open]')].map((d) => d.closest('.item').dataset.id);
+  const g = (t, sub, list) => list.length ? `<div class="group"><h3>${t} <span>${sub}</span></h3>${list.map(itemHTML).join('')}</div>` : '';
+  $('#groups').innerHTML =
+    g('공통 필수', '누구에게나 도움이 되고 부작용이 적어 기본으로 체크됩니다', core) +
+    g('내 작업 영역 추천', rec.length + '개 · 고른 영역에 맞춰 체크됩니다', rec) +
+    g('그 밖의 선택 항목', rest.length + '개 · 필요하면 직접 체크하세요', rest);
+  open.forEach((id) => { const d = document.querySelector(`.item[data-id="${CSS.escape(id)}"] details`); if (d) d.open = true; });
+}
+
+function renderSide() {
+  const items = C.ITEMS.filter((it) => S.sel.includes(it.id));
+  $('#cnt').firstChild.nodeValue = items.length;
+  $('#barTxt').textContent = items.length + '개 선택';
+  $('#sel').innerHTML = items.map((it) => `<li>${esc(it.name)}${availability(it) ? ` <span class="tag w">${esc(availability(it))}</span>` : ''}</li>`).join('') || '<li>아직 고른 항목이 없습니다</li>';
+  const w = [];
+  if (S.sel.includes('ecc') && S.sel.some((i) => ['superpowers', 'claude-mem'].includes(i))) w.push('<b>겹침</b> ECC는 Superpowers·Claude-Mem과 역할이 겹칩니다. 둘 중 하나만 쓰는 편이 깔끔합니다.');
+  if (S.sel.includes('omniroute') && S.sel.includes('freellmapi')) w.push('<b>겹침</b> OmniRoute와 Free LLM API는 둘 다 AI 게이트웨이입니다. 하나만 고르세요.');
+  const hooks = items.filter((it) => it.flags.includes('hooks')).map((it) => it.name);
+  if (hooks.length) w.push(`<b>훅 포함</b> ${esc(hooks.join(', '))}: 작업 중 자동 실행되는 스크립트가 들어옵니다.`);
+  const pay = items.filter((it) => it.flags.includes('paid') || it.flags.includes('terms')).map((it) => it.name);
+  if (pay.length) w.push(`<b>약관·요금</b> ${esc(pay.join(', '))}: 사용 전에 README를 확인하세요.`);
+  if (!S.code && !S.desk) w.push('<b>대상 없음</b> 2번에서 Claude Code나 Desktop 채팅 중 하나를 고르세요.');
+  $('#warns').innerHTML = w.map((x) => `<div class="warn">${x}</div>`).join('');
+  const need = new Set(); items.forEach((it) => it.needs.forEach((n) => need.add(n)));
+  if (items.some((it) => it.steps.some((s) => s.op === 'skills' || (s.op === 'mcp' && s.cmd[0] === 'npx')))) need.add('node');
+  $('#needs').innerHTML = need.size ? '미리 설치해 둘 것: ' + [...need].map((n) => `<a href="${C.NEEDS[n].url}" target="_blank" rel="noopener">${esc(C.NEEDS[n].name)}</a>`).join(', ') : '추가로 준비할 프로그램이 없습니다.';
+  $('#bGen').disabled = !items.length || (!S.code && !S.desk);
+  $('#out').hidden = true;
+}
+
+function renderTop() {
+  document.querySelectorAll('#os button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S.os));
+  $('#osNote').textContent = OSNOTE[S.os];
+  const deskOk = S.os === 'windows' || S.os === 'mac';
+  $('#tDesk').disabled = !deskOk; $('#tDesk').checked = S.desk && deskOk; $('#tCode').checked = S.code;
+  $('#sUser').checked = S.scope === 'user'; $('#sProj').checked = S.scope === 'project';
+  $('#profiles').innerHTML = C.PROFILES.map((p) => `<button class="chip" data-p="${p.id}" aria-pressed="${S.prof.includes(p.id)}">${esc(p.name)}<small>${esc(p.hint)}</small></button>`).join('');
+}
+const all = () => { renderTop(); renderGroups(); renderSide(); save(); };
+
+const HOW = {
+  windows: ['시작 메뉴에서 <b>PowerShell</b>을 엽니다 (관리자 권한 필요 없음).', '아래 <b>명령 복사</b>를 누르고 PowerShell 창에 붙여넣은 뒤 엔터를 누릅니다.', '중간에 로그인·확인 질문이 나오면 답하고, 끝나면 결과 요약을 확인합니다.'],
+  mac: ['<b>터미널</b> 앱을 엽니다 (Spotlight에서 “터미널”).', '<b>명령 복사</b> 후 붙여넣고 엔터를 누릅니다.', '중간 질문에 답하고, 끝나면 결과 요약을 확인합니다.'],
+  linux: ['터미널을 엽니다.', '<b>명령 복사</b> 후 붙여넣고 엔터를 누릅니다.', '중간 질문에 답하고, 끝나면 결과 요약을 확인합니다.'],
+  wsl: ['Windows 터미널에서 <b>Ubuntu(WSL)</b> 탭을 엽니다.', '<b>명령 복사</b> 후 붙여넣고 엔터를 누릅니다.', '중간 질문에 답하고, 끝나면 결과 요약을 확인합니다.'],
+};
+let last = null;
+function gen() {
+  last = G.generate({ os: S.os, code: S.code, desktop: S.desk, scope: S.scope, ids: S.sel }, C);
+  const how = HOW[S.os].slice();
+  if (S.scope === 'project') how.splice(1, 0, '먼저 <code>cd</code>로 설치할 프로젝트 폴더로 이동합니다.');
+  $('#how').innerHTML = how.map((h) => `<li>${h}</li>`).join('');
+  $('#code').textContent = S.view === 'paste' ? last.paste : last.script;
+  $('#bView').textContent = S.view === 'paste' ? '스크립트만 보기' : '붙여넣기 명령 보기';
+  $('#st').textContent = last.skipped.length ? `${last.skipped.length}개는 자동 설치에서 빠지고 마지막에 안내만 나옵니다.` : '';
+  $('#out').hidden = false;
+}
+
+$('#os').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.os = b.dataset.v; all(); });
+$('#tCode').addEventListener('change', (e) => { S.code = e.target.checked; all(); });
+$('#tDesk').addEventListener('change', (e) => { S.desk = e.target.checked; all(); });
+document.querySelectorAll('input[name=scope]').forEach((r) => r.addEventListener('change', (e) => { S.scope = e.target.value; all(); }));
+$('#profiles').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const p = b.dataset.p, had = S.prof.includes(p);
+  S.prof = had ? S.prof.filter((x) => x !== p) : [...S.prof, p];
+  const touched = C.ITEMS.filter((it) => it.tier === 'pick' && it.profiles.includes(p)).map((it) => it.id);
+  if (had) S.sel = S.sel.filter((id) => !touched.includes(id) || isRec(C.ITEMS.find((x) => x.id === id)));
+  else S.sel = [...new Set([...S.sel, ...touched])];
+  all();
+});
+$('#groups').addEventListener('change', (e) => {
+  const it = e.target.closest('.item'); if (!it || e.target.type !== 'checkbox') return;
+  const id = it.dataset.id; S.sel = e.target.checked ? [...new Set([...S.sel, id])] : S.sel.filter((x) => x !== id);
+  it.classList.toggle('on', e.target.checked); renderSide(); save();
+});
+$('#bRec').addEventListener('click', () => { S.sel = recIds(); all(); });
+$('#bCore').addEventListener('click', () => { S.sel = C.ITEMS.filter((it) => it.tier === 'core').map((it) => it.id); all(); });
+$('#bNone').addEventListener('click', () => { S.sel = []; all(); });
+$('#bOpen').addEventListener('click', (e) => { const ds = document.querySelectorAll('details.more'); const open = ![...ds].every((d) => d.open); ds.forEach((d) => (d.open = open)); e.target.textContent = open ? '설명 모두 접기' : '설명 모두 펼치기'; });
+$('#bGen').addEventListener('click', gen);
+$('#barGo').addEventListener('click', () => { if (!$('#bGen').disabled) gen(); $('#order').scrollIntoView({ behavior: 'smooth' }); });
+$('#bView').addEventListener('click', () => { S.view = S.view === 'paste' ? 'script' : 'paste'; save(); gen(); });
+$('#bCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#code').textContent); $('#st').textContent = '복사했습니다. ' + last.runHint + '.'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('#code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('#st').textContent = '복사 권한이 없어 전체 선택해 두었습니다. Ctrl+C(⌘C)로 복사하세요.'; }
+});
+// 샌드박스 안(미리보기 창)에서는 다운로드가 막혀 있어 버튼을 숨깁니다
+let framed = true; try { framed = window.self !== window.top; } catch (e) {}
+$('#bDl').hidden = framed;
+$('#bDl').addEventListener('click', () => {
+  const blob = new Blob([(last.shell === 'powershell' ? '\ufeff' : '') + last.script], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = last.filename; a.click(); URL.revokeObjectURL(a.href);
+});
+all();
+}
+</script>
+</body>
+</html>

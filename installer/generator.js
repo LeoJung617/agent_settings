@@ -1,0 +1,307 @@
+/*
+ * 선택한 항목으로 설치 스크립트를 만듭니다.
+ *   generate({ os, code, desktop, scope, ids }, CATALOG)
+ *     os      'windows' | 'mac' | 'linux' | 'wsl'
+ *     code    Claude Code(터미널·Desktop Code 탭·IDE 공통)에 설치할지
+ *     desktop Claude Desktop 채팅 앱에 MCP를 붙일지 (windows, mac만)
+ *     scope   'user'(내 모든 프로젝트) | 'project'(지금 폴더만)
+ *     ids     설치할 항목 id 목록
+ *   반환: { shell, filename, script, paste, runHint, items, skipped, notes, needs }
+ */
+(function (root) {
+  const ONESHOT_MIN = '2.1.292'; // claude plugin install --marketplace 를 쓰는 최소 버전
+
+  function plan(opts, CAT) {
+    const os = opts.os;
+    const win = os === 'windows';
+    const desktopOk = os === 'windows' || os === 'mac';
+    const desktop = !!opts.desktop && desktopOk;
+    const code = !!opts.code;
+    const chosen = CAT.ITEMS.filter((it) => opts.ids.includes(it.id));
+    const items = [];
+    const skipped = [];
+    const notes = [];
+    const needs = new Set();
+    for (const it of chosen) {
+      const codeSteps = code ? it.steps.filter((s) => !(win && s.op === 'run' && s.ps === null)) : [];
+      const blocked = code ? it.steps.filter((s) => win && s.op === 'run' && s.ps === null) : [];
+      const dMcp = desktop && it.desktop && it.desktop.mcp;
+      const dConn = desktop && it.desktop && it.desktop.connector;
+      if (blocked.length) skipped.push({ id: it.id, name: it.name, why: blocked[0].why || 'Windows에서는 자동 설치할 수 없습니다.' });
+      else if (code && it.steps.length === 0) skipped.push({ id: it.id, name: it.name, why: '자동 설치 대상이 아닙니다. 아래 안내를 따르세요.' });
+      else if (!code && !it.desktop) skipped.push({ id: it.id, name: it.name, why: 'Claude Desktop 채팅에는 붙일 수 없는 항목입니다. Claude Code를 같이 선택하면 Desktop의 Code 탭에서 쓸 수 있습니다.' });
+      const useCode = blocked.length === 0 && codeSteps.length > 0;
+      if (!useCode && !dMcp && !dConn) {
+        if (it.after && (code || it.desktop)) notes.push(...it.after.map((a) => `${it.name}: ${a}`));
+        continue;
+      }
+      const itNeeds = new Set(useCode ? it.needs : []);
+      if (dMcp) {
+        const c = it.desktop.mcp.command;
+        if (c === 'npx') itNeeds.add('node');
+        if (c === 'uvx') itNeeds.add('uv');
+      }
+      if (useCode && codeSteps.some((s) => s.op === 'skills')) itNeeds.add('node');
+      if (useCode && codeSteps.some((s) => s.op === 'clone')) itNeeds.add('git');
+      itNeeds.forEach((n) => needs.add(n));
+      items.push({ it, steps: useCode ? codeSteps : [], dMcp, dConn, needs: [...itNeeds] });
+      if (dConn) notes.push(`${it.name}: Claude Desktop → 설정 → 커넥터 → 커스텀 커넥터 추가 → ${it.desktop.connector}`);
+      if (useCode && it.after) notes.push(...it.after.map((a) => `${it.name}: ${a}`));
+    }
+    return { os, win, code, desktop, desktopOk, scope: opts.scope === 'project' ? 'project' : 'user', items, skipped, notes, needs: [...needs] };
+  }
+
+  /* ---------- 공통 유틸 ---------- */
+  const shq = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+  const psq = (s) => `'${String(s).replace(/'/g, "''")}'`;
+  const usesPlugin = (p) => p.items.some((x) => x.steps.some((s) => s.op === 'plugin'));
+  const usesOfficial = (p, CAT) => p.items.some((x) => x.steps.some((s) => s.op === 'plugin' && s.src === CAT.OFFICIAL));
+
+  /* ---------- bash (macOS, Linux, WSL) ---------- */
+  function bash(p, CAT, stamp) {
+    const L = [];
+    const g = p.scope === 'user';
+    L.push('#!/usr/bin/env bash');
+    L.push(`# Claude 원클릭 세팅 · ${stamp} · ${p.os} · 범위 ${p.scope}`);
+    L.push('# 이 파일은 설치 도우미 화면에서 만든 것입니다. 실행 전에 내용을 훑어보세요.');
+    L.push('set -u');
+    L.push(`SCOPE=${p.scope}`);
+    L.push('OK=(); FAIL=(); SKIP=()');
+    L.push("B=$'\\e[1m'; G=$'\\e[32m'; R=$'\\e[31m'; Y=$'\\e[33m'; C=$'\\e[36m'; N=$'\\e[0m'");
+    L.push('have() { command -v "$1" >/dev/null 2>&1; }');
+    L.push('step() { local label="$1"; shift; printf "\\n%s▶ %s%s\\n" "$C" "$label" "$N"; if "$@"; then OK+=("$label"); else printf "%s  실패: %s%s\\n" "$R" "$label" "$N"; FAIL+=("$label"); fi; }');
+    L.push('run() { bash -c "$1"; }');
+    L.push('skip() { printf "%s  건너뜀: %s (%s)%s\\n" "$Y" "$1" "$2" "$N"; SKIP+=("$1 · $2"); }');
+    L.push('ask() { local a; read -r -p "$1 [y/N] " a </dev/tty || return 1; [[ "$a" =~ ^[Yy] ]]; }');
+    L.push('ensure_uv() { have uv && return 0; echo "uv 설치 중..."; curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH="$HOME/.local/bin:$PATH"; have uv; }');
+    L.push('need() { local t; for t in "$@"; do case "$t" in');
+    L.push('  node) have node && have npx || { MISSING="Node.js"; return 1; } ;;');
+    L.push('  uv) ensure_uv || { MISSING="uv"; return 1; } ;;');
+    L.push('  git) have git || { MISSING="Git"; return 1; } ;;');
+    L.push('  python) have python3 || { MISSING="Python 3"; return 1; } ;;');
+    L.push('  docker) have docker || { MISSING="Docker"; return 1; } ;;');
+    L.push('esac; done; }');
+    L.push('');
+    L.push('printf "%s== Claude 원클릭 세팅 ==%s\\n" "$B" "$N"');
+    if (p.scope === 'project') L.push('printf "프로젝트 범위로 설치합니다. 대상 폴더: %s\\n" "$PWD"');
+    if (p.os === 'wsl') {
+      L.push('if ! grep -qi microsoft /proc/version 2>/dev/null; then printf "%sWSL이 아닌 것 같습니다. 그래도 계속합니다.%s\\n" "$Y" "$N"; fi');
+      L.push('for t in node claude; do p="$(command -v $t 2>/dev/null || true)"; case "$p" in /mnt/*) printf "%s주의: %s 가 Windows 쪽(%s)을 가리킵니다. WSL 안에 따로 설치해야 제대로 동작합니다.%s\\n" "$Y" "$t" "$p" "$N";; esac; done');
+    }
+    if (p.code) {
+      L.push('');
+      L.push('# 1. Claude Code 확인');
+      L.push('if ! have claude; then');
+      L.push('  printf "%sClaude Code(claude 명령)가 없습니다.%s\\n" "$Y" "$N"');
+      L.push('  if ask "공식 설치 스크립트로 지금 설치할까요?"; then curl -fsSL https://claude.ai/install.sh | bash; export PATH="$HOME/.local/bin:$PATH"; fi');
+      L.push('fi');
+      L.push('if have claude; then CLAUDE_OK=1; echo "Claude Code: $(claude --version 2>/dev/null | head -1)"; else CLAUDE_OK=0; printf "%sClaude Code 없이 진행합니다. 플러그인·MCP 항목은 건너뜁니다.%s\\n" "$R" "$N"; fi');
+      if (usesPlugin(p)) {
+        L.push(`ONESHOT=0; if [ "$CLAUDE_OK" = 1 ]; then v="$(claude --version 2>/dev/null | grep -oE '[0-9]+\\.[0-9]+\\.[0-9]+' | head -1)"; [ -n "$v" ] && [ "$(printf '%s\\n' ${ONESHOT_MIN} "$v" | sort -V | head -1)" = ${ONESHOT_MIN} ] && ONESHOT=1; fi`);
+        L.push('plugin() { [ "$CLAUDE_OK" = 1 ] || return 1; if [ "$2" != "' + CAT.OFFICIAL + '" ] && [ "$ONESHOT" = 1 ]; then claude plugin install "$1" --marketplace "$2" --scope "$SCOPE"; else claude plugin marketplace add "$2" >/dev/null 2>&1; claude plugin install "$3" --scope "$SCOPE"; fi; }');
+      }
+      L.push('mcp() { [ "$CLAUDE_OK" = 1 ] || return 1; local n="$1"; shift; if claude mcp get "$n" >/dev/null 2>&1; then echo "  이미 등록됨: $n"; return 0; fi; claude mcp add --scope "$SCOPE" "$n" "$@"; }');
+      if (usesOfficial(p, CAT)) {
+        L.push(`[ "$CLAUDE_OK" = 1 ] && claude plugin marketplace add ${CAT.OFFICIAL} >/dev/null 2>&1 || true`);
+      }
+    }
+    L.push('');
+    L.push('# 2. 선택한 항목 설치');
+    for (const x of p.items) {
+      const it = x.it;
+      if (!x.steps.length) continue;
+      L.push(`# ${String(it.no).padStart(2, '0')} ${it.name}`);
+      L.push(`if need ${x.needs.join(' ')}; then`);
+      for (const s of x.steps) {
+        if (s.op === 'plugin') L.push(`  step ${shq(it.name + ' 플러그인')} plugin ${shq(s.name)} ${shq(s.src)} ${shq(s.id)}`);
+        else if (s.op === 'mcp') L.push(`  step ${shq(it.name.replace(/ MCP$/, '') + ' MCP 연결')} mcp ${shq(s.name)} -- ${s.cmd.map(shq).join(' ')}`);
+        else if (s.op === 'mcphttp') L.push(`  step ${shq(it.name.replace(/ MCP$/, '') + ' MCP 연결')} mcp ${shq(s.name)} --transport http ${shq(s.url)}`);
+        else if (s.op === 'skills') L.push(`  step ${shq(it.name + ' 스킬')} run ${shq(`npx -y skills add ${s.args}${g ? ' -g' : ''} -a claude-code -y`)}`);
+        else if (s.op === 'clone') {
+          const dest = g ? `$HOME/.claude/${s.to}` : `$PWD/.claude/${s.to}`;
+          L.push(`  step ${shq(it.name + ' 내려받아 복사')} run ${shq(`t="$(mktemp -d)" && git clone --depth 1 ${s.repo} "$t/r" && mkdir -p "${dest}" && cp -R "$t/r/${s.from}/"${s.match} "${dest}/"`)}`);
+        } else if (s.op === 'run') L.push(`  step ${shq(s.label)} run ${shq(s.sh)}`);
+      }
+      L.push(`else skip ${shq(it.name)} "$MISSING 필요"; fi`);
+    }
+    const dm = p.items.filter((x) => x.dMcp);
+    if (dm.length) {
+      L.push('');
+      L.push('# 3. Claude Desktop 채팅 앱에 MCP 추가 (기존 설정은 .bak 으로 백업)');
+      L.push('CFG="$HOME/Library/Application Support/Claude/claude_desktop_config.json"');
+      const servers = {};
+      dm.forEach((x) => { servers[x.it.steps.find((s) => s.op === 'mcp')?.name || x.it.id] = x.it.desktop.mcp; });
+      L.push(`SERVERS=${shq(JSON.stringify(servers))}`);
+      L.push('desktop_merge() { mkdir -p "$(dirname "$CFG")"; [ -f "$CFG" ] && cp "$CFG" "$CFG.bak"; CFG="$CFG" SERVERS="$SERVERS" node -e \'const fs=require("fs"),f=process.env.CFG;let c={};try{c=JSON.parse(fs.readFileSync(f,"utf8")||"{}")}catch(e){if(fs.existsSync(f))throw e}c.mcpServers=Object.assign(c.mcpServers||{},JSON.parse(process.env.SERVERS));fs.writeFileSync(f,JSON.stringify(c,null,2));console.log("  저장: "+f)\'; }');
+      L.push('if have node; then step "Claude Desktop MCP 설정" desktop_merge; else skip "Claude Desktop MCP 설정" "Node.js 필요"; fi');
+    }
+    L.push('');
+    L.push('# 4. 결과');
+    L.push('printf "\\n%s== 결과 ==%s\\n" "$B" "$N"');
+    L.push('for x in "${OK[@]+"${OK[@]}"}"; do printf "%s  완료%s  %s\\n" "$G" "$N" "$x"; done');
+    L.push('for x in "${FAIL[@]+"${FAIL[@]}"}"; do printf "%s  실패%s  %s\\n" "$R" "$N" "$x"; done');
+    L.push('for x in "${SKIP[@]+"${SKIP[@]}"}"; do printf "%s  건너뜀%s %s\\n" "$Y" "$N" "$x"; done');
+    L.push(...afterLinesSh(p));
+    return L.join('\n') + '\n';
+  }
+
+  function afterLines(p) {
+    const out = [];
+    if (p.code) out.push('Claude Code를 새로 시작하거나, 열려 있는 세션에서 /reload-plugins 를 입력하세요.');
+    if (p.desktop) out.push('Claude Desktop 앱을 완전히 종료한 뒤 다시 여세요 (트레이/메뉴 막대에서 종료).');
+    out.push(...p.notes);
+    p.skipped.forEach((s) => out.push(`${s.name}: ${s.why}`));
+    return out;
+  }
+  function afterLinesSh(p) {
+    const a = afterLines(p);
+    if (!a.length) return [];
+    return ['printf "\\n%s다음에 할 일%s\\n" "$B" "$N"', ...a.map((t) => `printf '  - %s\\n' ${shq(t)}`)];
+  }
+
+  /* ---------- PowerShell (Windows) ---------- */
+  function ps(p, CAT, stamp) {
+    const L = [];
+    const g = p.scope === 'user';
+    L.push(`# Claude 원클릭 세팅 · ${stamp} · windows · 범위 ${p.scope}`);
+    L.push('# 이 파일은 설치 도우미 화면에서 만든 것입니다. 실행 전에 내용을 훑어보세요.');
+    L.push('try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}');
+    L.push("$ErrorActionPreference = 'Continue'");
+    L.push(`$Scope = '${p.scope}'`);
+    L.push('$Ok = New-Object System.Collections.ArrayList; $Fail = New-Object System.Collections.ArrayList; $Skip = New-Object System.Collections.ArrayList');
+    L.push('$script:Missing = ""');
+    L.push('function Have($n) { [bool](Get-Command $n -ErrorAction SilentlyContinue) }');
+    L.push('function Step($label, [scriptblock]$sb) {');
+    L.push('  Write-Host "`n> $label" -ForegroundColor Cyan');
+    L.push('  $global:LASTEXITCODE = 0');
+    L.push('  try { & $sb; if ($LASTEXITCODE -ne 0) { throw "종료 코드 $LASTEXITCODE" }; [void]$Ok.Add($label) }');
+    L.push('  catch { Write-Host "  실패: $label ($_)" -ForegroundColor Red; [void]$Fail.Add($label) }');
+    L.push('}');
+    L.push('function Skip($name, $why) { Write-Host "  건너뜀: $name ($why)" -ForegroundColor Yellow; [void]$Skip.Add("$name · $why") }');
+    L.push('function Add-UserPath { $env:Path = "$env:USERPROFILE\\.local\\bin;" + [Environment]::GetEnvironmentVariable("Path","User") + ";" + [Environment]::GetEnvironmentVariable("Path","Machine") }');
+    L.push('function Ensure-Uv { if (Have uv) { return $true }; Write-Host "uv 설치 중..."; powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"; Add-UserPath; return (Have uv) }');
+    L.push('function Need([string[]]$tools) {');
+    L.push('  foreach ($t in $tools) {');
+    L.push('    switch ($t) {');
+    L.push("      'node'   { if (-not ((Have node) -and (Have npx))) { $script:Missing = 'Node.js'; return $false } }");
+    L.push("      'uv'     { if (-not (Ensure-Uv)) { $script:Missing = 'uv'; return $false } }");
+    L.push("      'git'    { if (-not (Have git)) { $script:Missing = 'Git'; return $false } }");
+    L.push("      'python' { if (-not ((Have python) -or (Have py))) { $script:Missing = 'Python 3'; return $false } }");
+    L.push("      'docker' { if (-not (Have docker)) { $script:Missing = 'Docker'; return $false } }");
+    L.push('    }');
+    L.push('  }');
+    L.push('  return $true');
+    L.push('}');
+    L.push('');
+    L.push('Write-Host "== Claude 원클릭 세팅 ==" -ForegroundColor White');
+    if (p.scope === 'project') L.push('Write-Host "프로젝트 범위로 설치합니다. 대상 폴더: $PWD"');
+    if (p.code) {
+      L.push('');
+      L.push('# 1. Claude Code 확인');
+      L.push('if (-not (Have claude)) {');
+      L.push('  Write-Host "Claude Code(claude 명령)가 없습니다." -ForegroundColor Yellow');
+      L.push("  $a = Read-Host '공식 설치 스크립트로 지금 설치할까요? [y/N]'");
+      L.push("  if ($a -match '^[Yy]') { irm https://claude.ai/install.ps1 | iex; Add-UserPath }");
+      L.push('}');
+      L.push('$ClaudeOk = Have claude');
+      L.push('if ($ClaudeOk) { Write-Host ("Claude Code: " + (claude --version | Select-Object -First 1)) } else { Write-Host "Claude Code 없이 진행합니다. 플러그인·MCP 항목은 건너뜁니다." -ForegroundColor Red }');
+      if (usesPlugin(p)) {
+        L.push('$OneShot = $false');
+        L.push(`if ($ClaudeOk) { $m = [regex]::Match((claude --version | Out-String), '\\d+\\.\\d+\\.\\d+'); if ($m.Success -and ([version]$m.Value -ge [version]'${ONESHOT_MIN}')) { $OneShot = $true } }`);
+        L.push('function Plugin($name, $src, $id) {');
+        L.push('  if (-not $ClaudeOk) { throw "Claude Code 없음" }');
+        L.push(`  if ($src -ne '${CAT.OFFICIAL}' -and $OneShot) { claude plugin install $name --marketplace $src --scope $Scope }`);
+        L.push('  else { claude plugin marketplace add $src *> $null; claude plugin install $id --scope $Scope }');
+        L.push('}');
+      }
+      L.push('function Mcp($name, [string[]]$rest) {');
+      L.push('  if (-not $ClaudeOk) { throw "Claude Code 없음" }');
+      L.push('  claude mcp get $name *> $null; if ($LASTEXITCODE -eq 0) { Write-Host "  이미 등록됨: $name"; return }');
+      L.push('  $global:LASTEXITCODE = 0; claude mcp add --scope $Scope $name @rest');
+      L.push('}');
+      if (usesOfficial(p, CAT)) L.push(`if ($ClaudeOk) { claude plugin marketplace add ${CAT.OFFICIAL} *> $null }`);
+    }
+    L.push('');
+    L.push('# 2. 선택한 항목 설치');
+    for (const x of p.items) {
+      const it = x.it;
+      if (!x.steps.length) continue;
+      L.push(`# ${String(it.no).padStart(2, '0')} ${it.name}`);
+      const needList = x.needs.map((n) => `'${n}'`).join(',');
+      L.push(needList ? `if (Need @(${needList})) {` : 'if ($true) {');
+      for (const s of x.steps) {
+        if (s.op === 'plugin') L.push(`  Step ${psq(it.name + ' 플러그인')} { Plugin ${psq(s.name)} ${psq(s.src)} ${psq(s.id)} }`);
+        else if (s.op === 'mcp') {
+          const cmd = s.cmd[0] === 'npx' ? ['cmd', '/c', ...s.cmd] : s.cmd; // Windows에서 npx 기반 MCP는 cmd /c 로 감싸야 함
+          L.push(`  Step ${psq(it.name.replace(/ MCP$/, '') + ' MCP 연결')} { Mcp ${psq(s.name)} @(${['--', ...cmd].map(psq).join(',')}) }`);
+        } else if (s.op === 'mcphttp') L.push(`  Step ${psq(it.name.replace(/ MCP$/, '') + ' MCP 연결')} { Mcp ${psq(s.name)} @('--transport','http',${psq(s.url)}) }`);
+        else if (s.op === 'skills') L.push(`  Step ${psq(it.name + ' 스킬')} { npx -y skills add ${s.args}${g ? ' -g' : ''} -a claude-code -y }`);
+        else if (s.op === 'clone') {
+          const dest = g ? `"$env:USERPROFILE\\.claude\\${s.to}"` : `"$PWD\\.claude\\${s.to}"`;
+          L.push(`  Step ${psq(it.name + ' 내려받아 복사')} { $t = Join-Path $env:TEMP ("cs-" + [guid]::NewGuid()); git clone --depth 1 ${s.repo} $t; if ($LASTEXITCODE -ne 0) { throw "git clone 실패" }; New-Item -ItemType Directory -Force -Path ${dest} | Out-Null; Get-ChildItem -Directory (Join-Path $t '${s.from}') -Filter '${s.match}' | Copy-Item -Destination ${dest} -Recurse -Force }`);
+        } else if (s.op === 'run') L.push(`  Step ${psq(s.label)} { ${s.ps} }`);
+      }
+      L.push(`} else { Skip ${psq(it.name)} "$($script:Missing) 필요" }`);
+    }
+    const dm = p.items.filter((x) => x.dMcp);
+    if (dm.length) {
+      L.push('');
+      L.push('# 3. Claude Desktop 채팅 앱에 MCP 추가 (기존 설정은 .bak 으로 백업)');
+      L.push('function Merge-DesktopConfig($path) {');
+      L.push('  New-Item -ItemType Directory -Force -Path (Split-Path $path) | Out-Null');
+      L.push('  $cfg = $null');
+      L.push('  if (Test-Path $path) { Copy-Item $path "$path.bak" -Force; $raw = Get-Content $path -Raw; if ($raw -and $raw.Trim()) { $cfg = $raw | ConvertFrom-Json } }');
+      L.push('  if (-not $cfg) { $cfg = New-Object PSObject }');
+      L.push("  if (-not $cfg.PSObject.Properties['mcpServers']) { $cfg | Add-Member -NotePropertyName mcpServers -NotePropertyValue (New-Object PSObject) }");
+      for (const x of dm) {
+        const name = x.it.steps.find((s) => s.op === 'mcp')?.name || x.it.id;
+        const m = x.it.desktop.mcp;
+        const command = m.command === 'npx' ? 'cmd' : m.command;
+        const args = m.command === 'npx' ? ['/c', 'npx', ...m.args] : m.args;
+        L.push(`  $cfg.mcpServers | Add-Member -Force -NotePropertyName ${psq(name)} -NotePropertyValue ([pscustomobject]@{ command = ${psq(command)}; args = @(${args.map(psq).join(',')}) })`);
+      }
+      L.push('  $json = $cfg | ConvertTo-Json -Depth 20');
+      L.push('  [IO.File]::WriteAllText($path, $json, (New-Object Text.UTF8Encoding $false))');
+      L.push('  Write-Host "  저장: $path"');
+      L.push('}');
+      L.push('$paths = @(Join-Path $env:APPDATA "Claude\\claude_desktop_config.json")');
+      L.push('# Microsoft Store 판은 설정이 패키지 폴더에 있습니다');
+      L.push('Get-ChildItem (Join-Path $env:LOCALAPPDATA "Packages") -Directory -Filter "Claude_*" -ErrorAction SilentlyContinue | ForEach-Object { $paths += (Join-Path $_.FullName "LocalCache\\Roaming\\Claude\\claude_desktop_config.json") }');
+      const n = dm.some((x) => x.it.desktop.mcp.command === 'npx') ? "'node'" : '';
+      const u = dm.some((x) => x.it.desktop.mcp.command === 'uvx') ? "'uv'" : '';
+      const nl = [n, u].filter(Boolean).join(',');
+      L.push(`if (Need @(${nl})) { Step "Claude Desktop MCP 설정" { foreach ($p in $paths) { Merge-DesktopConfig $p } } } else { Skip "Claude Desktop MCP 설정" "$($script:Missing) 필요" }`);
+    }
+    L.push('');
+    L.push('# 4. 결과');
+    L.push('Write-Host "`n== 결과 ==" -ForegroundColor White');
+    L.push('$Ok | ForEach-Object { Write-Host "  완료  $_" -ForegroundColor Green }');
+    L.push('$Fail | ForEach-Object { Write-Host "  실패  $_" -ForegroundColor Red }');
+    L.push('$Skip | ForEach-Object { Write-Host "  건너뜀 $_" -ForegroundColor Yellow }');
+    const a = afterLines(p);
+    if (a.length) {
+      L.push('Write-Host "`n다음에 할 일" -ForegroundColor White');
+      a.forEach((t) => L.push(`Write-Host ${psq('  - ' + t)}`));
+    }
+    L.push('Read-Host "`n엔터를 누르면 창을 닫습니다" | Out-Null');
+    return L.join('\r\n') + '\r\n';
+  }
+
+  function generate(opts, CAT, now) {
+    const p = plan(opts, CAT);
+    const d = now || new Date();
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (p.win) {
+      const script = ps(p, CAT, stamp);
+      const paste = "$f = Join-Path $env:TEMP 'claude-setup.ps1'\r\n@'\r\n" + script + "'@ | Set-Content -Path $f -Encoding UTF8\r\nSet-ExecutionPolicy -Scope Process Bypass -Force; & $f\r\n";
+      return { shell: 'powershell', filename: 'claude-setup.ps1', script, paste, runHint: 'PowerShell 창에 붙여넣고 엔터', ...p };
+    }
+    const script = bash(p, CAT, stamp);
+    const paste = `cat > "$HOME/claude-setup.sh" <<'CLAUDE_SETUP_EOF'\n${script}CLAUDE_SETUP_EOF\nbash "$HOME/claude-setup.sh"\n`;
+    return { shell: 'bash', filename: 'claude-setup.sh', script, paste, runHint: '터미널에 붙여넣고 엔터', ...p };
+  }
+
+  const API = { generate, plan };
+  if (typeof module === 'object' && module.exports) module.exports = API;
+  else root.ClaudeSetupGen = API;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
