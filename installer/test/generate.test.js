@@ -88,7 +88,7 @@ test('가짜 명령으로 bash 스크립트를 끝까지 실행', () => {
   const stub = (name, body = '') => fs.writeFileSync(path.join(bin, name), `#!/bin/bash\necho "${name} $*" >> "${log}"\n${body}\n`, { mode: 0o755 });
   stub('claude', 'case "$*" in "--version") echo "2.1.300 (Claude Code)";; "mcp get"*) exit 1;; esac');
   stub('npx'); stub('uv'); stub('git', 'd="${@: -1}"; mkdir -p "$d/skills/ig-a" "$d/skills/other" "$d/scripts"; printf "#!/bin/bash\\nexit 0\\n" > "$d/scripts/install.sh"; chmod +x "$d/scripts/install.sh"');
-  stub('agent-reach'); stub('graphify'); stub('npm'); stub('higgsfield'); stub('python3'); stub('docker'); stub('curl');
+  stub('agent-reach'); stub('graphify'); stub('npm'); stub('higgsfield'); stub('python3', 'if [ "$1 $2" = "-m venv" ]; then mkdir -p "$3/bin"; printf "#!/bin/bash\\nexit 0\\n" > "$3/bin/pip"; chmod +x "$3/bin/pip"; fi'); stub('docker'); stub('curl');
   const real = (n) => execFileSync('bash', ['-c', `command -v ${n}`]).toString().trim();
   for (const n of ['bash', 'node', 'mkdir', 'cp', 'mktemp', 'grep', 'head', 'sort', 'dirname', 'basename', 'cat', 'sh', 'chmod', 'printf', 'tr', 'paste']) fs.symlinkSync(real(n), path.join(bin, n));
   const g = generate({ os: 'mac', code: true, desktop: true, scope: 'user', ids: all }, CAT);
@@ -97,6 +97,8 @@ test('가짜 명령으로 bash 스크립트를 끝까지 실행', () => {
   const out = execFileSync(path.join(bin, 'bash'), [f], { env: { PATH: bin, HOME: home }, input: '' }).toString();
   const calls = fs.readFileSync(log, 'utf8');
   assert.match(calls, /claude plugin install superpowers@claude-plugins-official --scope user/);
+  assert.match(calls, /git clone --depth 1 https:\/\/github\.com\/aldegad\/sprite-gen\.git .*\.claude\/skills\/sprite-gen/);
+  assert.match(calls, /npx -y skills add thedivergentai\/Game-Dev-Agentic-Skills\/skills\/godot-master -g -a claude-code -y/);
   assert.match(calls, /claude plugin install ponytail --marketplace DietrichGebert\/ponytail --scope user/);
   assert.match(calls, /claude mcp add --scope user playwright -- npx @playwright\/mcp@latest/);
   assert.match(calls, /claude mcp add --scope user supabase --transport http https:\/\/mcp.supabase.com\/mcp/);
