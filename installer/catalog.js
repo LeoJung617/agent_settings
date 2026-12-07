@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
- * 데이터 버전: d62236eed88f
+ * 데이터 버전: 4c48cc2c84b7
  */
 (function (root) {
   const CATALOG = {
@@ -1614,7 +1614,7 @@
     "WINGS": {
       "standard": "muninn.wings",
       "version": 3,
-      "commit": "9432884",
+      "commit": "cbc00e9",
       "tiers": {
         "core": "기본 장비",
         "pick": "골라 쓰는 장비"
@@ -1623,7 +1623,7 @@
       "toolsFrom": "local"
     }
   };
-  CATALOG.VERSION = 'd62236eed88f';
+  CATALOG.VERSION = '4c48cc2c84b7';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
