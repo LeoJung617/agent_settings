@@ -1260,5 +1260,34 @@
       "엔진 마스터는 하나만 쓰세요 (Bevy 면 Godot 마스터는 빼기). 절대 --all 로 전체를 설치하지 마세요.",
       "라이선스 LGPL-3.0."
     ]
+  },
+  {
+    "no": 40,
+    "id": "pixelcore",
+    "name": "Pixelcore",
+    "cat": "게임 아트",
+    "tier": "pick",
+    "type": "skill",
+    "line": "이미지 생성 모델 없이 코드만으로 픽셀아트 게임·루프 영상 만들기",
+    "what": "말 한 줄, 사진, 스케치 같은 것을 주면 조명과 깊이가 있는 픽셀아트를 코드로 그려 줍니다. 게임, 6초 반복 영상, 포스터, UI 화면, 움직이는 캐릭터까지 됩니다. 외부 패키지 없는 WebGL2 엔진(모듈 140여 개)이 함께 들어 있고, 결과는 WebGL2 되는 브라우저면 바로 볼 수 있습니다. 이미지 생성 모델이나 API 키가 필요 없습니다.",
+    "use": "“해 질 녘 시계탑 내부를 6초 반복 픽셀아트로 만들어 줘” 처럼 요청하세요.",
+    "repo": "https://github.com/xikhar/pixelcore",
+    "profiles": [
+      "creative"
+    ],
+    "needs": [
+      "node"
+    ],
+    "flags": [],
+    "steps": [
+      {
+        "op": "skills",
+        "args": "xikhar/pixelcore"
+      }
+    ],
+    "after": [
+      "스크립트(캡처·녹화·검사)는 Node.js 22 이상과 Chrome(또는 Chromium)을 씁니다. MP4·GIF 로 뽑으려면 ffmpeg 도 있으면 좋습니다.",
+      "설치 확인: 스킬 폴더의 scripts/selftest.mjs 를 node 로 실행. 업그레이드는 같은 방법으로 다시 설치하면 됩니다."
+    ]
   }
 ]
