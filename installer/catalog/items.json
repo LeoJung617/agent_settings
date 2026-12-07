@@ -1123,5 +1123,142 @@
     "after": [
       "Unslop 과 같이 쓸 수 있습니다: UI UX Pro Max 로 방향을 잡고, Unslop 으로 AI 티를 걷어 내는 식입니다."
     ]
+  },
+  {
+    "no": 36,
+    "id": "game-studios",
+    "name": "Claude Code Game Studios",
+    "cat": "게임 개발",
+    "tier": "pick",
+    "type": "setting",
+    "line": "말로 설명하면 브라우저 게임을 만들어 주는 게임 스튜디오 템플릿",
+    "what": "에이전트 49개와 스킬 75개가 기획·개발·QA를 나눠 맡는 게임 개발용 프로젝트 템플릿입니다. 게임을 설명하면 몇 가지를 묻고 한 장짜리 기획서를 쓴 뒤 바로 플레이할 수 있는 브라우저 게임을 만듭니다. 지금 폴더에 설치하는 도구가 아니라, 새 게임 폴더를 이 저장소로 만들어 그 안에서 Claude를 여는 방식입니다.",
+    "use": "새 게임 폴더에서 Claude를 열고 /prototype <게임 아이디어> 또는 /start 를 입력하세요.",
+    "repo": "https://github.com/Donchitos/Claude-Code-Game-Studios",
+    "profiles": [
+      "dev",
+      "creative"
+    ],
+    "needs": [
+      "git",
+      "python"
+    ],
+    "flags": [
+      "hooks",
+      "manual"
+    ],
+    "agents": [
+      "claude"
+    ],
+    "steps": [],
+    "after": [
+      "새 게임 폴더 만들기: git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game 후 cd my-game 에서 claude 실행 (CLAUDE.md 가 있는 맨 위 폴더에서 열어야 훅과 규칙이 켜집니다).",
+      "훅 15개가 그 폴더 안에서만 돌고, Windows에서는 Git for Windows 의 Bash 가 있어야 훅이 켜집니다. 게임을 돌려 보고 화면을 찍는 데 Chrome·Edge 가 쓰입니다.",
+      "일부 상위 에이전트가 비싼 모델을 쓰도록 돼 있을 수 있으니 시작 전에 .claude/agents/ 의 model 설정을 확인하세요."
+    ]
+  },
+  {
+    "no": 37,
+    "id": "sprite-gen",
+    "name": "sprite-gen",
+    "cat": "게임 아트",
+    "tier": "pick",
+    "type": "skill",
+    "line": "캐릭터 그림 한 장으로 2D 애니메이션 스프라이트 만들기",
+    "what": "캐릭터 기준 그림 한 장으로 대기·공격·점프 같은 동작을 같은 화풍으로 만들고, 배경을 투명하게 빼고, 게임 엔진용 아틀라스와 manifest.json 까지 뽑아 주는 스킬과 Python 도구입니다. 이미 있는 그림 정리는 내 컴퓨터에서 무료로 되지만, 새 그림·영상을 만들 때는 Codex(ChatGPT) 로그인이나 Grok 로그인(또는 XAI_API_KEY)이 필요합니다.",
+    "use": "“base.png 로 sprite-gen 스킬을 써서 idle, attack, jump 를 4프레임씩 만들고 투명 아틀라스로 내보내 줘” 처럼 요청하세요.",
+    "repo": "https://github.com/aldegad/sprite-gen",
+    "profiles": [
+      "creative"
+    ],
+    "needs": [
+      "git",
+      "python"
+    ],
+    "flags": [
+      "login",
+      "manual"
+    ],
+    "agents": [
+      "claude",
+      "grok"
+    ],
+    "steps": [
+      {
+        "op": "run",
+        "label": "sprite-gen 내려받아 스킬 폴더에 두기 (~/.claude/skills/sprite-gen)",
+        "sh": "d=\"$HOME/.claude/skills/sprite-gen\"; if [ -d \"$d/.git\" ]; then git -C \"$d\" pull --ff-only; else mkdir -p \"$HOME/.claude/skills\" && git clone --depth 1 https://github.com/aldegad/sprite-gen.git \"$d\"; fi",
+        "ps": "$d = Join-Path $env:USERPROFILE \".claude\\skills\\sprite-gen\"; if (Test-Path (Join-Path $d \".git\")) { git -C $d pull --ff-only } else { New-Item -ItemType Directory -Force -Path (Split-Path $d) | Out-Null; git clone --depth 1 https://github.com/aldegad/sprite-gen.git $d }; if ($LASTEXITCODE -ne 0) { throw \"git 실패\" }"
+      },
+      {
+        "op": "run",
+        "label": "sprite-gen 전용 Python 환경 만들기 (Pillow, NumPy)",
+        "sh": "d=\"$HOME/.claude/skills/sprite-gen\" && python3 -m venv \"$d/.venv\" && \"$d/.venv/bin/pip\" install -e \"$d\"",
+        "ps": "$d = Join-Path $env:USERPROFILE \".claude\\skills\\sprite-gen\"; python -m venv (Join-Path $d \".venv\"); if ($LASTEXITCODE -ne 0) { throw \"venv 실패\" }; & (Join-Path $d \".venv\\Scripts\\python.exe\") -m pip install -e $d; if ($LASTEXITCODE -ne 0) { throw \"pip 실패\" }"
+      }
+    ],
+    "after": [
+      "Python 3.11 이상이 필요합니다. 스킬은 ~/.claude/skills/sprite-gen 안의 .venv 만 씁니다.",
+      "영상으로 움직임을 만들려면 ffmpeg, img2webp 가 더 필요하고, 걷기·달리기 루프 보정은 sprite-gen rife install 로 한 번 설치합니다.",
+      "API 키로 부르면 호출마다 요금이 나갑니다. 구독 로그인(codex, grok)이 먼저 쓰입니다."
+    ]
+  },
+  {
+    "no": 38,
+    "id": "gdas-godot",
+    "name": "Godot 엔진 스킬 (GDAS)",
+    "cat": "게임 엔진",
+    "tier": "pick",
+    "type": "skill",
+    "line": "Godot 4.7+ 게임 코드를 표준대로 짜게 하는 마스터 스킬",
+    "what": "Game-Dev-Agentic-Skills 의 Godot 마스터 스킬 하나만 설치합니다. Godot 4.7 이상의 구조, 장르별 설계, 검증된 GDScript 패턴으로 Claude가 엉뚱한 API를 지어내지 않게 합니다. 저장소에 스킬이 180개가 넘어 한꺼번에 깔면 Claude가 느려지므로 마스터 하나만 넣습니다.",
+    "use": "Godot 프로젝트에서 평소처럼 기능을 요청하면 이 스킬이 기준을 잡습니다.",
+    "repo": "https://github.com/thedivergentai/Game-Dev-Agentic-Skills",
+    "profiles": [
+      "dev"
+    ],
+    "needs": [
+      "node"
+    ],
+    "flags": [],
+    "steps": [
+      {
+        "op": "skills",
+        "args": "thedivergentai/Game-Dev-Agentic-Skills/skills/godot-master"
+      }
+    ],
+    "after": [
+      "엔진 마스터는 하나만 쓰세요 (Godot 이면 Bevy 마스터는 빼기). 절대 --all 로 전체를 설치하지 마세요.",
+      "라이선스 LGPL-3.0."
+    ]
+  },
+  {
+    "no": 39,
+    "id": "gdas-bevy",
+    "name": "Bevy 엔진 스킬 (GDAS)",
+    "cat": "게임 엔진",
+    "tier": "pick",
+    "type": "skill",
+    "line": "Bevy 0.20+ (Rust) 게임 코드를 ECS 표준대로 짜게 하는 마스터 스킬",
+    "what": "Game-Dev-Agentic-Skills 의 Bevy 마스터 스킬 하나만 설치합니다. Bevy 0.20 이상의 ECS 소유권 규칙과 검증된 Rust 패턴으로 Claude가 버전이 안 맞는 코드를 쓰지 않게 합니다. 스킬이 180개가 넘는 저장소라 마스터 하나만 넣습니다.",
+    "use": "Bevy 프로젝트에서 평소처럼 기능을 요청하면 이 스킬이 기준을 잡습니다.",
+    "repo": "https://github.com/thedivergentai/Game-Dev-Agentic-Skills",
+    "profiles": [
+      "dev"
+    ],
+    "needs": [
+      "node"
+    ],
+    "flags": [],
+    "steps": [
+      {
+        "op": "skills",
+        "args": "thedivergentai/Game-Dev-Agentic-Skills/skills/bevy-master"
+      }
+    ],
+    "after": [
+      "엔진 마스터는 하나만 쓰세요 (Bevy 면 Godot 마스터는 빼기). 절대 --all 로 전체를 설치하지 마세요.",
+      "라이선스 LGPL-3.0."
+    ]
   }
 ]

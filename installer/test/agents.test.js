@@ -92,7 +92,7 @@ function stubs(dir, log, present) {
   if (has('gemini')) stub('gemini', 'case "$*" in "--version") echo "0.72.1";; "mcp list"*) echo "Configured MCP servers:";; "extensions install https://github.com/obra/superpowers"*) echo "Extension \\"superpowers\\" is already installed. Please uninstall it first."; exit 1;; esac');
   if (has('grok')) stub('grok', 'case "$*" in "--version") echo "grok 0.2.120";; "mcp list"*) echo "no servers";; esac');
   stub('npx'); stub('uv'); stub('git', 'd="${@: -1}"; mkdir -p "$d/skills/ig-a" "$d/skills/other" "$d/scripts"; printf "#!/bin/bash\\nexit 0\\n" > "$d/scripts/install.sh"; chmod +x "$d/scripts/install.sh"');
-  stub('agent-reach'); stub('graphify'); stub('npm'); stub('higgsfield'); stub('python3'); stub('docker'); stub('curl');
+  stub('agent-reach'); stub('graphify'); stub('npm'); stub('higgsfield'); stub('python3', 'if [ "$1 $2" = "-m venv" ]; then mkdir -p "$3/bin"; printf "#!/bin/bash\\nexit 0\\n" > "$3/bin/pip"; chmod +x "$3/bin/pip"; fi'); stub('docker'); stub('curl');
   for (const n of ['bash', 'node', 'mkdir', 'cp', 'mktemp', 'grep', 'head', 'tail', 'sort', 'dirname', 'basename', 'cat', 'sh', 'chmod', 'printf', 'tr', 'paste']) fs.symlinkSync(real(n), path.join(dir, n));
 }
 
@@ -160,4 +160,11 @@ test('recommend --for codex: Codex 에서 못 쓰는 기본 장비는 빼고 알
   const out = execFileSync('node', [path.join(__dirname, '..', 'cli.js'), 'script', '--ids', 'ponytail', '--for', 'codex,grok', '--os', 'linux']).toString();
   assert.match(out, /대상 codex,grok/);
   assert.throws(() => execFileSync('node', [path.join(__dirname, '..', 'cli.js'), 'script', '--ids', 'ponytail', '--for', 'copilot'], { stdio: 'pipe' }));
+});
+
+test('게임 도구: Claude 폴더에 까는 sprite-gen 은 Codex·Gemini 에서 빠지고, Godot 스킬은 모두에', () => {
+  const g = generate({ os: 'linux', agents: ['codex', 'gemini'], scope: 'user', ids: ['sprite-gen', 'game-studios', 'gdas-godot'] }, CAT);
+  assert.deepStrictEqual(g.items.map((x) => x.it.id), ['gdas-godot']);
+  assert.ok(g.skipped.some((s) => s.id === 'sprite-gen') && g.skipped.some((s) => s.id === 'game-studios'));
+  assert.match(g.script, /skills add thedivergentai\/Game-Dev-Agentic-Skills\/skills\/godot-master -g -a codex -a gemini-cli -y/);
 });
