@@ -71,7 +71,9 @@ node CLI install --ids <프로젝트용 id들> --for ME --scope project --yes   
 
 무닌 기준(return)의 약속대로 결과를 돌려줍니다. 비밀값은 넣지 않습니다.
 
-- `record` 한 번: `kind: "loadout"`, `title` (예: "<프로젝트> 장비 세트"), `summary`, `project`, `area: "making"`, `visibility: "private"`,
+- `record` 한 번: `kind: "loadout"`, `title` (예: "<프로젝트> 장비 세트"), `summary`, `project`, `area: <고른 작업 영역의 area 첫 값>`, `about: ["project:<프로젝트>", "tool:<설치한 자원 id>", ...]`, `visibility: "private"`,
   `body: { items: [설치한 자원 — 무닌 기록 id 를 알면 id, 모르면 "<type>:<id>" (type 은 list --json 의 type)], fit: "<1번의 한 문장 목적>", profile: "<recommend 의 작업 영역 id>", modes: [<recommend 의 modes, 없으면 빈 배열>], result: "<어느 에이전트(ME)에 설치했는지, 설치 결과와 실패 이유>" }`
+  - `area` 는 무닌 기준(wings `record_as.loadout`)대로 **`profile` 로 고른 작업 영역의 `area` 첫 값**입니다. `recommend --json` 결과의 `area` 를 쓰고, 작업 영역을 바꿨으면 `list --json` 의 `profiles[].area[0]` 을 씁니다. 값을 직접 지어내지 않습니다 (예전처럼 `"making"` 고정 금지).
+  - `recommend` 가 작업 영역을 못 찾았으면(`area: null`) 1번 목적에 가장 맞는 작업 영역 하나를 `list --json` 의 `profiles` 에서 골라 `profile` 과 `area` 를 함께 정합니다.
 - 무닌 자산을 보고 고른 것이 있으면, 사용자가 써 보고 말해 준 뒤에 `feedback` (`worked` / `failed` / `corrected`, 사용자가 말했으면 `by: "human"`).
 - 계획된 일로 시작한 세팅이면 끝난 뒤 `report` (결과와 지표).

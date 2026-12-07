@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const CAT = require('../catalog.js');
 const { generate } = require('../generator.js');
-const { recommend } = require('../cli.js');
+const { recommend, loadoutArea } = require('../cli.js');
 const CLI = path.join(__dirname, '..', 'cli.js');
 
 function fixture(files) {
@@ -41,6 +41,15 @@ test('블렌더 폴더 + 목표 문장', () => {
 test('빈 폴더는 공통 필수만', () => {
   const r = recommend(fixture({}));
   assert.deepStrictEqual(ids(r).sort(), CAT.ITEMS.filter((i) => i.tier === 'core').map((i) => i.id).sort());
+});
+
+test('loadout 기록 area 는 고른 작업 영역의 area 첫 값 (무닌 wings record_as.loadout)', () => {
+  for (const p of CAT.PROFILES) assert.strictEqual(loadoutArea(p.id), p.area[0], p.id);
+  assert.strictEqual(loadoutArea(null), null);
+  assert.strictEqual(loadoutArea('없는-영역'), null);
+  const r = recommend(fixture({ 'scene.blend': 'x' }), '인스타 릴스용 3D 영상 만들기');
+  assert.strictEqual(r.area, loadoutArea(r.profile));
+  assert.strictEqual(recommend(fixture({})).area, null, '작업 영역이 없으면 area 를 지어내지 않음');
 });
 
 test('install 은 --yes 없이 실행하지 않음', () => {

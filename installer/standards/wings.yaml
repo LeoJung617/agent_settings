@@ -15,18 +15,18 @@ flags:            # 고를 때 알아야 할 주의 표시
   manual: "수동 설치 단계 있음"
 record_as:
   resource: "자원 하나 → kind=resource (type, name, good_for, flags)"
-  loadout: "프로젝트에 쓴 묶음 → kind=loadout (items, fit, profile, modes, result)"
+  loadout: "프로젝트에 쓴 묶음 → kind=loadout (items, fit, profile, modes, result). area는 profile의 area 첫 값, about에 project:<프로젝트>와 tool:<자원 id>들"
 recommend_rule: "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선."
 
 # 원본과 경험의 역할 분담 (2026-12-06, 사용자 합의)
 source_of_truth:
   standard: "무닌 이 파일 (자원 종류·표시·추천 규칙). 서비스 목록은 이 기준을 따른다."
-  list: "자원 목록의 원본은 각 서비스의 git (agent_settings: installer/catalog.js). 추가·수정·삭제 확정은 git PR로."
+  list: "자원 목록의 원본은 각 서비스의 git (agent_settings: installer/catalog/items.json). 추가·수정·삭제 확정은 git PR로."
   muninn: "무닌은 경험(써 보니 좋았던 조합, 실패 이유)을 쌓는 곳이자 제안이 들어오는 곳."
 sync_rule:
   to_git: "무닌에서 state=asset(proven)이 된 resource·loadout의 추가·수정만 서비스의 sync가 git PR로 올린다."
   removal: "도구를 빼는 일은 git에서 한다. 무닌은 해당 기록을 retired로 바꾸고 원본 링크를 남긴다."
-  link: "무닌의 resource 기록은 links에 git 원본 위치를 둔다 (rel=derived_from, basis=stated, 예: .../installer/catalog.js#id=<id>)."
+  link: "무닌의 resource 기록은 links에 git 원본 위치를 둔다 (rel=derived_from, basis=stated, 예: .../installer/catalog/items.json#id=<id>)."
 
 # ------------------------------------------------------------ v3 (2026-12-06): 작업 영역과 추천 규칙
 # agent_settings 임시 초안(draft-profiles.json, draft-rules.json)을 무닌 기준으로 옮김. 이제 원본은 여기.
@@ -48,7 +48,7 @@ modes:
 recommend:
   # 우선순위: 1) 무닌 경험(같은 fit에서 state=asset인 resource, 결과가 좋았던 loadout) 2) 아래 signals 3) keywords.
   # signals·keywords는 경험이 없을 때의 출발점이다. 경험과 부딪히면 경험이 이긴다.
-  # items는 서비스 목록(agent_settings installer/catalog.js)의 id. 목록에 없는 id는 무시한다.
+  # items는 서비스 목록(agent_settings installer/catalog/items.json)의 id. 목록에 없는 id는 무시한다.
   # if 형식: 적힌 키를 모두 만족, any는 하나만 만족. 키: deps(package.json 의존성 이름 정규식), exts+min(확장자 파일 수),
   #   names(있어야 할 파일·폴더, 폴더는 끝에 /), python(requirements/pyproject 존재), minFiles(전체 파일 수), docsHeavy(문서가 코드보다 많고 10개 이상).
   signals:
@@ -82,3 +82,32 @@ recommend:
     - {"items": ["omniroute", "freellmapi"], "note": "OmniRoute와 Free LLM API는 둘 다 AI 게이트웨이입니다. 하나만 고르세요."}
   # riskyFlags: 이 표시가 있는 항목은 넣는 이유를 받아야 한다(위 flags 중 일부). 이유는 loadout 기록의 fit/why에 남긴다.
   riskyFlags: ["hooks", "paid", "terms", "server", "remote"]
+
+# ------------------------------------------------------------ v3 추가 (2026-12-07): 역할과 모델 기준
+# 역할의 내용(프롬프트)은 각 서비스 git 이 목록 원본이다 (agent_office: agents/roles/<id>.md). 무닌은 역할 어휘와 고르는 기준을 정한다.
+roles:
+  - {id: pm,          what: "일 전체를 맡아 책상을 옮겨 가며 수행, 결정만 사람에게", model: opus}
+  - {id: coordinator, what: "할 일 목록·순서·플레이북 관리, 다음 일과 담당 정하기", model: sonnet}
+  - {id: architect,   what: "명세를 구조로: 구성 요소, 데이터 모델, 인터페이스, 위험, task 분할", model: opus}
+  - {id: planner,     what: "요청을 범위와 검증 가능한 완료 조건이 있는 명세로", model: sonnet}
+  - {id: developer,   what: "작업 브랜치에서 코드와 테스트 작성·수정", model: sonnet}
+  - {id: reviewer,    what: "완료 조건·수용 기준 대비 검사, 테스트 실행, 통과 또는 고칠 점", model: sonnet}
+  - {id: researcher,  what: "라이브러리·API·문서·선행 사례 조사, 출처 있는 요약과 추천", model: sonnet}
+  - {id: docs,        what: "끝난 작업으로 사용자 문서(README, 가이드, 변경 기록) 작성", model: sonnet}
+  - {id: specialist,  what: "상설 역할이 못 덮는 전문 분야 (마케팅, 법, 데이터, 디자인 등)", model: sonnet}
+role_rule: "새 역할은 무닌에 resource(kind=resource, type=role)로 기록하고, 여러 프로젝트에서 효과가 확인되면(asset) 이 목록에 올린다."
+
+# 모델 = 어떤 일을 어떤 모델에 맡길지. 별칭은 늘 그 등급의 최신 모델.
+models:
+  tiers:
+    haiku:  {label: 가볍게,   when: ["파일·로그 훑고 요약, 목록 정리", "형식 맞추기, 문구 다듬기, 단순 이름 바꾸기", "정해진 명령 실행과 결과 확인"]}
+    sonnet: {label: 기본,     when: ["완료 조건이 분명한 구현과 테스트", "코드 리뷰, 실패 원인 찾기", "조사와 출처 정리", "사용자 문서"]}
+    opus:   {label: 어려운 일, when: ["설계, 데이터 모델, 공개 API", "모호한 요청을 계획으로", "여러 파일 리팩터링, 원인 모를 버그", "보안·결제·삭제처럼 실수가 비싼 변경"]}
+    fable:  {label: 최고 난도, when: ["opus 로 두 번 해도 완료 조건을 못 맞춘 일", "되돌리기 아주 비싼 구조·마이그레이션 판단", "사람이 최고 모델을 지시한 일"]}
+  fallback: {fable: opus, opus: sonnet}
+  rules:
+    - "맡길 때마다 난이도와 성격으로 고른다. 애매하면 한 등급 위."
+    - "같은 일이 완료 조건을 못 맞추고 돌아오면 한 등급 올린다 (haiku → sonnet → opus → fable)."
+    - "5시간 사용량 80% 이상이면 급하지 않은 일은 한 등급 낮추거나 미룬다. 주간 90% 이상이면 opus·fable 은 approve 등급."
+    - "fable 은 주간 한도가 따로 있어 위 조건일 때만, 쓴 이유를 작업 기록에 한 줄."
+    - "어떤 모델로 맡겼는지 지시에 적는다."
