@@ -100,7 +100,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <div class="wrap">
 <header>
   <h1>AI 에이전트 원클릭 세팅</h1>
-  <p class="lead">Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI)에 같은 장비를 한 번에 설치합니다. 환경과 하는 일을 고르면 필요한 플러그인·스킬·MCP가 체크되고, 만들어진 명령을 터미널에 한 번 붙여넣으면 고른 AI마다 맞는 방식으로 설치됩니다.</p>
+  <p class="lead"><span id="agentNames">Claude Code, Codex CLI(OpenAI), Gemini CLI(Google), Grok Build(xAI)</span>에 같은 장비를 한 번에 설치합니다. 환경과 하는 일을 고르면 필요한 플러그인·스킬·MCP가 체크되고, 만들어진 명령을 터미널에 한 번 붙여넣으면 고른 AI마다 맞는 방식으로 설치됩니다.</p>
 </header>
 
 <section class="agent" aria-label="에이전트에게 맡기기">
@@ -178,6 +178,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'claude-setup-v1';
 const AG = G.AGENTS, AIDS = Object.keys(AG);
+// 에이전트 이름은 무닌 wings engines 에서 (catalog.js)
+document.getElementById('agentNames').textContent = AIDS.map((a) => (a === 'claude' ? AG[a].name : `${AG[a].name}(${AG[a].vendor})`)).join(', ');
 const guessOS = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : 'linux'; };
 let S = { os: guessOS(), agents: ['claude'], desk: false, agentTab: 'claude', scope: 'user', prof: ['dev'], sel: null, view: 'paste' };
 try {

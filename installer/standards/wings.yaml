@@ -111,3 +111,23 @@ models:
     - "5시간 사용량 80% 이상이면 급하지 않은 일은 한 등급 낮추거나 미룬다. 주간 90% 이상이면 opus·fable 은 approve 등급."
     - "fable 은 주간 한도가 따로 있어 위 조건일 때만, 쓴 이유를 작업 기록에 한 줄."
     - "어떤 모델로 맡겼는지 지시에 적는다."
+
+# ------------------------------------------------------------ v3 추가 (2026-12-07): 엔진 (일을 실제로 하는 에이전트)
+# 모델(models)은 Claude 안의 등급, 엔진은 회사가 다른 코딩 에이전트. 설치·연결 방법은 각 서비스가 갖고, 이름과 고르는 기준은 무닌이 정한다.
+# id 는 agent_settings 설치 대상, agent_office 책상 엔진에 같은 뜻으로 쓴다. label = 화면에 보이는 회사·모델 이름, product = 에이전트 프로그램 이름.
+engines:
+  - {id: claude, label: "Claude",        product: "Claude Code", company: Anthropic, model: Claude, cli: claude, default: true}
+  - {id: codex,  label: "OpenAI",        product: "Codex CLI",   company: OpenAI,    model: GPT,    cli: codex}
+  - {id: gemini, label: "Google Gemini", product: "Gemini CLI",  company: Google,    model: Gemini, cli: gemini}
+  - {id: grok,   label: "xAI Grok",      product: "Grok Build",  company: xAI,       model: Grok,   cli: grok}
+engine_rules:
+  - "기본 엔진은 claude. 다른 엔진은 사람이 프로젝트·책상별로 고른다. 에이전트가 스스로 바꾸지 않는다."
+  - "다른 엔진에 맡긴 일도 결과 검토와 완료 판단은 맡긴 쪽(작업자)이 그 책상의 기준으로 한다. 다시 맡기는 횟수는 flight limits.engine_rounds."
+  - "고른 엔진이 연결돼 있지 않으면 claude가 하고, notify 결정으로 연결이 필요하다고 알린다."
+# 다른 회사 모델에게 의견 묻기 (두 번째 의견)
+second_opinion:
+  use_when: "계획·설계·코드의 독립 검토, 사실 교차 확인처럼 다른 관점이 실제로 가치를 더할 때. 일상 단계에는 쓰지 않는다 (물을 때마다 사람의 토큰·요금이 든다)."
+  rules:
+    - "질문은 그 자체로 이해되게 쓰고 필요한 자료만 붙인다 (상대는 파일을 보지 못한다)."
+    - "비밀값(키, 비밀번호, 개인정보)은 보내지 않는다."
+    - "답은 조언이다. 행동하기 전에 직접 확인한다."

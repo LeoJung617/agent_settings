@@ -26,19 +26,22 @@
 
   // 설치 대상 에이전트. skills 는 npx skills 의 --agent 값, skillDir 은 스킬 폴더(사용자 범위는 ~/ 아래, 프로젝트 범위는 폴더 안)
   const AGENTS = {
-    claude: { name: 'Claude Code', vendor: 'Anthropic', cli: 'claude', skills: 'claude-code', skillDir: '.claude/skills', node: false,
+    claude: { cli: 'claude', skills: 'claude-code', skillDir: '.claude/skills', node: false,
       install: { sh: 'curl -fsSL https://claude.ai/install.sh | bash', ps: 'irm https://claude.ai/install.ps1 | iex' },
-      reload: 'Claude Code를 새로 시작하거나, 열려 있는 세션에서 /reload-plugins 를 입력하세요.' },
-    codex: { name: 'Codex', vendor: 'OpenAI', cli: 'codex', skills: 'codex', skillDir: '.agents/skills', node: true,
+      reload: '{name}를 새로 시작하거나, 열려 있는 세션에서 /reload-plugins 를 입력하세요.' },
+    codex: { cli: 'codex', skills: 'codex', skillDir: '.agents/skills', node: true,
       install: { sh: 'npm i -g @openai/codex', ps: "npm i -g '@openai/codex'" },
-      reload: 'Codex를 새로 시작하세요. 플러그인은 /plugins, MCP는 /mcp 에서 확인합니다.' },
-    gemini: { name: 'Gemini CLI', vendor: 'Google', cli: 'gemini', skills: 'gemini-cli', skillDir: '.agents/skills', node: true,
+      reload: '{name}를 새로 시작하세요. 플러그인은 /plugins, MCP는 /mcp 에서 확인합니다.' },
+    gemini: { cli: 'gemini', skills: 'gemini-cli', skillDir: '.agents/skills', node: true,
       install: { sh: 'npm i -g @google/gemini-cli', ps: "npm i -g '@google/gemini-cli'" },
-      reload: 'Gemini CLI를 새로 시작하세요. /extensions list, /skills list, /mcp 로 확인합니다.' },
-    grok: { name: 'Grok Build', vendor: 'xAI', cli: 'grok', skills: 'grok', skillDir: '.grok/skills', node: false,
+      reload: '{name}를 새로 시작하세요. /extensions list, /skills list, /mcp 로 확인합니다.' },
+    grok: { cli: 'grok', skills: 'grok', skillDir: '.grok/skills', node: false,
       install: { sh: 'curl -fsSL https://x.ai/cli/install.sh | bash', ps: 'irm https://x.ai/cli/install.ps1 | iex' },
-      reload: 'Grok Build를 새로 시작하세요. grok inspect 로 불러온 플러그인·스킬·MCP를 확인합니다.' },
+      reload: '{name}를 새로 시작하세요. grok inspect 로 불러온 플러그인·스킬·MCP를 확인합니다.' },
   };
+  // 이름(name)과 회사(vendor)는 무닌 wings engines 가 정합니다 (catalog.js ENGINES). 여기는 설치 방법만 둡니다.
+  const CAT = root.CATALOG || (typeof require === 'function' ? require('./catalog.js') : null);
+  for (const e of (CAT && CAT.ENGINES) || []) if (AGENTS[e.id]) Object.assign(AGENTS[e.id], { name: e.product, vendor: e.company });
   const AGENT_IDS = Object.keys(AGENTS);
   const ghShort = (url) => { const m = /^https:\/\/github\.com\/([^/]+\/[^/#?]+?)(?:\.git)?\/?$/.exec(url || ''); return m ? m[1] : null; };
 
@@ -317,7 +320,7 @@
 
   function afterLines(p) {
     const out = [];
-    p.agents.forEach((a) => out.push(AGENTS[a].reload));
+    p.agents.forEach((a) => out.push(AGENTS[a].reload.replace('{name}', AGENTS[a].name)));
     if (p.desktop) out.push('Claude Desktop 앱을 완전히 종료한 뒤 다시 여세요 (트레이/메뉴 막대에서 종료).');
     out.push(...p.notes);
     p.skipped.forEach((s) => out.push(`${s.name}: ${s.why}`));

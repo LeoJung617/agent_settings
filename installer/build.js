@@ -55,7 +55,7 @@ function load() {
 }
 
 const OPS = new Set(['plugin', 'mcp', 'mcphttp', 'skills', 'clone', 'run']);
-// 설치 대상 에이전트. generator.js 의 AGENTS 와 같아야 합니다 (테스트가 확인).
+// 설치 대상 에이전트. generator.js 의 AGENTS 와 같아야 합니다 (테스트가 확인). 이름·회사는 무닌 wings engines 에서 읽습니다.
 const AGENT_IDS = ['claude', 'codex', 'gemini', 'grok'];
 
 // 데이터가 서로, 그리고 무닌 기준과 맞는지 검사합니다. 문제 목록을 돌려줍니다.
@@ -67,6 +67,11 @@ function validate({ items, profiles, modes = [], meta, rules, wings, tools }) {
   else if (!WINGS_VERSIONS.includes(wings.version)) errs.push(`standards/wings.yaml: 모르는 버전 ${wings.version} (아는 버전 ${WINGS_VERSIONS.join(', ')}). 도구를 먼저 고쳐야 합니다`);
   const wflags = (wings && wings.flags) || {};
   const types = (wings && wings.resource_types) || [];
+  const engines = (wings && Array.isArray(wings.engines) && wings.engines) || [];
+  AGENT_IDS.forEach((a) => {
+    const e = engines.find((x) => x && x.id === a);
+    if (!e || !e.product || !e.company) errs.push(`standards/wings.yaml: engines 에 ${a} (product, company)가 없음`);
+  });
   TIERS.forEach((t) => wflags[t] || errs.push(`standards/wings.yaml: flags 에 ${t} 가 없음`));
   const badge = (f) => f in wflags && !TIERS.includes(f);
   Object.keys(meta.flagTips || {}).forEach((f) => badge(f) || errs.push(`meta.json flagTips: 무닌 기준에 없는 배지 ${f}`));
@@ -132,6 +137,8 @@ function render(data) {
     NEEDS: meta.needs,
     ITEMS: data.items.map((it) => ({ ...it, type: typeOf(it) })),
     RULES: data.rules,
+    // 설치 대상 에이전트의 이름 (무닌 wings engines)
+    ENGINES: (wings.engines || []).map((e) => ({ id: e.id, label: e.label, product: e.product, company: e.company })),
     OFFICIAL: meta.official,
     source: meta.source,
     WINGS: {
