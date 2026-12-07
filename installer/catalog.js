@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
- * 데이터 버전: e10af4fffbb0
+ * 데이터 버전: 9e60b3bbe17c
  */
 (function (root) {
   const CATALOG = {
@@ -1745,12 +1745,38 @@
         "remote"
       ]
     },
+    "ENGINES": [
+      {
+        "id": "claude",
+        "label": "Claude",
+        "product": "Claude Code",
+        "company": "Anthropic"
+      },
+      {
+        "id": "codex",
+        "label": "OpenAI",
+        "product": "Codex CLI",
+        "company": "OpenAI"
+      },
+      {
+        "id": "gemini",
+        "label": "Google Gemini",
+        "product": "Gemini CLI",
+        "company": "Google"
+      },
+      {
+        "id": "grok",
+        "label": "xAI Grok",
+        "product": "Grok Build",
+        "company": "xAI"
+      }
+    ],
     "OFFICIAL": "anthropics/claude-plugins-official",
     "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
     "WINGS": {
       "standard": "muninn.wings",
       "version": 3,
-      "commit": "cbc00e9",
+      "commit": "1f6a65b",
       "tiers": {
         "core": "기본 장비",
         "pick": "골라 쓰는 장비"
@@ -1759,7 +1785,7 @@
       "toolsFrom": "local"
     }
   };
-  CATALOG.VERSION = 'e10af4fffbb0';
+  CATALOG.VERSION = '9e60b3bbe17c';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -52,10 +52,10 @@ test('PowerShell (에이전트 4개): 스플래팅 실수 없음, npx MCP 는 cm
 test('Codex 만 고르면 Claude 명령 없이, Claude 전용 항목은 이유와 함께 건너뜀', () => {
   const g = generate({ os: 'linux', agents: ['codex'], scope: 'user', ids: ['claude-code-setup', 'ponytail', 'playwright-mcp'] }, CAT);
   assert.deepStrictEqual(g.items.map((x) => x.it.id), ['ponytail', 'playwright-mcp']);
-  assert.match(g.skipped.find((s) => s.id === 'claude-code-setup').why, /Codex 에서는 쓸 수 없습니다 \(지원: Claude Code\)/);
+  assert.match(g.skipped.find((s) => s.id === 'claude-code-setup').why, /Codex CLI 에서는 쓸 수 없습니다 \(지원: Claude Code\)/);
   assert.doesNotMatch(g.script, /claude (plugin|mcp)/);
   assert.match(g.script, /codex_plugin 'DietrichGebert\/ponytail' 'ponytail@ponytail'/);
-  assert.match(g.script, /Codex를 새로 시작/);
+  assert.match(g.script, /Codex CLI를 새로 시작/);
 });
 
 test('일부 에이전트만 지원하는 항목은 나머지에서 빠졌다고 알림', () => {
