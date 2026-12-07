@@ -26,7 +26,7 @@ const readStd = (f) => fs.readFileSync(path.join(STD, f), 'utf8');
 
 const WINGS_VERSIONS = [3]; // v3: profiles·modes·recommend 가 wings 로 들어옴
 const TIERS = ['core', 'pick'];
-const TOOLS_VERSIONS = [1];
+const TOOLS_VERSIONS = [1, 2]; // v2: 항목·단계의 agents, plugin 단계의 gext (Claude 밖 에이전트 지원)
 
 // 무닌 wings 의 자원 종류(resource_types) 중 무엇인지. items.json 에 type 이 있으면 그 값을 씁니다.
 function typeOf(it) {
@@ -55,6 +55,8 @@ function load() {
 }
 
 const OPS = new Set(['plugin', 'mcp', 'mcphttp', 'skills', 'clone', 'run']);
+// 설치 대상 에이전트. generator.js 의 AGENTS 와 같아야 합니다 (테스트가 확인).
+const AGENT_IDS = ['claude', 'codex', 'gemini', 'grok'];
 
 // 데이터가 서로, 그리고 무닌 기준과 맞는지 검사합니다. 문제 목록을 돌려줍니다.
 function validate({ items, profiles, modes = [], meta, rules, wings, tools }) {
@@ -88,8 +90,17 @@ function validate({ items, profiles, modes = [], meta, rules, wings, tools }) {
     (it.modes || []).forEach((m) => mids.has(m) || errs.push(`${at}: 모르는 모드 ${m}`));
     (it.flags || []).forEach((f) => badge(f) || errs.push(`${at}: 무닌 기준에 없는 배지 ${f}`));
     (it.needs || []).forEach((n) => meta.needs[n] || errs.push(`${at}: 모르는 준비물 ${n}`));
+    const agentList = (where, v) => {
+      if (v === undefined) return;
+      if (!Array.isArray(v) || !v.length) errs.push(`${at}: ${where} agents 는 비어 있지 않은 배열`);
+      else v.forEach((x) => AGENT_IDS.includes(x) || errs.push(`${at}: ${where} 모르는 에이전트 ${x} (아는 것: ${AGENT_IDS.join(', ')})`));
+    };
+    agentList('', it.agents);
     (it.steps || []).forEach((s, i) => {
       if (!OPS.has(s.op)) errs.push(`${at}: steps[${i}] 모르는 op ${s.op}`);
+      agentList(`steps[${i}]`, s.agents);
+      if (s.agents && it.agents && s.agents.some((x) => !it.agents.includes(x))) errs.push(`${at}: steps[${i}] 의 agents 가 항목 agents 밖에 있음`);
+      if (s.gext !== undefined && (s.op !== 'plugin' || !/^https:\/\//.test(s.gext))) errs.push(`${at}: steps[${i}] gext 는 plugin 단계의 https 저장소 주소`);
       if (s.op === 'plugin' && !(s.name && s.src && s.id)) errs.push(`${at}: plugin 단계에는 name, src, id 가 필요`);
       if (s.op === 'run' && !(s.label && s.sh && (s.ps || s.ps === null))) errs.push(`${at}: run 단계에는 label, sh, ps(없으면 null) 가 필요`);
     });
@@ -163,4 +174,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { load, validate, render, typeOf };
+module.exports = { load, validate, render, typeOf, AGENT_IDS };

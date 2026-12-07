@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
- * 데이터 버전: 4c48cc2c84b7
+ * 데이터 버전: 4e86b3d14dab
  */
 (function (root) {
   const CATALOG = {
@@ -143,6 +143,9 @@
         "profiles": [],
         "needs": [],
         "flags": [],
+        "agents": [
+          "claude"
+        ],
         "steps": [
           {
             "op": "plugin",
@@ -171,7 +174,8 @@
             "op": "plugin",
             "name": "superpowers",
             "src": "anthropics/claude-plugins-official",
-            "id": "superpowers@claude-plugins-official"
+            "id": "superpowers@claude-plugins-official",
+            "gext": "https://github.com/obra/superpowers"
           }
         ],
         "type": "plugin"
@@ -222,7 +226,8 @@
             "op": "plugin",
             "name": "ponytail",
             "src": "DietrichGebert/ponytail",
-            "id": "ponytail@ponytail"
+            "id": "ponytail@ponytail",
+            "gext": "https://github.com/DietrichGebert/ponytail"
           }
         ],
         "type": "plugin"
@@ -383,7 +388,8 @@
             "op": "plugin",
             "name": "hyperframes",
             "src": "heygen-com/hyperframes",
-            "id": "hyperframes@hyperframes"
+            "id": "hyperframes@hyperframes",
+            "gext": "https://github.com/heygen-com/hyperframes"
           }
         ],
         "type": "plugin"
@@ -524,9 +530,39 @@
           },
           {
             "op": "run",
-            "label": "Graphify를 Claude에 연결",
+            "label": "Graphify를 Claude Code에 연결",
             "sh": "graphify install",
-            "ps": "graphify install"
+            "ps": "graphify install",
+            "agents": [
+              "claude"
+            ]
+          },
+          {
+            "op": "run",
+            "label": "Graphify를 Codex에 연결",
+            "sh": "graphify install --platform codex",
+            "ps": "graphify install --platform codex",
+            "agents": [
+              "codex"
+            ]
+          },
+          {
+            "op": "run",
+            "label": "Graphify를 Gemini CLI에 연결",
+            "sh": "graphify install --platform gemini",
+            "ps": "graphify install --platform gemini",
+            "agents": [
+              "gemini"
+            ]
+          },
+          {
+            "op": "run",
+            "label": "Graphify를 Grok Build에 연결 (공용 스킬 폴더 ~/.agents/skills)",
+            "sh": "graphify install --platform agents",
+            "ps": "graphify install --platform agents",
+            "agents": [
+              "grok"
+            ]
           }
         ],
         "after": [
@@ -638,6 +674,11 @@
         "needs": [],
         "flags": [
           "hooks"
+        ],
+        "agents": [
+          "claude",
+          "codex",
+          "grok"
         ],
         "steps": [
           {
@@ -849,9 +890,39 @@
         "steps": [
           {
             "op": "run",
-            "label": "Claude-Mem 설치",
-            "sh": "npx -y claude-mem install",
-            "ps": "npx -y claude-mem install"
+            "label": "Claude-Mem 설치 (Claude Code)",
+            "sh": "npx -y claude-mem install --ide claude-code",
+            "ps": "npx -y claude-mem install --ide claude-code",
+            "agents": [
+              "claude"
+            ]
+          },
+          {
+            "op": "run",
+            "label": "Claude-Mem 설치 (Codex)",
+            "sh": "npx -y claude-mem install --ide codex",
+            "ps": "npx -y claude-mem install --ide codex",
+            "agents": [
+              "codex"
+            ]
+          },
+          {
+            "op": "run",
+            "label": "Claude-Mem 기록 훅 (Gemini CLI)",
+            "sh": "npx -y claude-mem gemini install",
+            "ps": "npx -y claude-mem gemini install",
+            "agents": [
+              "gemini"
+            ]
+          },
+          {
+            "op": "run",
+            "label": "Claude-Mem 기억 불러오기 (Grok Build, 지금 폴더)",
+            "sh": "npx -y claude-mem grok install",
+            "ps": "npx -y claude-mem grok install",
+            "agents": [
+              "grok"
+            ]
           }
         ],
         "after": [
@@ -880,7 +951,8 @@
             "op": "plugin",
             "name": "caveman",
             "src": "JuliusBrussee/caveman",
-            "id": "caveman@caveman"
+            "id": "caveman@caveman",
+            "gext": "https://github.com/JuliusBrussee/caveman"
           }
         ],
         "type": "plugin"
@@ -904,13 +976,41 @@
           "git"
         ],
         "flags": [],
+        "agents": [
+          "claude",
+          "codex",
+          "gemini"
+        ],
         "steps": [
           {
             "op": "run",
-            "label": "Agency Agents 설치",
+            "label": "Agency Agents 설치 (Claude Code)",
             "sh": "tmp=\"$(mktemp -d)\" && git clone --depth 1 https://github.com/msitarzewski/agency-agents \"$tmp/agency-agents\" && (cd \"$tmp/agency-agents\" && ./scripts/install.sh --tool claude-code)",
             "ps": null,
-            "why": "설치 스크립트가 bash 전용입니다. Windows에서는 Agency Agents 앱(Windows·macOS·Linux)으로 클릭 설치하거나 WSL에서 설치하세요."
+            "why": "설치 스크립트가 bash 전용입니다. Windows에서는 Agency Agents 앱(Windows·macOS·Linux)으로 클릭 설치하거나 WSL에서 설치하세요.",
+            "agents": [
+              "claude"
+            ]
+          },
+          {
+            "op": "run",
+            "label": "Agency Agents 설치 (Codex)",
+            "sh": "tmp=\"$(mktemp -d)\" && git clone --depth 1 https://github.com/msitarzewski/agency-agents \"$tmp/agency-agents\" && (cd \"$tmp/agency-agents\" && ./scripts/install.sh --tool codex)",
+            "ps": null,
+            "why": "설치 스크립트가 bash 전용입니다. Windows에서는 Agency Agents 앱(Windows·macOS·Linux)으로 클릭 설치하거나 WSL에서 설치하세요.",
+            "agents": [
+              "codex"
+            ]
+          },
+          {
+            "op": "run",
+            "label": "Agency Agents 설치 (Gemini CLI)",
+            "sh": "tmp=\"$(mktemp -d)\" && git clone --depth 1 https://github.com/msitarzewski/agency-agents \"$tmp/agency-agents\" && (cd \"$tmp/agency-agents\" && ./scripts/install.sh --tool gemini-cli)",
+            "ps": null,
+            "why": "설치 스크립트가 bash 전용입니다. Windows에서는 Agency Agents 앱(Windows·macOS·Linux)으로 클릭 설치하거나 WSL에서 설치하세요.",
+            "agents": [
+              "gemini"
+            ]
           }
         ],
         "after": [
@@ -1204,6 +1304,9 @@
           "hooks",
           "manual"
         ],
+        "agents": [
+          "claude"
+        ],
         "steps": [],
         "after": [
           "새 게임 폴더 만들기: git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game 후 cd my-game 에서 claude 실행 (CLAUDE.md 가 있는 맨 위 폴더에서 열어야 훅과 규칙이 켜집니다).",
@@ -1232,6 +1335,10 @@
         "flags": [
           "login",
           "manual"
+        ],
+        "agents": [
+          "claude",
+          "grok"
         ],
         "steps": [
           {
@@ -1623,7 +1730,7 @@
       "toolsFrom": "local"
     }
   };
-  CATALOG.VERSION = '4c48cc2c84b7';
+  CATALOG.VERSION = '4e86b3d14dab';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

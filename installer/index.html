@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude 원클릭 세팅</title>
+<title>AI 에이전트 원클릭 세팅</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap">
 <style>
@@ -85,7 +85,9 @@ pre{background:var(--code);color:var(--codeink);border-radius:8px;padding:12px;f
 .agent h2{color:var(--bg)}.agent p{margin:0;font-size:15px;opacity:.85}
 .agent ol{margin:0;padding-left:20px;font-size:15px}.agent li{margin:4px 0}
 .agent code{background:color-mix(in srgb,var(--bg) 14%,transparent);padding:2px 6px;border-radius:4px;font-size:13px;overflow-wrap:anywhere}
-.agent button{font:inherit;font-size:14px;min-height:36px;padding:4px 10px;margin-left:6px;border-radius:6px;border:1px solid var(--bg);background:transparent;color:var(--bg);cursor:pointer}
+.agent .seg button{min-height:36px;padding:4px 12px;margin:0;font-size:14px;background:transparent;color:var(--bg);border-color:var(--bg)}
+.agent .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.agent #bAgent{font:inherit;font-size:14px;min-height:36px;padding:4px 10px;margin-left:6px;border-radius:6px;border:1px solid var(--bg);background:transparent;color:var(--bg);cursor:pointer}
 @media(max-width:760px){.agent{grid-template-columns:minmax(0,1fr)}}
 .bar{display:none}
 footer{color:var(--mut);font-size:13px;padding:0 0 32px}
@@ -97,15 +99,16 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <body>
 <div class="wrap">
 <header>
-  <h1>Claude 원클릭 세팅</h1>
-  <p class="lead">환경과 하는 일을 고르면 필요한 플러그인·스킬·MCP가 체크됩니다. 설명을 읽고 더하거나 빼신 다음, 만들어진 명령을 터미널에 한 번 붙여넣으면 전부 설치됩니다.</p>
+  <h1>AI 에이전트 원클릭 세팅</h1>
+  <p class="lead">Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI)에 같은 장비를 한 번에 설치합니다. 환경과 하는 일을 고르면 필요한 플러그인·스킬·MCP가 체크되고, 만들어진 명령을 터미널에 한 번 붙여넣으면 고른 AI마다 맞는 방식으로 설치됩니다.</p>
 </header>
 
 <section class="agent" aria-label="에이전트에게 맡기기">
-  <div><h2>직접 고르기 귀찮다면 에이전트에게 맡기세요</h2><p>Claude Code가 프로젝트를 읽고 목적에 맞는 항목을 골라 이유와 함께 보여 준 뒤 설치합니다.</p></div>
+  <div><h2>직접 고르기 귀찮다면 에이전트에게 맡기세요</h2><p>쓰는 AI가 프로젝트를 읽고 목적에 맞는 항목을 골라 이유와 함께 보여 준 뒤 그 AI에 설치합니다.</p>
+    <div class="seg ag" id="agTabs" role="group" aria-label="에이전트" style="margin-top:10px"></div></div>
   <ol>
-    <li>터미널에서 한 번만: <code id="agentCmd">claude plugin install plugin-picker --marketplace LeoJung617/agent_settings</code><button id="bAgent">복사</button></li>
-    <li>프로젝트 폴더에서 Claude Code를 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”</li>
+    <li>터미널에서 한 번만: <code id="agentCmd"></code><button id="bAgent">복사</button></li>
+    <li id="agentUse"></li>
   </ol>
 </section>
 
@@ -119,9 +122,10 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
     <p class="sub" id="osNote" style="margin:10px 0 0"></p>
   </div>
   <div class="box">
-    <h2>2. 어떤 Claude에 붙일까요</h2>
-    <label class="opt"><input type="checkbox" id="tCode" checked><span>Claude Code<small>터미널, Desktop 앱의 Code 탭, VS Code가 같은 설정을 씁니다</small></span></label>
+    <h2>2. 어떤 AI에 붙일까요 <span class="sub">(여러 개 가능)</span></h2>
+    <div id="targets"></div>
     <label class="opt"><input type="checkbox" id="tDesk"><span>Claude Desktop 채팅<small>일반 대화 창에 MCP(브라우저, 블렌더, Supabase 등)를 연결하고, 스킬은 올릴 수 있게 zip으로 만들어 둡니다</small></span></label>
+    <p class="sub" style="margin:6px 0 0">ChatGPT·Gemini·Grok 채팅 앱은 이 도구가 설정을 바꿀 수 없어 자동 설치 대상이 아닙니다. 원격 MCP(예: Supabase)는 앱이 커넥터 추가를 지원하면 그 화면에 주소를 넣으세요.</p>
   </div>
   <div class="box">
     <h2>3. 적용 범위</h2>
@@ -173,26 +177,51 @@ document.getElementById('ver').textContent = C.VERSION + ' · 기준 ' + C.WINGS
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'claude-setup-v1';
+const AG = G.AGENTS, AIDS = Object.keys(AG);
 const guessOS = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : 'linux'; };
-let S = { os: guessOS(), code: true, desk: false, scope: 'user', prof: ['dev'], sel: null, view: 'paste' };
-try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+let S = { os: guessOS(), agents: ['claude'], desk: false, agentTab: 'claude', scope: 'user', prof: ['dev'], sel: null, view: 'paste' };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  // 예전 저장값(code: true/false)을 에이전트 목록으로 옮김
+  if ('code' in saved && !Array.isArray(saved.agents)) saved.agents = saved.code ? ['claude'] : [];
+  delete saved.code;
+  Object.assign(S, saved);
+} catch (e) {}
+S.agents = AIDS.filter((a) => (S.agents || []).includes(a));
+if (!AG[S.agentTab]) S.agentTab = 'claude';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const isRec = (it) => it.profiles.some((p) => S.prof.includes(p)) || (it.modes || []).some((m) => S.prof.includes(m));
 const recIds = () => C.ITEMS.filter((it) => it.tier === 'core' || isRec(it)).map((it) => it.id);
 if (!Array.isArray(S.sel)) S.sel = recIds();
 
+const TNOTE = {
+  claude: '터미널, Desktop 앱의 Code 탭, VS Code가 같은 설정을 씁니다',
+  codex: 'Claude 플러그인을 Codex 플러그인으로 그대로 설치합니다. 플러그인·MCP는 내 모든 프로젝트에 적용',
+  gemini: '확장이 있는 도구는 확장으로, 없는 도구는 스킬만 설치합니다 (훅은 빠짐)',
+  grok: 'Claude 플러그인 형식을 그대로 읽습니다. Claude Code 설정도 함께 읽습니다',
+};
+// 에이전트에게 맡기기: 에이전트마다 이 도구(plugin-picker)를 붙이는 한 줄
+const SELF = {
+  claude: { cmd: 'claude plugin install plugin-picker --marketplace LeoJung617/agent_settings', use: '프로젝트 폴더에서 Claude Code를 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”' },
+  codex: { cmd: 'codex plugin marketplace add LeoJung617/agent_settings; codex plugin add plugin-picker@agent-settings', use: '프로젝트 폴더에서 Codex를 새로 열고 “이 프로젝트에 맞게 세팅해줘”' },
+  gemini: { cmd: 'gemini skills install https://github.com/LeoJung617/agent_settings --path installer/skills/setup --consent', use: '프로젝트 폴더에서 Gemini CLI를 새로 열고 “이 프로젝트에 맞게 세팅해줘” (처음 한 번 이 도구를 내려받습니다)' },
+  grok: { cmd: 'grok plugin marketplace add LeoJung617/agent_settings; grok plugin install plugin-picker --trust', use: '프로젝트 폴더에서 Grok Build를 새로 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”' },
+};
 const OSNOTE = {
   windows: 'PowerShell 명령을 만듭니다. bash 전용 항목 2개는 WSL을 고르면 설치됩니다.',
   mac: '터미널(bash/zsh)에 붙여넣는 명령을 만듭니다.',
   linux: '터미널에 붙여넣는 명령을 만듭니다. Claude Desktop 앱은 Linux 공식판이 없어 Code만 설치합니다.',
-  wsl: 'WSL 안에 Claude Code가 따로 설치돼 있어야 합니다. Desktop 앱 Code 탭에서 WSL 세션을 고르면 여기 설치한 스킬·MCP를 씁니다(플러그인은 WSL 세션 미지원). Desktop 채팅을 고르면 WSL 안의 MCP를 Windows Desktop에 연결합니다.',
+  wsl: 'WSL 안에 쓰려는 AI(Claude Code, Codex 등)가 따로 설치돼 있어야 합니다. Claude Desktop 앱 Code 탭에서 WSL 세션을 고르면 여기 설치한 스킬·MCP를 씁니다(플러그인은 WSL 세션 미지원). Desktop 채팅을 고르면 WSL 안의 MCP를 Windows Desktop에 연결합니다.',
 };
 
 function availability(it) {
   const win = S.os === 'windows', deskOk = (S.os === 'windows' || S.os === 'mac' || S.os === 'wsl') && S.desk;
-  if (!S.code) return it.desktop && deskOk ? (it.desktop.mcp ? 'Desktop 자동 연결' : 'Desktop 자동 연결 (로그인)') : 'Desktop 채팅 미지원';
+  if (!S.agents.length) return it.desktop && deskOk ? (it.desktop.mcp ? 'Desktop 자동 연결' : 'Desktop 자동 연결 (로그인)') : 'Desktop 채팅 미지원';
   if (it.steps.length === 0) return '수동 설치 (안내만)';
+  const no = S.agents.filter((a) => it.agents && !it.agents.includes(a)).map((a) => AG[a].name);
+  if (no.length === S.agents.length) return '고른 AI에서 못 씀';
+  if (no.length) return no.join('·') + ' 제외';
   if (win && it.steps.some((s) => s.op === 'run' && s.ps === null)) return 'Windows 미지원 (WSL 사용)';
   return '';
 }
@@ -242,12 +271,12 @@ function renderSide() {
   if (hooks.length) w.push(`<b>훅 포함</b> ${esc(hooks.join(', '))}: 작업 중 자동 실행되는 스크립트가 들어옵니다.`);
   const pay = items.filter((it) => it.flags.includes('paid') || it.flags.includes('terms')).map((it) => it.name);
   if (pay.length) w.push(`<b>약관·요금</b> ${esc(pay.join(', '))}: 사용 전에 README를 확인하세요.`);
-  if (!S.code && !S.desk) w.push('<b>대상 없음</b> 2번에서 Claude Code나 Desktop 채팅 중 하나를 고르세요.');
+  if (!S.agents.length && !S.desk) w.push('<b>대상 없음</b> 2번에서 설치할 AI를 하나 이상 고르세요.');
   $('#warns').innerHTML = w.map((x) => `<div class="warn">${x}</div>`).join('');
   const need = new Set(); items.forEach((it) => it.needs.forEach((n) => need.add(n)));
   if (items.some((it) => it.steps.some((s) => s.op === 'skills' || (s.op === 'mcp' && s.cmd[0] === 'npx')))) need.add('node');
   $('#needs').innerHTML = need.size ? '미리 설치해 둘 것: ' + [...need].map((n) => `<a href="${C.NEEDS[n].url}" target="_blank" rel="noopener">${esc(C.NEEDS[n].name)}</a>`).join(', ') : '추가로 준비할 프로그램이 없습니다.';
-  $('#bGen').disabled = !items.length || (!S.code && !S.desk);
+  $('#bGen').disabled = !items.length || (!S.agents.length && !S.desk);
   $('#out').hidden = true;
 }
 
@@ -255,7 +284,11 @@ function renderTop() {
   document.querySelectorAll('#os button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S.os));
   $('#osNote').textContent = OSNOTE[S.os];
   const deskOk = S.os === 'windows' || S.os === 'mac' || S.os === 'wsl';
-  $('#tDesk').disabled = !deskOk; $('#tDesk').checked = S.desk && deskOk; $('#tCode').checked = S.code;
+  $('#tDesk').disabled = !deskOk; $('#tDesk').checked = S.desk && deskOk;
+  $('#targets').innerHTML = AIDS.map((a) => `<label class="opt"><input type="checkbox" data-a="${a}" ${S.agents.includes(a) ? 'checked' : ''}><span>${esc(AG[a].name)} <span class="sub">(${esc(AG[a].vendor)})</span><small>${esc(TNOTE[a])}</small></span></label>`).join('');
+  $('#agTabs').innerHTML = AIDS.map((a) => `<button data-a="${a}" aria-pressed="${S.agentTab === a}">${esc(AG[a].name)}</button>`).join('');
+  $('#agentCmd').textContent = SELF[S.agentTab].cmd;
+  $('#agentUse').innerHTML = SELF[S.agentTab].use;
   $('#sUser').checked = S.scope === 'user'; $('#sProj').checked = S.scope === 'project';
   $('#profiles').innerHTML = C.PROFILES.map((p) => `<button class="chip" data-p="${p.id}" aria-pressed="${S.prof.includes(p.id)}">${esc(p.name)}<small>${esc(p.hint)}</small></button>`).join('') +
     (C.MODES || []).map((m) => `<button class="chip" data-p="${m.id}" aria-pressed="${S.prof.includes(m.id)}" title="어떤 작업 영역에도 겹쳐 켜는 모드">${esc(m.name)} (모드)<small>${esc(m.hint)}</small></button>`).join('');
@@ -270,7 +303,7 @@ const HOW = {
 };
 let last = null;
 function gen() {
-  last = G.generate({ os: S.os, code: S.code, desktop: S.desk, scope: S.scope, ids: S.sel }, C);
+  last = G.generate({ os: S.os, agents: S.agents, desktop: S.desk, scope: S.scope, ids: S.sel }, C);
   const how = HOW[S.os].slice();
   if (S.scope === 'project') how.splice(1, 0, '먼저 <code>cd</code>로 설치할 프로젝트 폴더로 이동합니다.');
   $('#how').innerHTML = how.map((h) => `<li>${h}</li>`).join('');
@@ -281,7 +314,8 @@ function gen() {
 }
 
 $('#os').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.os = b.dataset.v; all(); });
-$('#tCode').addEventListener('change', (e) => { S.code = e.target.checked; all(); });
+$('#targets').addEventListener('change', (e) => { const a = e.target.dataset.a; if (!a) return; S.agents = AIDS.filter((x) => (x === a ? e.target.checked : S.agents.includes(x))); all(); });
+$('#agTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.agentTab = b.dataset.a; $('#bAgent').textContent = '복사'; all(); });
 $('#tDesk').addEventListener('change', (e) => { S.desk = e.target.checked; all(); });
 document.querySelectorAll('input[name=scope]').forEach((r) => r.addEventListener('change', (e) => { S.scope = e.target.value; all(); }));
 $('#profiles').addEventListener('click', (e) => {
