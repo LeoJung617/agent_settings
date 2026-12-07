@@ -23,8 +23,8 @@ const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 function exportTools(data) {
   return {
     standard: 'muninn.wings.tools',
-    version: 1,
-    summary: '에이전트 세팅 도구(agent_settings)가 설치하는 자원 목록. 분류·배지·작업 영역은 wings.yaml 을 따른다.',
+    version: 2,
+    summary: '에이전트 세팅 도구(agent_settings)가 설치하는 자원 목록. 분류·배지·작업 영역은 wings.yaml 을 따른다. v2: 항목·단계의 agents(claude, codex, gemini, grok)와 plugin 단계의 gext(Gemini 확장 저장소).',
     source: data.meta.source,
     official: data.meta.official,
     flagTips: data.meta.flagTips || {},

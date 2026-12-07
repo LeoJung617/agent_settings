@@ -1,16 +1,26 @@
 # agent_settings
 
-## Claude 원클릭 세팅 (`installer/`)
+## AI 에이전트 원클릭 세팅 (`installer/`)
 
 「클로드 코드 플러그인 34개」 설치 가이드를 바탕으로(이후 항목 추가), 환경과 작업 영역에 맞춰 플러그인·스킬·MCP를 골라 **한 번에 설치하는 명령**을 만들어 주는 화면입니다.
+**Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI)** 중 고른 에이전트마다 맞는 방식으로 설치합니다.
 
 ### 시작하는 3가지 방법
 
 | 방법 | 누가 | 어떻게 |
 | --- | --- | --- |
-| 에이전트에게 맡기기 | Claude Code 쓰는 사람 | `claude plugin install plugin-picker --marketplace LeoJung617/agent_settings` 한 번 실행 → 프로젝트 폴더에서 `/plugin-picker:setup` 또는 “이 프로젝트에 맞게 세팅해줘” |
-| 웹 화면에서 고르기 | 처음 쓰는 사람 | 공유 링크(또는 `installer/index.html`)를 열고 고른 뒤 명령 복사 → 터미널에 붙여넣기 |
-| 명령줄 | 스크립트·CI | `node installer/cli.js recommend --dir . --goal "하려는 일"` → `node installer/cli.js install --recommended --yes` |
+| 에이전트에게 맡기기 | 에이전트를 이미 쓰는 사람 | 아래 표의 한 줄을 한 번 실행 → 프로젝트 폴더에서 “이 프로젝트에 맞게 세팅해줘” |
+| 웹 화면에서 고르기 | 처음 쓰는 사람 | 공유 링크(또는 `installer/index.html`)를 열고 붙일 AI와 항목을 고른 뒤 명령 복사 → 터미널에 붙여넣기 |
+| 명령줄 | 스크립트·CI | `node installer/cli.js recommend --dir . --goal "하려는 일" --for codex` → `node installer/cli.js install --recommended --for codex --yes` |
+
+| 에이전트 | 세팅 도구(plugin-picker) 붙이기 | 부르기 |
+| --- | --- | --- |
+| Claude Code | `claude plugin install plugin-picker --marketplace LeoJung617/agent_settings` | `/plugin-picker:setup` |
+| Codex | `codex plugin marketplace add LeoJung617/agent_settings` 후 `codex plugin add plugin-picker@agent-settings` | “이 프로젝트에 맞게 세팅해줘” |
+| Gemini CLI | `gemini skills install https://github.com/LeoJung617/agent_settings --path installer/skills/setup --consent` | “이 프로젝트에 맞게 세팅해줘” (처음에 `~/.agent-settings` 로 도구를 받음) |
+| Grok Build | `grok plugin marketplace add LeoJung617/agent_settings` 후 `grok plugin install plugin-picker --trust` | `/plugin-picker:setup` |
+
+`--for` 는 설치할 에이전트입니다 (`claude,codex,gemini,grok` 중 쉼표로, 기본 `auto` 는 이 컴퓨터에 있는 것).
 
 저장소가 비공개인 동안에는 저장소에 접근 권한이 있는 사람만 플러그인을 설치할 수 있습니다 (git 인증 사용).
 
@@ -24,7 +34,7 @@
 ### 웹 화면 쓰는 법
 
 1. `installer/index.html` 을 브라우저로 엽니다.
-2. 환경(Windows / macOS / Linux / WSL), 붙일 대상(Claude Code / Claude Desktop 채팅), 적용 범위(내 모든 프로젝트 / 지금 폴더)를 고릅니다.
+2. 환경(Windows / macOS / Linux / WSL), 붙일 AI(Claude Code / Codex / Gemini CLI / Grok Build / Claude Desktop 채팅, 여러 개 가능), 적용 범위(내 모든 프로젝트 / 지금 폴더)를 고릅니다.
 3. 주로 하는 일(웹·앱 개발, 영상, 마케팅 등)을 고르면 추천 항목이 체크됩니다. 항목마다 “무엇을 해 주나요”를 펼쳐 설명을 보고 직접 더하거나 뺍니다.
 4. **설치 명령 만들기** → **명령 복사** → 터미널(Windows는 PowerShell)에 붙여넣고 엔터.
 
@@ -36,9 +46,24 @@
 | 작업 영역 추천 | 영역별 (도구 목록의 `profiles`) | 고른 영역에 맞으면 자동 체크 |
 | 그 밖의 선택 | 나머지 | 직접 체크 |
 
+### 에이전트마다 어떻게 설치하나
+
+도구 목록의 설치 단계는 Claude 기준으로 적혀 있고, 생성기(`installer/generator.js`)가 에이전트마다 옮깁니다.
+
+| 단계 | Claude Code | Codex | Gemini CLI | Grok Build |
+| --- | --- | --- | --- | --- |
+| 플러그인 | `claude plugin install` | `codex plugin marketplace add` + `codex plugin add 이름@마켓` (Claude 마켓플레이스를 그대로 읽음) | Gemini 확장이 있으면 `gemini extensions install`, 없으면 그 저장소의 스킬만 `npx skills add` (훅·명령은 빠짐) | `grok plugin marketplace add` + `grok plugin install --trust` |
+| MCP | `claude mcp add` | `codex mcp add` (`--url` 로 원격) | `gemini mcp add -s user\|project` | `grok mcp add` |
+| 스킬 | `npx skills add … -a claude-code` | `-a codex` (`~/.agents/skills`) | `-a gemini-cli` (`~/.agents/skills`) | `-a grok` (`~/.grok/skills`) |
+| 프로젝트 범위 | 됨 | 스킬만 (플러그인·MCP는 사용자 범위) | MCP·스킬 (확장은 사용자 범위) | MCP·스킬 (플러그인은 사용자 범위) |
+
+- 확인한 것 (2026-12-07): Codex CLI 0.174.0, Gemini CLI 0.72.1 을 실제로 설치해 플러그인 항목 14개 전부와 MCP·스킬을 깔아 봤습니다 (두 번 돌려도 실패 없음). Grok Build 는 설치 파일을 받을 수 없어 공식 문서(xai-org/grok-build) 기준 명령이고 실제 실행은 못 해 봤습니다.
+- 한 에이전트에서만 되는 항목은 항목의 `agents` 로 적습니다 (예: Claude Code Setup 은 Claude 전용, ECC 는 Gemini 제외, Agency Agents 는 Grok 제외). 연결 명령이 에이전트마다 다른 단계는 단계의 `agents` 로 나눕니다 (예: Graphify `--platform codex`, Claude-Mem `--ide codex`).
+- ChatGPT·Gemini·Grok 채팅 앱은 이 도구가 설정을 바꿀 수 없어 자동 설치 대상이 아닙니다.
+
 ### 설치 스크립트가 하는 일
 
-- Claude Code가 없으면 공식 설치 스크립트로 설치할지 묻습니다.
+- 고른 에이전트(Claude Code, Codex, Gemini CLI, Grok Build)가 없으면 공식 방법으로 설치할지 묻습니다. 끝내 없으면 그 에이전트의 항목만 건너뜁니다.
 - 필요한 도구(Node.js, uv, Git, Python, Docker)를 확인합니다. uv는 없으면 자동 설치하고, 나머지가 없으면 그 항목만 건너뜁니다.
 - 플러그인은 `claude plugin install … --scope user|project` 로 설치합니다. Claude Code 2.1.292 이상이면 `--marketplace` 한 줄 설치, 그보다 낮으면 마켓플레이스 추가 후 설치합니다.
 - MCP는 `claude mcp add` 로 등록합니다(이미 있으면 건너뜀). Windows에서 npx 기반 MCP는 `cmd /c` 로 감쌉니다.
@@ -58,7 +83,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `items.json` | 항목 목록: 설명, 기본 장비(core)·골라 쓰는 장비(pick) 구분(`tier`), 무닌 자원 종류(`type`, 없으면 설치 단계로 추정), 작업 영역, 배지, 설치 단계 |
+| `items.json` | 항목 목록: 설명, 기본 장비(core)·골라 쓰는 장비(pick) 구분(`tier`), 무닌 자원 종류(`type`, 없으면 설치 단계로 추정), 작업 영역, 배지, 설치 단계, 지원 에이전트(`agents`, 없으면 전부), 플러그인의 Gemini 확장 주소(`gext`) |
 | `meta.json` | 배지의 초보자용 설명(이름과 뜻은 무닌 기준), 준비물 정의 |
 
 작업 영역과 추천 규칙은 무닌 기준 몫이라 `installer/standards/` 에 있습니다 (아래 참고).
@@ -70,7 +95,7 @@
 | 무엇 | 원본 | 이 저장소에서 |
 | --- | --- | --- |
 | 기준: 자원 종류, 배지, 기본 장비(core)/골라 쓰는 장비(pick), 추천 규칙, 기록 형식 | 무닌 `standards/wings/wings.yaml` | `installer/standards/wings.yaml` 사본 (+ `SOURCE.json` 에 커밋). 직접 고치지 않음 |
-| 도구 목록 | 무닌 `standards/wings/tools.json` | `installer/standards/tools.json` 사본. 무닌에 아직 없으면 `installer/catalog/items.json` 을 씀 |
+| 도구 목록 | 무닌 `standards/wings/tools.json` (`muninn.wings.tools` v2) | `installer/standards/tools.json` 사본. 무닌에 아직 없으면 `installer/catalog/items.json` 을 씀 |
 | 사용 결과 | 무닌 기록 (loadout, feedback) | 세팅 스킬이 남김 |
 
 - `node installer/build.js` 는 도구 목록이 무닌 기준을 지키는지 검사합니다 (자원 종류, 배지, core/pick, 아는 wings 버전). 배지 이름도 wings 에서 가져옵니다.
