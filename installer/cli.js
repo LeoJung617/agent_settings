@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 /*
- * Claude 원클릭 세팅 · 명령줄 도구 (사람과 에이전트 공용, 의존성 없음)
+ * AI 에이전트 원클릭 세팅 · 명령줄 도구 (사람과 에이전트 공용, 의존성 없음)
+ * Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI) 에 설치합니다.
  *
  *   node cli.js list [--json]
  *       카탈로그 항목과 작업 영역 목록
- *   node cli.js recommend [--dir 폴더] [--goal "하려는 일"] [--json]
+ *   node cli.js recommend [--dir 폴더] [--goal "하려는 일"] [--for ...] [--json]
  *       폴더를 훑어보고 작업 영역과 설치 항목을 근거와 함께 추천
- *   node cli.js script --ids a,b [--os auto|windows|mac|linux|wsl] [--scope user|project] [--desktop] [--no-code] [--agent]
+ *   node cli.js script --ids a,b [--for auto|claude,codex,gemini,grok] [--os auto|windows|mac|linux|wsl] [--scope user|project] [--desktop] [--agent]
  *       설치 스크립트를 출력 (실행하지 않음)
- *   node cli.js install --ids a,b [--os ...] [--scope ...] [--desktop] [--yes]
+ *   node cli.js install --ids a,b [--for ...] [--os ...] [--scope ...] [--desktop] [--yes]
  *       설치 스크립트를 만들어 바로 실행. 에이전트 모드(묻는 단계 제외)로 실행됩니다.
  *       --yes 가 없으면 무엇을 설치할지 보여 주고 멈춥니다.
  *
  *   --ids 대신 --recommended 를 주면 recommend 결과를 그대로 씁니다.
+ *   --for 는 설치할 에이전트입니다. auto(기본)는 이 컴퓨터에 있는 claude·codex·gemini·grok 명령을 찾고, 없으면 claude.
+ *   --desktop 만 쓰고 에이전트에는 설치하지 않으려면 --for none.
  */
 'use strict';
 const fs = require('fs');
@@ -20,7 +23,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const CAT = require('./catalog.js');
-const { generate } = require('./generator.js');
+const { generate, AGENTS } = require('./generator.js');
 
 function parseArgs(argv) {
   const a = { _: [] };
@@ -39,6 +42,24 @@ function detectOS() {
   if (process.platform === 'darwin') return 'mac';
   try { if (/microsoft/i.test(fs.readFileSync('/proc/version', 'utf8'))) return 'wsl'; } catch (e) {}
   return 'linux';
+}
+
+function onPath(cmd) {
+  const exts = process.platform === 'win32' ? ['.cmd', '.exe', '.bat', '.ps1', ''] : [''];
+  return (process.env.PATH || '').split(path.delimiter).some((d) => d && exts.some((x) => { try { return fs.statSync(path.join(d, cmd + x)).isFile(); } catch (e) { return false; } }));
+}
+
+// --for 값을 에이전트 목록으로. auto 는 설치된 CLI 를 찾고, 하나도 없으면 claude.
+function agentsFor(v, a = {}) {
+  if (a['no-code'] || v === 'none') return [];
+  if (!v || v === true || v === 'auto') {
+    const found = Object.keys(AGENTS).filter((k) => onPath(AGENTS[k].cli));
+    return found.length ? found : ['claude'];
+  }
+  const list = String(v).split(',').map((x) => x.trim()).filter(Boolean);
+  const bad = list.filter((x) => !AGENTS[x]);
+  if (bad.length) { console.error(`모르는 에이전트: ${bad.join(', ')} (쓸 수 있는 것: ${Object.keys(AGENTS).join(', ')}, auto, none)`); process.exit(2); }
+  return list;
 }
 
 /* ---------- 프로젝트 분석 ---------- */
@@ -81,7 +102,7 @@ function holds(s, c) {
   return true;
 }
 
-function recommend(dir, goal) {
+function recommend(dir, goal, agents) {
   const s = scan(dir);
   const reasons = {}; const profiles = new Set(); const modes = new Set();
   const add = (id, why) => { (reasons[id] = reasons[id] || []).includes(why) || reasons[id].push(why); };
@@ -109,12 +130,16 @@ function recommend(dir, goal) {
     if (hit) add(it.id, `작업 영역: ${CAT.PROFILES.find((p) => p.id === hit).name}`);
     else if (mhit) add(it.id, `모드: ${CAT.MODES.find((m) => m.id === mhit).name}`);
   }
+  // 고른 에이전트에서 쓸 수 없는 항목은 추천에서 빼고 따로 알림 (무닌 규칙이 아니라 설치 가능 여부)
+  const works = (it) => !agents || !agents.length || !it.agents || agents.some((x) => it.agents.includes(x));
+  const unsupported = CAT.ITEMS.filter((it) => reasons[it.id] && !works(it)).map((it) => ({ id: it.id, name: it.name, agents: it.agents }));
+  unsupported.forEach((x) => delete reasons[x.id]);
   const ids = CAT.ITEMS.filter((it) => reasons[it.id]).map((it) => it.id);
   const chosen = new Set(Object.keys(reasons));
   const overlaps = R.overlaps.filter((o) => o.items.every((id) => chosen.has(id))).map((o) => o.note);
   // 무닌 기준: needs_reason 인 작업 영역은 사용자에게 이유를 받아 loadout 기록에 남겨야 함
   const needsReason = CAT.PROFILES.filter((p) => p.needs_reason && profiles.has(p.id)).map((p) => p.id);
-  return { dir: path.resolve(dir), catalogVersion: CAT.VERSION, standard: `${CAT.WINGS.standard} v${CAT.WINGS.version}`, scanned: s.files, profiles: [...profiles], modes: [...modes], needsReason, overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
+  return { dir: path.resolve(dir), agents: agents || null, unsupported, catalogVersion: CAT.VERSION, standard: `${CAT.WINGS.standard} v${CAT.WINGS.version}`, scanned: s.files, profiles: [...profiles], modes: [...modes], needsReason, overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
 }
 
 /* ---------- 출력 ---------- */
@@ -127,7 +152,7 @@ function list(json) {
 }
 
 function pickIds(a) {
-  if (a.recommended) return recommend(a.dir || process.cwd(), a.goal).items.map((x) => x.id);
+  if (a.recommended) return recommend(a.dir || process.cwd(), a.goal, agentsFor(a.for, a)).items.map((x) => x.id);
   const ids = String(a.ids || '').split(',').map((x) => x.trim()).filter(Boolean);
   const bad = ids.filter((id) => !CAT.ITEMS.some((it) => it.id === id));
   if (bad.length) { console.error(`모르는 항목: ${bad.join(', ')}\n목록: node cli.js list`); process.exit(2); }
@@ -136,7 +161,7 @@ function pickIds(a) {
 }
 
 function options(a, agent) {
-  return { os: !a.os || a.os === 'auto' ? detectOS() : a.os, code: !a['no-code'], desktop: !!a.desktop, scope: a.scope === 'project' ? 'project' : 'user', ids: pickIds(a), agent };
+  return { os: !a.os || a.os === 'auto' ? detectOS() : a.os, agents: agentsFor(a.for, a), desktop: !!a.desktop, scope: a.scope === 'project' ? 'project' : 'user', ids: pickIds(a), agent };
 }
 
 function main() {
@@ -144,29 +169,30 @@ function main() {
   const cmd = a._[0];
   if (cmd === 'list') return list(!!a.json);
   if (cmd === 'recommend') {
-    const r = recommend(a.dir || process.cwd(), a.goal);
+    const r = recommend(a.dir || process.cwd(), a.goal, a.for ? agentsFor(a.for, a) : null);
     if (a.json) return console.log(JSON.stringify(r, null, 2));
     console.log(`${r.dir} (파일 ${r.scanned}개 확인)`);
     console.log(`작업 영역: ${r.profiles.map((p) => CAT.PROFILES.find((x) => x.id === p).name).join(', ') || '판단 근거 없음'}`);
     r.items.forEach((x) => console.log(`  ${x.id.padEnd(20)} ${x.name} — ${x.why.join(', ')}`));
-    console.log(`\n설치: node ${path.relative(process.cwd(), __filename)} install --ids ${r.items.map((x) => x.id).join(',')} --yes`);
+    r.unsupported.forEach((x) => console.log(`  (제외) ${x.name} — ${r.agents.map((k) => AGENTS[k].name).join(', ')} 에서 못 씀`));
+    console.log(`\n설치: node ${path.relative(process.cwd(), __filename)} install --ids ${r.items.map((x) => x.id).join(',')}${r.agents ? ' --for ' + r.agents.join(',') : ''} --yes`);
     return;
   }
   if (cmd === 'script') { const g = generate(options(a, !!a.agent), CAT); return process.stdout.write(g.script); }
   if (cmd === 'install') {
     const g = generate(options(a, true), CAT);
-    console.log(`설치 대상 (${g.os}, 범위 ${g.scope}): ${g.items.map((x) => x.it.name).join(', ') || '없음'}`);
+    console.log(`설치 대상 (${g.os}, 범위 ${g.scope}, 에이전트 ${g.agents.map((k) => AGENTS[k].name).join(', ') || '없음'}${g.desktop ? ' + Claude Desktop 채팅' : ''}): ${g.items.map((x) => x.it.name).join(', ') || '없음'}`);
     g.skipped.forEach((s) => console.log(`  자동 설치 제외: ${s.name} — ${s.why}`));
     if (!a.yes) { console.log('\n실행하려면 같은 명령에 --yes 를 붙이세요.'); return; }
-    const f = path.join(os.tmpdir(), `claude-setup-${Date.now()}.${g.shell === 'powershell' ? 'ps1' : 'sh'}`);
+    const f = path.join(os.tmpdir(), `agent-setup-${Date.now()}.${g.shell === 'powershell' ? 'ps1' : 'sh'}`);
     fs.writeFileSync(f, (g.shell === 'powershell' ? '﻿' : '') + g.script);
     const r = g.shell === 'powershell'
       ? spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', f], { stdio: 'inherit' })
       : spawnSync('bash', [f], { stdio: 'inherit' });
     process.exit(r.status === null ? 1 : r.status);
   }
-  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 17).map((l) => l.replace(/^ \*\s?/, '')).join('\n'));
+  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 18).map((l) => l.replace(/^ \*\s?/, '')).join('\n'));
 }
 
 if (require.main === module) main();
-module.exports = { recommend, scan, detectOS };
+module.exports = { recommend, scan, detectOS, agentsFor };

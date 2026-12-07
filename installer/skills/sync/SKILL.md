@@ -11,7 +11,7 @@ description: 무닌(2nd brain)이 정한 기준(wings.yaml)과 도구 목록(too
 | 무엇 | 원본 (무닌 저장소 LeoJung617/muninn) | 이 저장소 사본 |
 | --- | --- | --- |
 | 기준: 자원 종류, 배지, core/pick, 작업 영역, 모드, 추천 규칙, 기록 형식 | `standards/wings/wings.yaml` | `installer/standards/wings.yaml` |
-| 도구 목록: 무엇을, 어떻게 설치하는지 | `standards/wings/tools.json` (`muninn.wings.tools` v1) | `installer/standards/tools.json` |
+| 도구 목록: 무엇을, 어떻게 설치하는지 | `standards/wings/tools.json` (`muninn.wings.tools` v2) | `installer/standards/tools.json` |
 | 사용 결과 | 무닌 기록 (loadout, feedback) | `/plugin-picker:setup` 이 남김 |
 
 화면(index.html)과 설치 스크립트 생성기는 데이터만 읽으므로, 도구가 늘거나 줄어도 코드 수정은 필요 없습니다.
