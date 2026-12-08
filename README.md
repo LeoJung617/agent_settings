@@ -94,7 +94,8 @@
 
 | 무엇 | 원본 | 이 저장소에서 |
 | --- | --- | --- |
-| 기준: 자원 종류, 배지, 기본 장비(core)/골라 쓰는 장비(pick), 추천 규칙, 기록 형식 | 무닌 `standards/wings/wings.yaml` | `installer/standards/wings.yaml` 사본 (+ `SOURCE.json` 에 커밋). 직접 고치지 않음 |
+| 기준: 자원 종류, 배지, 기본 장비(core)/골라 쓰는 장비(pick), 기록 형식 | 무닌 `standards/wings/wings.yaml` | `installer/standards/wings.yaml` 사본 (+ `SOURCE.json` 에 커밋). 직접 고치지 않음 |
+| 이 서비스 기준: 작업 영역, 모드, 추천 규칙 (wings v4 부터) | 무닌 `standards/services/agent_settings.yaml` | `installer/standards/agent_settings.yaml` 사본. 직접 고치지 않음 |
 | 도구 목록 | 무닌 `standards/wings/tools.json` (`muninn.wings.tools` v2) | `installer/standards/tools.json` 사본. 무닌에 아직 없으면 `installer/catalog/items.json` 을 씀 |
 | 사용 결과 | 무닌 기록 (loadout, feedback) | 세팅 스킬이 남김 |
 

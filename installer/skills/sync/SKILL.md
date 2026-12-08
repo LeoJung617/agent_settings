@@ -10,7 +10,8 @@ description: 무닌(2nd brain)이 정한 기준(wings.yaml)과 도구 목록(too
 
 | 무엇 | 원본 (무닌 저장소 LeoJung617/muninn) | 이 저장소 사본 |
 | --- | --- | --- |
-| 기준: 자원 종류, 배지, core/pick, 작업 영역, 모드, 추천 규칙, 기록 형식 | `standards/wings/wings.yaml` | `installer/standards/wings.yaml` |
+| 기준: 자원 종류, 배지, core/pick, 역할·모델·엔진, 기록 형식 | `standards/wings/wings.yaml` | `installer/standards/wings.yaml` |
+| 이 서비스 기준: 작업 영역, 모드, 추천 규칙 (wings v4 부터 wings 에서 분리) | `standards/services/agent_settings.yaml` | `installer/standards/agent_settings.yaml` |
 | 도구 목록: 무엇을, 어떻게 설치하는지 | `standards/wings/tools.json` (`muninn.wings.tools` v2) | `installer/standards/tools.json` |
 | 사용 결과 | 무닌 기록 (loadout, feedback) | `/plugin-picker:setup` 이 남김 |
 
@@ -24,7 +25,7 @@ description: 무닌(2nd brain)이 정한 기준(wings.yaml)과 도구 목록(too
 1. 무닌 저장소를 받습니다: 세션에 붙어 있으면 그 폴더, 아니면 `git clone --depth 1 https://github.com/LeoJung617/muninn /tmp/muninn`. 커밋은 `git -C /tmp/muninn rev-parse HEAD`.
 2. `node SYNC pull /tmp/muninn --commit <커밋>`
    - "바뀐 점 없음" 이면 끝입니다. 아무것도 커밋하지 않습니다.
-   - 검사 실패(모르는 배지·자원 종류, 없는 작업 영역, 모르는 wings/tools 버전 등)면 **아무것도 쓰지 않습니다.** 오류를 그대로 보고합니다. 무닌 쪽 데이터 문제면 무닌에 고쳐 달라고 할 내용을, 이 저장소가 새 버전을 모르는 것이면(`WINGS_VERSIONS`, `TOOLS_VERSIONS`) 코드 수정이 필요하다고 알립니다.
+   - 검사 실패(모르는 배지·자원 종류, 없는 작업 영역, 모르는 wings/tools 버전 등)면 **아무것도 쓰지 않습니다.** 오류를 그대로 보고합니다. 무닌 쪽 데이터 문제면 무닌에 고쳐 달라고 할 내용을, 이 저장소가 새 버전을 모르는 것이면(`WINGS_VERSIONS`, `SERVICE_VERSIONS`, `TOOLS_VERSIONS`) 코드 수정이 필요하다고 알립니다.
    - 한 번 받은 `tools.json` 이 무닌에서 사라지면 실수로 보고 멈춥니다.
 3. `node BUILD` → `node --test installer/test/*.test.js`
 4. `installer/.claude-plugin/plugin.json` 의 `version` 패치 번호를 올립니다.
