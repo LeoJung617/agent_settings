@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
- * 데이터 버전: 9e60b3bbe17c
+ * 데이터 버전: 2252ab135d5a
  */
 (function (root) {
   const CATALOG = {
@@ -1775,8 +1775,8 @@
     "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
     "WINGS": {
       "standard": "muninn.wings",
-      "version": 3,
-      "commit": "1f6a65b",
+      "version": 4,
+      "commit": "18eaa00",
       "tiers": {
         "core": "기본 장비",
         "pick": "골라 쓰는 장비"
@@ -1785,7 +1785,7 @@
       "toolsFrom": "local"
     }
   };
-  CATALOG.VERSION = '9e60b3bbe17c';
+  CATALOG.VERSION = '2252ab135d5a';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
