@@ -59,16 +59,26 @@ test('배지 이름·작업 영역·모드·추천 규칙은 모두 무닌 wings
   const CAT = require('../catalog.js');
   const d = load();
   for (const [f, label] of Object.entries(d.wings.flags)) if (!['core', 'pick'].includes(f)) assert.strictEqual(CAT.FLAGS[f].label, label);
-  assert.deepStrictEqual(CAT.PROFILES, d.wings.profiles);
-  assert.deepStrictEqual(CAT.MODES, d.wings.modes);
-  assert.deepStrictEqual(CAT.RULES, d.wings.recommend);
+  // wings v4 부터 작업 영역·모드·추천 규칙은 무닌 services/agent_settings.yaml 에 있음
+  const src = d.wings.version >= 4 ? d.service : d.wings;
+  assert.deepStrictEqual(CAT.PROFILES, src.profiles);
+  assert.deepStrictEqual(CAT.MODES, src.modes);
+  assert.deepStrictEqual(CAT.RULES, src.recommend);
   assert.ok(!require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'standards', 'draft-rules.json')), '임시 초안은 지움');
   const bad = load();
   bad.items = bad.items.map((it) => (it.id === 'caveman' ? { ...it, profiles: ['saver'] } : it));
   assert.match(validate(bad).join('\n'), /모르는 작업 영역 saver \(모드이므로 modes 에 넣으세요\)/);
   const noRec = load();
-  noRec.wings = { ...noRec.wings, recommend: undefined };
-  assert.match(validate(noRec).join('\n'), /wings v3 이상 필요/);
+  if (noRec.wings.version >= 4) {
+    noRec.service = { ...noRec.service, recommend: undefined };
+    assert.match(validate(noRec).join('\n'), /agent_settings\.yaml: profiles·recommend 가 없음/);
+    const noSvc = load();
+    noSvc.service = null;
+    assert.match(validate(noSvc).join('\n'), /wings v4 부터/);
+  } else {
+    noRec.wings = { ...noRec.wings, recommend: undefined };
+    assert.match(validate(noRec).join('\n'), /wings v3 이상 필요/);
+  }
 });
 
 test('yaml-lite: 무닌 기준 파일 형식', () => {

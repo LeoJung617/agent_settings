@@ -6,11 +6,13 @@
  *   node installer/build.js --check  검사만, catalog.js 가 데이터와 다르면 실패
  *
  * 기준과 도구 목록은 모두 무닌(muninn 저장소 standards/wings/)이 정합니다. 이 저장소는 따라가기만 합니다.
- *   standards/wings.yaml  무닌 wings 사본 (자원 종류·배지·작업 영역·추천 규칙)
+ *   standards/wings.yaml  무닌 wings 사본 (자원 종류·배지·역할·모델·엔진)
+ *   standards/agent_settings.yaml  무닌 services/agent_settings.yaml 사본 (작업 영역·모드·추천 규칙, wings v4 부터)
  *   standards/tools.json  무닌 도구 목록 사본 (있으면 이것을 씀)
  *   catalog/items.json, catalog/meta.json  무닌에 도구 목록이 생기기 전까지 쓰는 이전 목록
  * 사본은 직접 고치지 않고 node installer/sync.js pull <muninn 폴더> 로 가져옵니다.
- * 작업 영역(profiles), 모드(modes), 추천 규칙(recommend)도 wings 에서 읽습니다 (wings v3 부터).
+ * 작업 영역(profiles), 모드(modes), 추천 규칙(recommend)은 wings v3 에서는 wings 에서,
+ * wings v4 부터는 무닌 standards/services/agent_settings.yaml 에서 읽습니다.
  */
 'use strict';
 const fs = require('fs');
@@ -24,7 +26,16 @@ const OUT = path.join(__dirname, 'catalog.js');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 const readStd = (f) => fs.readFileSync(path.join(STD, f), 'utf8');
 
-const WINGS_VERSIONS = [3]; // v3: profiles·modes·recommend 가 wings 로 들어옴
+const WINGS_VERSIONS = [3, 4]; // v3: profiles·modes·recommend 가 wings 안. v4: 그것들이 services/agent_settings.yaml 로 나감
+const SERVICE_STANDARD = 'muninn.services.agent_settings';
+const SERVICE_VERSIONS = [1];
+const SERVICE_FILE = 'agent_settings.yaml'; // 무닌 standards/services/agent_settings.yaml 의 사본 이름
+// 작업 영역·모드·추천 규칙을 어디서 읽는지: wings v4 부터는 서비스 파일, 그 전에는 wings
+const rulesSource = (wings, service) => ((wings && wings.version >= 4) ? service : wings) || {};
+const pickRules = (wings, service) => {
+  const r = rulesSource(wings, service);
+  return { profiles: r.profiles || [], modes: r.modes || [], rules: r.recommend || {} };
+};
 const TIERS = ['core', 'pick'];
 const TOOLS_VERSIONS = [1, 2]; // v2: 항목·단계의 agents, plugin 단계의 gext (Claude 밖 에이전트 지원)
 
@@ -41,6 +52,7 @@ function typeOf(it) {
 function load() {
   const wings = yaml.parse(readStd('wings.yaml'));
   const source = JSON.parse(readStd('SOURCE.json'));
+  const service = fs.existsSync(path.join(STD, SERVICE_FILE)) ? yaml.parse(readStd(SERVICE_FILE)) : null;
   const toolsFile = path.join(STD, 'tools.json');
   let items, meta, tools = null;
   if (fs.existsSync(toolsFile)) {
@@ -51,7 +63,7 @@ function load() {
     items = read('items.json');
     meta = read('meta.json');
   }
-  return { items, meta, tools, profiles: wings.profiles || [], modes: wings.modes || [], rules: wings.recommend || {}, wings, source };
+  return { items, meta, tools, ...pickRules(wings, service), wings, service, source };
 }
 
 const OPS = new Set(['plugin', 'mcp', 'mcphttp', 'skills', 'clone', 'run']);
@@ -59,7 +71,7 @@ const OPS = new Set(['plugin', 'mcp', 'mcphttp', 'skills', 'clone', 'run']);
 const AGENT_IDS = ['claude', 'codex', 'gemini', 'grok'];
 
 // 데이터가 서로, 그리고 무닌 기준과 맞는지 검사합니다. 문제 목록을 돌려줍니다.
-function validate({ items, profiles, modes = [], meta, rules, wings, tools }) {
+function validate({ items, profiles, modes = [], meta, rules, wings, service, tools }) {
   const errs = [];
   if (tools && (tools.standard !== 'muninn.wings.tools' || !TOOLS_VERSIONS.includes(tools.version))) errs.push(`standards/tools.json: standard 가 muninn.wings.tools 가 아니거나 모르는 버전 ${tools.version} (아는 버전 ${TOOLS_VERSIONS.join(', ')})`);
   if (!Array.isArray(items)) { errs.push('도구 목록(items)이 배열이 아님'); return errs; }
@@ -78,7 +90,15 @@ function validate({ items, profiles, modes = [], meta, rules, wings, tools }) {
   const ids = new Set();
   const pids = new Set(profiles.map((p) => p.id));
   const mids = new Set(modes.map((m) => m.id));
-  if (wings && wings.standard === 'muninn.wings' && !(Array.isArray(wings.profiles) && wings.recommend)) errs.push('standards/wings.yaml: profiles·recommend 가 없음 (wings v3 이상 필요)');
+  if (wings && wings.standard === 'muninn.wings') {
+    if (wings.version >= 4) {
+      if (!service) errs.push(`standards/${SERVICE_FILE}: 없음 (wings v4 부터 작업 영역·모드·추천 규칙은 무닌 standards/services/agent_settings.yaml 에 있음)`);
+      else {
+        if (service.standard !== SERVICE_STANDARD || !SERVICE_VERSIONS.includes(service.version)) errs.push(`standards/${SERVICE_FILE}: standard 가 ${SERVICE_STANDARD} 가 아니거나 모르는 버전 ${service.version} (아는 버전 ${SERVICE_VERSIONS.join(', ')})`);
+        if (!(Array.isArray(service.profiles) && service.recommend)) errs.push(`standards/${SERVICE_FILE}: profiles·recommend 가 없음`);
+      }
+    } else if (!(Array.isArray(wings.profiles) && wings.recommend)) errs.push('standards/wings.yaml: profiles·recommend 가 없음 (wings v3 이상 필요)');
+  }
   profiles.forEach((p) => (p.flags || []).forEach((f) => badge(f) || errs.push(`wings profiles ${p.id}: 무닌 기준에 없는 배지 ${f}`)));
   const nos = new Set();
   for (const it of items) {
@@ -181,4 +201,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { load, validate, render, typeOf, AGENT_IDS };
+module.exports = { load, validate, render, typeOf, pickRules, AGENT_IDS, SERVICE_FILE };

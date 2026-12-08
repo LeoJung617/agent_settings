@@ -78,12 +78,12 @@ test('script 명령 출력이 bash 문법에 맞음', () => {
   execFileSync('bash', ['-n', f]);
 });
 
-test('무닌 v3: 비용 절약은 모드로, 리버스는 이유가 필요한 영역으로', () => {
+test('무닌 기준: 비용 절약은 모드로, 리버스는 이유가 필요한 영역으로', () => {
   const r = recommend(fixture({}), '토큰 비용 절약하면서 바이너리 리버스 분석');
   assert.deepStrictEqual(r.modes, ['saver']);
   assert.ok(!r.profiles.includes('saver'));
   assert.ok(r.items.some((x) => x.id === 'caveman'));
   assert.ok(r.profiles.includes('reverse'));
   assert.deepStrictEqual(r.needsReason, ['reverse']);
-  assert.match(r.standard, /^muninn\.wings v3$/);
+  assert.match(r.standard, /^muninn\.wings v[34]$/);
 });
