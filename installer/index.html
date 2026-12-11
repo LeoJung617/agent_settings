@@ -173,12 +173,12 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <script>
 {
 const C = window.CATALOG, G = window.ClaudeSetupGen;
-document.getElementById('ver').textContent = C.VERSION + ' · 기준 ' + C.WINGS.standard + ' v' + C.WINGS.version + ' (' + C.WINGS.commit + ')' + '';
+document.getElementById('ver').textContent = C.VERSION + ' · 기준 ' + C.STANDARD.standard + ' v' + C.STANDARD.version;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'claude-setup-v1';
 const AG = G.AGENTS, AIDS = Object.keys(AG);
-// 에이전트 이름은 무닌 wings engines 에서 (catalog.js)
+// 에이전트 이름은 rules.yaml engines 에서 (catalog.js)
 document.getElementById('agentNames').textContent = AIDS.map((a) => (a === 'claude' ? AG[a].name : `${AG[a].name}(${AG[a].vendor})`)).join(', ');
 const guessOS = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : 'linux'; };
 let S = { os: guessOS(), agents: ['claude'], desk: false, agentTab: 'claude', scope: 'user', prof: ['dev'], sel: null, view: 'paste' };
@@ -238,7 +238,7 @@ function itemHTML(it) {
     <label class="row"><input type="checkbox" id="c-${esc(it.id)}" ${on ? 'checked' : ''}>
       <span><span class="nm"><span class="no">${String(it.no).padStart(2, '0')}</span>${esc(it.name)}</span>
       <span class="ln"> · ${esc(it.line)}</span>
-      <span class="tags">${it.tier === 'core' ? '<span class="tag x">' + esc(C.WINGS.tiers.core) + '</span>' : ''}${it.brainStatus === 'proven' ? '<span class="tag x" title="무닌(2nd brain)에서 써 보고 효과가 확인된 자산">검증됨</span>' : ''}${rec ? '<span class="tag r">추천</span>' : ''}<span class="tag">${esc(it.cat)}</span>${flags}${needs}${av ? `<span class="tag w">${esc(av)}</span>` : ''}</span></span>
+      <span class="tags">${it.tier === 'core' ? '<span class="tag x">' + esc(C.STANDARD.tiers.core) + '</span>' : ''}${it.brainStatus === 'proven' ? '<span class="tag x" title="무닌(2nd brain)에서 써 보고 효과가 확인된 자산">검증됨</span>' : ''}${rec ? '<span class="tag r">추천</span>' : ''}<span class="tag">${esc(it.cat)}</span>${flags}${needs}${av ? `<span class="tag w">${esc(av)}</span>` : ''}</span></span>
     </label>
     <details class="more"><summary>무엇을 해 주나요</summary>
       <p>${esc(it.what)}</p><p><span class="k">쓰는 법</span> ${esc(it.use)}</p>
@@ -256,7 +256,7 @@ function renderGroups() {
   const open = [...document.querySelectorAll('details.more[open]')].map((d) => d.closest('.item').dataset.id);
   const g = (t, sub, list) => list.length ? `<div class="group"><h3>${t} <span>${sub}</span></h3>${list.map(itemHTML).join('')}</div>` : '';
   $('#groups').innerHTML =
-    g(C.WINGS.tiers.core, '누구에게나 도움이 되고 부작용이 적어 기본으로 체크됩니다', core) +
+    g(C.STANDARD.tiers.core, '누구에게나 도움이 되고 부작용이 적어 기본으로 체크됩니다', core) +
     g('내 작업 영역 추천', rec.length + '개 · 고른 영역에 맞춰 체크됩니다', rec) +
     g('그 밖의 선택 항목', rest.length + '개 · 필요하면 직접 체크하세요', rest);
   open.forEach((id) => { const d = document.querySelector(`.item[data-id="${CSS.escape(id)}"] details`); if (d) d.open = true; });

@@ -89,7 +89,7 @@ const count = (s, list) => list.reduce((n, x) => n + (s.exts[x] || 0), 0);
 const DOCS = ['.md', '.pdf', '.docx', '.txt'];
 const CODE = ['.js', '.ts', '.py'];
 
-// 무닌 wings recommend 의 조건(if)을 평가합니다. 적힌 키를 모두 만족해야 참, any 는 하나만 참이면 됨
+// rules.yaml recommend 의 조건(if)을 평가합니다. 적힌 키를 모두 만족해야 참, any 는 하나만 참이면 됨
 function holds(s, c) {
   if (!c) return true;
   if (c.any && !c.any.some((x) => holds(s, x))) return false;
@@ -102,7 +102,7 @@ function holds(s, c) {
   return true;
 }
 
-/* 무닌 기준(wings record_as.loadout): area 는 profile 의 area 첫 값. 작업 영역이 없거나 area 가 없으면 null */
+/* 무닌 loadout 기록(rules.yaml muninn_report): area 는 profile 의 area 첫 값. 작업 영역이 없거나 area 가 없으면 null */
 function loadoutArea(profileId) {
   const p = profileId && CAT.PROFILES.find((x) => x.id === profileId);
   return (p && Array.isArray(p.area) && p.area[0]) || null;
@@ -112,7 +112,7 @@ function recommend(dir, goal, agents) {
   const s = scan(dir);
   const reasons = {}; const profiles = new Set(); const modes = new Set();
   const add = (id, why) => { (reasons[id] = reasons[id] || []).includes(why) || reasons[id].push(why); };
-  CAT.ITEMS.filter((it) => it.tier === 'core').forEach((it) => add(it.id, CAT.WINGS.tiers.core));
+  CAT.ITEMS.filter((it) => it.tier === 'core').forEach((it) => add(it.id, CAT.STANDARD.tiers.core));
   const R = CAT.RULES;
   for (const r of R.signals) {
     if (!holds(s, r.if)) continue;
@@ -143,12 +143,12 @@ function recommend(dir, goal, agents) {
   const ids = CAT.ITEMS.filter((it) => reasons[it.id]).map((it) => it.id);
   const chosen = new Set(Object.keys(reasons));
   const overlaps = R.overlaps.filter((o) => o.items.every((id) => chosen.has(id))).map((o) => o.note);
-  // 무닌 기준: needs_reason 인 작업 영역은 사용자에게 이유를 받아 loadout 기록에 남겨야 함
+  // needs_reason 인 작업 영역은 사용자에게 이유를 받아 loadout 기록에 남겨야 함
   const needsReason = CAT.PROFILES.filter((p) => p.needs_reason && profiles.has(p.id)).map((p) => p.id);
-  // 무닌 기준(wings record_as.loadout): loadout 기록의 area 는 고른 작업 영역(profile)의 area 첫 값
+  // 무닌 loadout 기록(rules.yaml muninn_report): loadout 기록의 area 는 고른 작업 영역(profile)의 area 첫 값
   const profile = [...profiles][0] || null;
   const area = loadoutArea(profile);
-  return { dir: path.resolve(dir), agents: agents || null, unsupported, catalogVersion: CAT.VERSION, standard: `${CAT.WINGS.standard} v${CAT.WINGS.version}`, scanned: s.files, profiles: [...profiles], modes: [...modes], profile, area, needsReason, overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
+  return { dir: path.resolve(dir), agents: agents || null, unsupported, catalogVersion: CAT.VERSION, standard: `${CAT.STANDARD.standard} v${CAT.STANDARD.version}`, scanned: s.files, profiles: [...profiles], modes: [...modes], profile, area, needsReason, overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
 }
 
 /* ---------- 출력 ---------- */

@@ -1,7 +1,7 @@
 {
   "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
   "official": "anthropics/claude-plugins-official",
-  "_doc": "배지 이름과 뜻은 무닌 기준(installer/standards/wings.yaml)을 따릅니다. 여기 flagTips 는 초보자용 풀어 쓴 설명만 둡니다.",
+  "_doc": "배지 이름과 뜻은 catalog/rules.yaml flags 가 정합니다. 여기 flagTips 는 초보자용 풀어 쓴 설명만 둡니다.",
   "flagTips": {
     "hooks": "설치하면 작업 중 자동으로 실행되는 스크립트(훅)가 들어옵니다. 설치 전 README를 보세요.",
     "paid": "유료 구독이나 요금제가 필요합니다.",

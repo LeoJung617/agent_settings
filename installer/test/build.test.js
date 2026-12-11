@@ -26,7 +26,7 @@ test('잘못된 작업 영역·배지·중복 id 를 찾아냄', () => {
   const errs = validate(d).join('\n');
   assert.match(errs, /id 중복/);
   assert.match(errs, /모르는 작업 영역 nope/);
-  assert.match(errs, /무닌 기준에 없는 배지 zzz/);
+  assert.match(errs, /기준에 없는 배지 zzz/);
 });
 
 test('데이터에 새 항목을 넣으면 코드 수정 없이 스크립트에 반영', () => {
@@ -40,45 +40,52 @@ test('데이터에 새 항목을 넣으면 코드 수정 없이 스크립트에 
   assert.match(g.script, /plugin 'new-tool' 'acme\/new-tool' 'new-tool@acme'/);
 });
 
-test('무닌 기준(wings)을 따름: 자원 종류·배지·core/pick', () => {
+test('기준(rules.yaml)을 따름: 자원 종류·배지·core/pick·에이전트·무닌 기록 모양', () => {
   const d = load();
-  assert.strictEqual(d.wings.standard, 'muninn.wings');
+  assert.strictEqual(d.std.standard, 'agent_settings.rules');
   const { typeOf } = require('../build.js');
-  d.items.forEach((it) => assert.ok(d.wings.resource_types.includes(typeOf(it)), it.id));
+  d.items.forEach((it) => assert.ok(d.std.resource_types.includes(typeOf(it)), it.id));
   const bad = load();
-  bad.wings = { ...bad.wings, flags: Object.fromEntries(Object.entries(bad.wings.flags).filter(([k]) => k !== 'hooks')), resource_types: bad.wings.resource_types.filter((t) => t !== 'mcp') };
+  bad.std = { ...bad.std, flags: Object.fromEntries(Object.entries(bad.std.flags).filter(([k]) => k !== 'hooks')), resource_types: bad.std.resource_types.filter((t) => t !== 'mcp'), engines: bad.std.engines.filter((e) => e.id !== 'grok'), muninn_report: undefined };
   const errs = validate(bad).join('\n');
-  assert.match(errs, /무닌 기준에 없는 배지 hooks/);
-  assert.match(errs, /무닌 기준에 없는 자원 종류 mcp/);
+  assert.match(errs, /기준에 없는 배지 hooks/);
+  assert.match(errs, /기준에 없는 자원 종류 mcp/);
+  assert.match(errs, /engines 에 grok/);
+  assert.match(errs, /muninn_report\.loadout 이 없음/);
   const v2 = load();
-  v2.wings = { ...v2.wings, version: 99 };
+  v2.std = { ...v2.std, version: 99 };
   assert.match(validate(v2).join('\n'), /모르는 버전 99/);
 });
 
-test('배지 이름·작업 영역·모드·추천 규칙은 모두 무닌 wings 에서', () => {
+test('배지·작업 영역·모드·추천 규칙은 모두 catalog/rules.yaml 에서, 무닌 사본은 없음', () => {
   const CAT = require('../catalog.js');
   const d = load();
-  for (const [f, label] of Object.entries(d.wings.flags)) if (!['core', 'pick'].includes(f)) assert.strictEqual(CAT.FLAGS[f].label, label);
-  // wings v4 부터 작업 영역·모드·추천 규칙은 무닌 services/agent_settings.yaml 에 있음
-  const src = d.wings.version >= 4 ? d.service : d.wings;
-  assert.deepStrictEqual(CAT.PROFILES, src.profiles);
-  assert.deepStrictEqual(CAT.MODES, src.modes);
-  assert.deepStrictEqual(CAT.RULES, src.recommend);
-  assert.ok(!require('node:fs').existsSync(require('node:path').join(__dirname, '..', 'standards', 'draft-rules.json')), '임시 초안은 지움');
+  for (const [f, label] of Object.entries(d.std.flags)) if (!['core', 'pick'].includes(f)) assert.strictEqual(CAT.FLAGS[f].label, label);
+  assert.deepStrictEqual(CAT.PROFILES, d.std.profiles);
+  assert.deepStrictEqual(CAT.MODES, d.std.modes);
+  assert.deepStrictEqual(CAT.RULES, d.std.recommend);
+  assert.deepStrictEqual(CAT.STANDARD.muninnReport, d.std.muninn_report);
+  const fs = require('node:fs'), path = require('node:path');
+  for (const f of ['standards', 'sync.js']) assert.ok(!fs.existsSync(path.join(__dirname, '..', f)), `${f} 는 없어야 함`);
   const bad = load();
   bad.items = bad.items.map((it) => (it.id === 'caveman' ? { ...it, profiles: ['saver'] } : it));
   assert.match(validate(bad).join('\n'), /모르는 작업 영역 saver \(모드이므로 modes 에 넣으세요\)/);
   const noRec = load();
-  if (noRec.wings.version >= 4) {
-    noRec.service = { ...noRec.service, recommend: undefined };
-    assert.match(validate(noRec).join('\n'), /agent_settings\.yaml: profiles·recommend 가 없음/);
-    const noSvc = load();
-    noSvc.service = null;
-    assert.match(validate(noSvc).join('\n'), /wings v4 부터/);
-  } else {
-    noRec.wings = { ...noRec.wings, recommend: undefined };
-    assert.match(validate(noRec).join('\n'), /wings v3 이상 필요/);
-  }
+  noRec.std = { ...noRec.std, recommend: undefined };
+  assert.match(validate(noRec).join('\n'), /rules\.yaml: profiles·recommend 가 없음/);
+  const noArea = load();
+  noArea.profiles = noArea.profiles.map((p) => (p.id === 'dev' ? { ...p, area: [] } : p));
+  assert.match(validate(noArea).join('\n'), /profiles dev: 무닌 영역\(area\)이 없음/);
+});
+
+test('게임 작업 영역: Godot 프로젝트 신호, 엔진 스킬 둘은 겹침', () => {
+  const d = load();
+  assert.ok(d.profiles.some((p) => p.id === 'game'));
+  assert.ok(d.rules.signals.some((s) => s.items.includes('gdas-godot') && s.if.names && s.if.names.includes('project.godot')));
+  assert.ok(d.rules.overlaps.some((o) => o.items.includes('gdas-godot') && o.items.includes('gdas-bevy')));
+  for (const id of ['game-studios', 'sprite-gen', 'pixelcore']) assert.ok(d.items.find((it) => it.id === id).profiles.includes('game'), id);
+  // 엔진 스킬은 작업 영역만으로는 넣지 않고, 엔진 신호·키워드가 있을 때만
+  for (const id of ['gdas-godot', 'gdas-bevy']) assert.ok(!d.items.find((it) => it.id === id).profiles.includes('game'), id);
 });
 
 test('yaml-lite: 무닌 기준 파일 형식', () => {

@@ -1137,7 +1137,8 @@
     "repo": "https://github.com/Donchitos/Claude-Code-Game-Studios",
     "profiles": [
       "dev",
-      "creative"
+      "creative",
+      "game"
     ],
     "needs": [
       "git",
@@ -1169,7 +1170,8 @@
     "use": "“base.png 로 sprite-gen 스킬을 써서 idle, attack, jump 를 4프레임씩 만들고 투명 아틀라스로 내보내 줘” 처럼 요청하세요.",
     "repo": "https://github.com/aldegad/sprite-gen",
     "profiles": [
-      "creative"
+      "creative",
+      "game"
     ],
     "needs": [
       "git",
@@ -1273,7 +1275,8 @@
     "use": "“해 질 녘 시계탑 내부를 6초 반복 픽셀아트로 만들어 줘” 처럼 요청하세요.",
     "repo": "https://github.com/xikhar/pixelcore",
     "profiles": [
-      "creative"
+      "creative",
+      "game"
     ],
     "needs": [
       "node"
