@@ -1,6 +1,6 @@
 {
   "name": "plugin-picker",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "프로젝트를 분석해 플러그인·스킬·MCP 목록에서 맞는 것을 골라 Claude Code·Codex·Gemini CLI·Grok Build 에 설치하는 원클릭 세팅",
   "author": {
     "name": "LeoJung617"

@@ -5,8 +5,7 @@
  *   node installer/build.js          검사 후 catalog.js 생성
  *   node installer/build.js --check  검사만, catalog.js 가 데이터와 다르면 실패
  *
- * 모든 원본은 이 저장소 installer/catalog/ 에 있습니다 (2026-12-12 결정: 무닌 사본을 두지 않음).
- * 무닌과는 세팅 결과를 loadout 기록으로 보내는 모양(rules.yaml muninn_report)만 맞춥니다.
+ * 모든 원본은 이 저장소 installer/catalog/ 에 있습니다.
  */
 'use strict';
 const fs = require('fs');
@@ -43,7 +42,7 @@ const OPS = new Set(['plugin', 'mcp', 'mcphttp', 'skills', 'clone', 'run']);
 // 설치 대상 에이전트. generator.js 의 AGENTS 와 같아야 합니다 (테스트가 확인). 이름·회사는 rules.yaml engines 에서 읽습니다.
 const AGENT_IDS = ['claude', 'codex', 'gemini', 'grok'];
 
-// 데이터가 서로, 그리고 무닌 기준과 맞는지 검사합니다. 문제 목록을 돌려줍니다.
+// 데이터가 서로, 그리고 기준(rules.yaml)과 맞는지 검사합니다. 문제 목록을 돌려줍니다.
 function validate({ items, profiles, modes = [], meta, rules, std }) {
   const errs = [];
   const at0 = `catalog/${RULES_FILE}`;
@@ -58,14 +57,11 @@ function validate({ items, profiles, modes = [], meta, rules, std }) {
     if (!e || !e.product || !e.company) errs.push(`${at0}: engines 에 ${a} (product, company)가 없음`);
   });
   TIERS.forEach((t) => wflags[t] || errs.push(`${at0}: flags 에 ${t} 가 없음`));
-  if (!(std && std.muninn_report && std.muninn_report.loadout)) errs.push(`${at0}: muninn_report.loadout 이 없음 (무닌에 남기는 기록 모양)`);
   const badge = (f) => f in wflags && !TIERS.includes(f);
   Object.keys(meta.flagTips || {}).forEach((f) => badge(f) || errs.push(`meta.json flagTips: 기준에 없는 배지 ${f}`));
   const ids = new Set();
   const pids = new Set(profiles.map((p) => p.id));
   const mids = new Set(modes.map((m) => m.id));
-  // 작업 영역은 무닌 영역(area)에 붙여 두어야 세팅 기록이 무닌 기억과 이어진다
-  profiles.forEach((p) => (Array.isArray(p.area) && p.area.length) || errs.push(`${at0} profiles ${p.id}: 무닌 영역(area)이 없음`));
   profiles.forEach((p) => (p.flags || []).forEach((f) => badge(f) || errs.push(`${at0} profiles ${p.id}: 기준에 없는 배지 ${f}`)));
   const nos = new Set();
   for (const it of items) {
@@ -131,8 +127,6 @@ function render(data) {
       standard: std.standard,
       version: std.version,
       tiers: { core: std.flags.core, pick: std.flags.pick },
-      recommendRule: std.recommend_rule || '',
-      muninnReport: std.muninn_report,
     },
   };
   const json = JSON.stringify(body, null, 2);

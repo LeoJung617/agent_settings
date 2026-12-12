@@ -102,12 +102,6 @@ function holds(s, c) {
   return true;
 }
 
-/* 무닌 loadout 기록(rules.yaml muninn_report): area 는 profile 의 area 첫 값. 작업 영역이 없거나 area 가 없으면 null */
-function loadoutArea(profileId) {
-  const p = profileId && CAT.PROFILES.find((x) => x.id === profileId);
-  return (p && Array.isArray(p.area) && p.area[0]) || null;
-}
-
 function recommend(dir, goal, agents) {
   const s = scan(dir);
   const reasons = {}; const profiles = new Set(); const modes = new Set();
@@ -136,19 +130,17 @@ function recommend(dir, goal, agents) {
     if (hit) add(it.id, `작업 영역: ${CAT.PROFILES.find((p) => p.id === hit).name}`);
     else if (mhit) add(it.id, `모드: ${CAT.MODES.find((m) => m.id === mhit).name}`);
   }
-  // 고른 에이전트에서 쓸 수 없는 항목은 추천에서 빼고 따로 알림 (무닌 규칙이 아니라 설치 가능 여부)
+  // 고른 에이전트에서 쓸 수 없는 항목은 추천에서 빼고 따로 알림 (설치 가능 여부)
   const works = (it) => !agents || !agents.length || !it.agents || agents.some((x) => it.agents.includes(x));
   const unsupported = CAT.ITEMS.filter((it) => reasons[it.id] && !works(it)).map((it) => ({ id: it.id, name: it.name, agents: it.agents }));
   unsupported.forEach((x) => delete reasons[x.id]);
   const ids = CAT.ITEMS.filter((it) => reasons[it.id]).map((it) => it.id);
   const chosen = new Set(Object.keys(reasons));
   const overlaps = R.overlaps.filter((o) => o.items.every((id) => chosen.has(id))).map((o) => o.note);
-  // needs_reason 인 작업 영역은 사용자에게 이유를 받아 loadout 기록에 남겨야 함
+  // needs_reason 인 작업 영역은 사용자에게 이유를 받아 결과 보고에 남겨야 함
   const needsReason = CAT.PROFILES.filter((p) => p.needs_reason && profiles.has(p.id)).map((p) => p.id);
-  // 무닌 loadout 기록(rules.yaml muninn_report): loadout 기록의 area 는 고른 작업 영역(profile)의 area 첫 값
   const profile = [...profiles][0] || null;
-  const area = loadoutArea(profile);
-  return { dir: path.resolve(dir), agents: agents || null, unsupported, catalogVersion: CAT.VERSION, standard: `${CAT.STANDARD.standard} v${CAT.STANDARD.version}`, scanned: s.files, profiles: [...profiles], modes: [...modes], profile, area, needsReason, overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
+  return { dir: path.resolve(dir), agents: agents || null, unsupported, catalogVersion: CAT.VERSION, standard: `${CAT.STANDARD.standard} v${CAT.STANDARD.version}`, scanned: s.files, profiles: [...profiles], modes: [...modes], profile, needsReason, overlaps, items: ids.map((id) => ({ id, name: CAT.ITEMS.find((x) => x.id === id).name, why: reasons[id] })) };
 }
 
 /* ---------- 출력 ---------- */
@@ -204,4 +196,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { recommend, scan, detectOS, agentsFor, loadoutArea };
+module.exports = { recommend, scan, detectOS, agentsFor };
