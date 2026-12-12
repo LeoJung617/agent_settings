@@ -39,7 +39,7 @@
       install: { sh: 'curl -fsSL https://x.ai/cli/install.sh | bash', ps: 'irm https://x.ai/cli/install.ps1 | iex' },
       reload: '{name}를 새로 시작하세요. grok inspect 로 불러온 플러그인·스킬·MCP를 확인합니다.' },
   };
-  // 이름(name)과 회사(vendor)는 무닌 wings engines 가 정합니다 (catalog.js ENGINES). 여기는 설치 방법만 둡니다.
+  // 이름(name)과 회사(vendor)는 rules.yaml engines 가 정합니다 (catalog.js ENGINES). 여기는 설치 방법만 둡니다.
   const CAT = root.CATALOG || (typeof require === 'function' ? require('./catalog.js') : null);
   for (const e of (CAT && CAT.ENGINES) || []) if (AGENTS[e.id]) Object.assign(AGENTS[e.id], { name: e.product, vendor: e.company });
   const AGENT_IDS = Object.keys(AGENTS);

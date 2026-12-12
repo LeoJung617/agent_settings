@@ -83,26 +83,18 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `items.json` | 항목 목록: 설명, 기본 장비(core)·골라 쓰는 장비(pick) 구분(`tier`), 무닌 자원 종류(`type`, 없으면 설치 단계로 추정), 작업 영역, 배지, 설치 단계, 지원 에이전트(`agents`, 없으면 전부), 플러그인의 Gemini 확장 주소(`gext`) |
-| `meta.json` | 배지의 초보자용 설명(이름과 뜻은 무닌 기준), 준비물 정의 |
+| `items.json` | 항목 목록: 설명, 기본 장비(core)·골라 쓰는 장비(pick) 구분(`tier`), 자원 종류(`type`, 없으면 설치 단계로 추정), 작업 영역, 배지, 설치 단계, 지원 에이전트(`agents`, 없으면 전부), 플러그인의 Gemini 확장 주소(`gext`) |
+| `meta.json` | 배지의 초보자용 설명(이름과 뜻은 `rules.yaml`), 준비물 정의 |
 
-작업 영역과 추천 규칙은 무닌 기준 몫이라 `installer/standards/` 에 있습니다 (아래 참고).
+| `rules.yaml` | 기준: 자원 종류, 배지 이름, 기본/골라 쓰는 장비 이름, 설치 대상 에이전트 이름, 작업 영역(무닌 영역 `area` 가 붙음), 모드, 추천 규칙(signals, keywords, overlaps, riskyFlags), 무닌에 남기는 기록 모양 |
 
 고친 뒤 `node installer/build.js` 를 실행하면 데이터를 검사하고(없는 항목을 가리키는 규칙, 중복 id, 모르는 작업 영역 등) `catalog.js` 를 다시 만듭니다. 테스트가 `catalog.js` 와 데이터가 어긋나면 실패하므로 빠뜨릴 수 없습니다. 웹 화면 아래쪽과 `recommend` 결과에 데이터 버전이 표시됩니다.
 
 ### 무닌(2nd brain)과의 관계
 
-| 무엇 | 원본 | 이 저장소에서 |
-| --- | --- | --- |
-| 기준: 자원 종류, 배지, 기본 장비(core)/골라 쓰는 장비(pick), 기록 형식 | 무닌 `standards/wings/wings.yaml` | `installer/standards/wings.yaml` 사본 (+ `SOURCE.json` 에 커밋). 직접 고치지 않음 |
-| 이 서비스 기준: 작업 영역, 모드, 추천 규칙 (wings v4 부터) | 무닌 `standards/services/agent_settings.yaml` | `installer/standards/agent_settings.yaml` 사본. 직접 고치지 않음 |
-| 도구 목록 | 무닌 `standards/wings/tools.json` (`muninn.wings.tools` v2) | `installer/standards/tools.json` 사본. 무닌에 아직 없으면 `installer/catalog/items.json` 을 씀 |
-| 사용 결과 | 무닌 기록 (loadout, feedback) | 세팅 스킬이 남김 |
+무닌은 프로토콜·기준을 관리하는 곳이라 이 서비스의 목록이나 규칙을 갖지 않고, 이 저장소도 무닌 사본을 두지 않습니다 (2026-12-12 결정). 도구 목록, 배지, 작업 영역, 추천 규칙은 모두 이 저장소 `installer/catalog/` 가 원본이고, 고칠 때는 이 저장소 PR 로 합니다.
 
-- `node installer/build.js` 는 도구 목록이 무닌 기준을 지키는지 검사합니다 (자원 종류, 배지, core/pick, 아는 wings 버전). 배지 이름도 wings 에서 가져옵니다.
-- 작업 영역(무닌 영역 `area` 가 붙음), 모드(겹쳐 켜는 제약, 예: 비용 절약), 추천 규칙(signals, keywords, overlaps, riskyFlags)도 wings(v3)에서 읽습니다. 추천 순서는 무닌 경험 → 파일 신호 → 목표 키워드입니다. 리버스처럼 `needs_reason` 이 붙은 영역은 이유를 받아 기록에 남깁니다. 웹 화면 아래쪽에 기준 버전이 보입니다.
-- **무닌이 기준과 도구 목록 모두의 원본입니다.** 이 저장소에서는 고치지 않고 무닌에 요청합니다. `node installer/sync.js pull <무닌 폴더>` 가 wings.yaml 과 tools.json 을 가져와 검사하고 반영합니다. 매일 예약 작업이 이를 돌려 PR·머지·화면 갱신까지 합니다 (`/plugin-picker:sync` 도 같은 순서). 화면은 데이터만 읽어서 도구가 늘거나 줄어도 코드 수정이 없습니다.
-- `/plugin-picker:setup`: 무닌 기준 `recommend_rule` 대로 무닌 자산과 같은 목적(fit)에서 결과가 좋았던 묶음을 먼저 보고, 설치 결과를 loadout 기록으로 남깁니다.
+맞추는 접점은 하나입니다: `/plugin-picker:setup` 이 세팅 결과를 무닌에 `kind=loadout` 기록으로 남기는 모양(`rules.yaml` 의 `muninn_report`). 추천할 때는 `recommend_rule` 대로 무닌에 같은 목적(fit)에서 잘 됐던 조합을 먼저 묻고, 없으면 파일 신호 → 목표 키워드 순서로 고릅니다. 리버스처럼 `needs_reason` 이 붙은 영역은 이유를 받아 기록에 남깁니다.
 
 ### 파일
 
@@ -111,8 +103,7 @@
 - `installer/index.html` — 선택 화면.
 - `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
 - `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
-- `installer/sync.js`, `installer/skills/sync/SKILL.md` — 무닌 기준과 도구 목록 가져오기.
-- `installer/standards/` — 무닌 wings 기준 사본(`SOURCE.json` 에 커밋). `installer/yaml-lite.js` 가 읽습니다.
+- `installer/yaml-lite.js` — `rules.yaml` 을 읽는 작은 YAML 해석기 (외부 패키지 없음).
 - `installer/test/` — `node --test installer/test/*.test.js`
 
 ### 알아 둘 점

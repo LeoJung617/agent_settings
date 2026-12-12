@@ -29,12 +29,12 @@ node CLI list --json
 - `recommend` 는 파일 구성과 키워드로 기본 추천을 근거와 함께 줍니다.
 - `list` 의 `what`, `flags`, `profiles` 를 읽고 **직접 판단해서** 더하거나 뺍니다. 추천기는 단순 규칙이라 목적을 다 알지 못합니다.
 - 항목의 `agents` 가 있으면 그 에이전트에서만 됩니다. `recommend` 의 `unsupported` 는 `ME` 에서 못 써서 뺀 항목입니다. 사용자에게 한 줄로 알립니다.
-- 추천 순서는 무닌 기준(wings `recommend`)대로 **1) 무닌 경험 2) 프로젝트 파일 신호(signals) 3) 목표 키워드(keywords)** 입니다. 경험과 부딪히면 경험이 이깁니다. `recommend` 결과의 `profiles` 는 작업 영역, `modes` 는 겹쳐 켜는 방식(예: 비용 절약)입니다.
+- 추천 순서는 이 도구의 기준(`catalog/rules.yaml` `recommend_rule`)대로 **1) 무닌 경험 2) 프로젝트 파일 신호(signals) 3) 목표 키워드(keywords)** 입니다. 경험과 부딪히면 경험이 이깁니다. `recommend` 결과의 `profiles` 는 작업 영역, `modes` 는 겹쳐 켜는 방식(예: 비용 절약)입니다.
 - `recommend` 결과의 `needsReason` 에 작업 영역(예: reverse)이 있으면 그 영역 항목을 넣기 전에 사용자에게 이유를 묻고, 이유를 loadout 기록의 `fit` 에 남깁니다.
-- 무닌(2nd brain)에 연결돼 있으면(`muninn` MCP 의 `ask`, `get` 도구, 예전 이름은 self-assetizer) 무닌 기준 `recommend_rule` 을 따릅니다: `ask` 로 이 프로젝트 목적과 비슷한 일을 물어 **자산(asset)인 resource 를 먼저**, 그리고 **같은 fit 에서 결과가 좋았던 loadout** 을 우선합니다. 카탈로그에 없는 자원을 무닌이 권하면 설치하지 말고 "카탈로그에 없는 제안" 으로 따로 보여 줍니다.
+- 무닌(2nd brain)에 연결돼 있으면(`muninn` MCP 의 `ask`, `get` 도구, 예전 이름은 self-assetizer) `recommend_rule` 을 따릅니다: `ask` 로 이 프로젝트 목적과 비슷한 일을 물어 **자산(asset)인 resource 를 먼저**, 그리고 **같은 fit 에서 결과가 좋았던 loadout** 을 우선합니다. 카탈로그에 없는 자원을 무닌이 권하면 설치하지 말고 "카탈로그에 없는 제안" 으로 따로 보여 줍니다.
 - 판단 원칙
-  - 기본 장비(`tier: core`, 무닌 기준의 core) 3개는 특별한 이유가 없으면 넣습니다.
-  - 무닌 기준 배지 중 `hooks`, `paid`, `terms`, `server`, `remote` 가 있는 항목은 목적에 분명히 필요할 때만 넣고, 넣으면 이유를 말합니다.
+  - 기본 장비(`tier: core`) 3개는 특별한 이유가 없으면 넣습니다.
+  - 배지 중 `hooks`, `paid`, `terms`, `server`, `remote` 가 있는 항목은 목적에 분명히 필요할 때만 넣고, 넣으면 이유를 말합니다.
   - 역할이 겹치는 조합은 피합니다. 목록은 `recommend` 결과의 `overlaps` 에 있습니다.
   - 적게 시작합니다. 목적과 직접 관련 없는 항목은 넣지 않습니다.
 
@@ -69,11 +69,11 @@ node CLI install --ids <프로젝트용 id들> --for ME --scope project --yes   
 
 ## 6. 무닌에 남기기 (무닌에 연결돼 있을 때)
 
-무닌 기준(return)의 약속대로 결과를 돌려줍니다. 비밀값은 넣지 않습니다.
+무닌과 맞추는 것은 이 기록의 모양 하나입니다 (`list --json` 이 아니라 `catalog/rules.yaml` 의 `muninn_report`). 무닌이 기록 형식을 바꾸면 여기와 그 값만 고칩니다. 비밀값은 넣지 않습니다.
 
 - `record` 한 번: `kind: "loadout"`, `title` (예: "<프로젝트> 장비 세트"), `summary`, `project`, `area: <고른 작업 영역의 area 첫 값>`, `about: ["project:<프로젝트>", "tool:<설치한 자원 id>", ...]`, `visibility: "private"`,
   `body: { items: [설치한 자원 — 무닌 기록 id 를 알면 id, 모르면 "<type>:<id>" (type 은 list --json 의 type)], fit: "<1번의 한 문장 목적>", profile: "<recommend 의 작업 영역 id>", modes: [<recommend 의 modes, 없으면 빈 배열>], result: "<어느 에이전트(ME)에 설치했는지, 설치 결과와 실패 이유>" }`
-  - `area` 는 무닌 기준(wings `record_as.loadout`)대로 **`profile` 로 고른 작업 영역의 `area` 첫 값**입니다. `recommend --json` 결과의 `area` 를 쓰고, 작업 영역을 바꿨으면 `list --json` 의 `profiles[].area[0]` 을 씁니다. 값을 직접 지어내지 않습니다 (예전처럼 `"making"` 고정 금지).
+  - `area` 는 **`profile` 로 고른 작업 영역의 `area` 첫 값**입니다. `recommend --json` 결과의 `area` 를 쓰고, 작업 영역을 바꿨으면 `list --json` 의 `profiles[].area[0]` 을 씁니다. 값을 직접 지어내지 않습니다 (예전처럼 `"making"` 고정 금지).
   - `recommend` 가 작업 영역을 못 찾았으면(`area: null`) 1번 목적에 가장 맞는 작업 영역 하나를 `list --json` 의 `profiles` 에서 골라 `profile` 과 `area` 를 함께 정합니다.
 - 무닌 자산을 보고 고른 것이 있으면, 사용자가 써 보고 말해 준 뒤에 `feedback` (`worked` / `failed` / `corrected`, 사용자가 말했으면 `by: "human"`).
 - 계획된 일로 시작한 세팅이면 끝난 뒤 `report` (결과와 지표).

@@ -43,7 +43,7 @@ test('빈 폴더는 공통 필수만', () => {
   assert.deepStrictEqual(ids(r).sort(), CAT.ITEMS.filter((i) => i.tier === 'core').map((i) => i.id).sort());
 });
 
-test('loadout 기록 area 는 고른 작업 영역의 area 첫 값 (무닌 wings record_as.loadout)', () => {
+test('loadout 기록 area 는 고른 작업 영역의 area 첫 값 (무닌 loadout 기록 모양)', () => {
   for (const p of CAT.PROFILES) assert.strictEqual(loadoutArea(p.id), p.area[0], p.id);
   assert.strictEqual(loadoutArea(null), null);
   assert.strictEqual(loadoutArea('없는-영역'), null);
@@ -85,5 +85,5 @@ test('무닌 기준: 비용 절약은 모드로, 리버스는 이유가 필요�
   assert.ok(r.items.some((x) => x.id === 'caveman'));
   assert.ok(r.profiles.includes('reverse'));
   assert.deepStrictEqual(r.needsReason, ['reverse']);
-  assert.match(r.standard, /^muninn\.wings v[34]$/);
+  assert.match(r.standard, /^agent_settings\.rules v1$/);
 });

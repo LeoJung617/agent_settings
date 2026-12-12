@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
- * 원본: installer/catalog/*.json + installer/standards/ → node installer/build.js
- * 데이터 버전: 2252ab135d5a
+ * 원본: installer/catalog/ → node installer/build.js
+ * 데이터 버전: 34330a4c2644
  */
 (function (root) {
   const CATALOG = {
@@ -55,6 +55,15 @@
         "area": [
           "money",
           "work"
+        ]
+      },
+      {
+        "id": "game",
+        "name": "게임 개발",
+        "hint": "게임 엔진, 게임 아트, 스프라이트",
+        "area": [
+          "making",
+          "expression"
         ]
       },
       {
@@ -1294,7 +1303,8 @@
         "repo": "https://github.com/Donchitos/Claude-Code-Game-Studios",
         "profiles": [
           "dev",
-          "creative"
+          "creative",
+          "game"
         ],
         "needs": [
           "git",
@@ -1326,7 +1336,8 @@
         "use": "“base.png 로 sprite-gen 스킬을 써서 idle, attack, jump 를 4프레임씩 만들고 투명 아틀라스로 내보내 줘” 처럼 요청하세요.",
         "repo": "https://github.com/aldegad/sprite-gen",
         "profiles": [
-          "creative"
+          "creative",
+          "game"
         ],
         "needs": [
           "git",
@@ -1430,7 +1441,8 @@
         "use": "“해 질 녘 시계탑 내부를 6초 반복 픽셀아트로 만들어 줘” 처럼 요청하세요.",
         "repo": "https://github.com/xikhar/pixelcore",
         "profiles": [
-          "creative"
+          "creative",
+          "game"
         ],
         "needs": [
           "node"
@@ -1624,6 +1636,20 @@
           }
         },
         {
+          "why": "Godot 프로젝트",
+          "profiles": [
+            "game"
+          ],
+          "items": [
+            "gdas-godot"
+          ],
+          "if": {
+            "names": [
+              "project.godot"
+            ]
+          }
+        },
+        {
           "why": "파일이 많음",
           "items": [
             "graphify",
@@ -1704,6 +1730,25 @@
           "mode": "saver"
         },
         {
+          "pattern": "게임|game|godot|bevy|스프라이트|sprite|픽셀아트|pixel art",
+          "profile": "game",
+          "items": []
+        },
+        {
+          "pattern": "godot",
+          "profile": "game",
+          "items": [
+            "gdas-godot"
+          ]
+        },
+        {
+          "pattern": "bevy",
+          "profile": "game",
+          "items": [
+            "gdas-bevy"
+          ]
+        },
+        {
           "pattern": "리버스|reverse|바이너리|binary|분석해서 재현|clone",
           "profile": "reverse",
           "items": []
@@ -1728,6 +1773,13 @@
             "claude-mem"
           ],
           "note": "ECC는 Claude-Mem과 메모리 기능이 겹칩니다."
+        },
+        {
+          "items": [
+            "gdas-godot",
+            "gdas-bevy"
+          ],
+          "note": "Godot 용과 Bevy 용 엔진 스킬입니다. 쓰는 엔진 하나만 고르세요."
         },
         {
           "items": [
@@ -1773,19 +1825,21 @@
     ],
     "OFFICIAL": "anthropics/claude-plugins-official",
     "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
-    "WINGS": {
-      "standard": "muninn.wings",
-      "version": 4,
-      "commit": "18eaa00",
+    "STANDARD": {
+      "standard": "agent_settings.rules",
+      "version": 1,
       "tiers": {
         "core": "기본 장비",
         "pick": "골라 쓰는 장비"
       },
       "recommendRule": "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선.",
-      "toolsFrom": "local"
+      "muninnReport": {
+        "loadout": "kind=loadout, body {items, fit, profile, modes, result}, area = profile 의 area 첫 값, about 에 project:<프로젝트> 와 tool:<자원 id> 들",
+        "resource": "kind=resource, body {type, name, ref, flags, good_for, how_to}"
+      }
     }
   };
-  CATALOG.VERSION = '2252ab135d5a';
+  CATALOG.VERSION = '34330a4c2644';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
