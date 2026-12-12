@@ -2,12 +2,6 @@ standard: agent_settings.rules
 version: 1
 summary: Agent Settings 의 기준. 자원 종류·배지·에이전트 이름·작업 영역·모드·추천 규칙을 모두 이 저장소에서 정한다.
 
-# 무닌과의 관계 (2026-12-12, Leo 결정)
-#   무닌은 프로토콜·기준을 관리하는 곳이라 이 서비스의 목록이나 규칙을 갖지 않고, 이 저장소도 무닌 사본을 갖지 않는다.
-#   맞출 접점은 하나: 세팅 결과를 무닌에 kind=loadout 기록으로 보내는 모양 (아래 muninn_report).
-#   추천할 때 무닌에 같은 목적(fit)에서 잘 됐던 조합을 물어 이 파일의 규칙보다 먼저 본다 (recommend_rule).
-# 처음 값은 무닌 wings v4 + services/agent_settings.yaml v1 (커밋 18eaa00) 에서 옮겨 왔다.
-
 resource_types: [role, skill, plugin, mcp, connector, model, hook, setting]
 flags:            # 고를 때 알아야 할 주의 표시. core·pick 은 장비 구분, 나머지는 배지
   core: "기본 장비"
@@ -25,33 +19,25 @@ engines:
   - {id: codex,  label: "OpenAI",        product: "Codex CLI",   company: OpenAI}
   - {id: gemini, label: "Google Gemini", product: "Gemini CLI",  company: Google}
   - {id: grok,   label: "xAI Grok",      product: "Grok Build",  company: xAI}
-recommend_rule: "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선."
-
-# 무닌에 남기는 기록의 모양 (무닌 record 형식). 무닌이 형식을 바꾸면 여기와 skills/setup/SKILL.md 6번만 고친다.
-muninn_report:
-  loadout: "kind=loadout, body {items, fit, profile, modes, result}, area = profile 의 area 첫 값, about 에 project:<프로젝트> 와 tool:<자원 id> 들"
-  resource: "kind=resource, body {type, name, ref, flags, good_for, how_to}"
 
 # ------------------------------------------------------------ 작업 영역과 추천 규칙
-# profiles = 장비 세트(loadout)의 fit 어휘. 무닌 영역(area)과 이어 두어, 쓴 결과가 같은 영역의 기억과 연결되게 한다.
-# 무닌 영역: self, family, health, work, making, learning, money, expression (standards/memory 참고)
+# profiles = 작업 영역. 프로젝트 목적을 이 중 하나 이상으로 본다.
 profiles:
-  - {id: dev,       name: "웹·앱 개발",        hint: "코드를 짜고 고치고 테스트하는 일",       area: [making]}
-  - {id: plan,      name: "기획·설계",          hint: "명세서, 설계 리뷰, 문서 정리",           area: [making, work]}
-  - {id: research,  name: "리서치",             hint: "웹·SNS 정보 수집과 요약",                area: [learning]}
-  - {id: creative,  name: "영상·3D·사운드",      hint: "영상, 이미지, 3D, 효과음 제작",          area: [expression, making]}
-  - {id: marketing, name: "마케팅·SNS",          hint: "검색 최적화, 인스타 운영",               area: [expression, money]}
-  - {id: biz,       name: "창업·커리어",         hint: "사업 검증, 구직, 직군별 에이전트",       area: [money, work]}
-  - {id: game,      name: "게임 개발",          hint: "게임 엔진, 게임 아트, 스프라이트",       area: [making, expression]}
-  - {id: reverse,   name: "분석·리버스 (고급)",  hint: "남의 앱·바이너리 분석. 약관 주의",       area: [making], flags: [terms], needs_reason: true}
+  - {id: dev,       name: "웹·앱 개발",        hint: "코드를 짜고 고치고 테스트하는 일"}
+  - {id: plan,      name: "기획·설계",          hint: "명세서, 설계 리뷰, 문서 정리"}
+  - {id: research,  name: "리서치",             hint: "웹·SNS 정보 수집과 요약"}
+  - {id: creative,  name: "영상·3D·사운드",      hint: "영상, 이미지, 3D, 효과음 제작"}
+  - {id: marketing, name: "마케팅·SNS",          hint: "검색 최적화, 인스타 운영"}
+  - {id: biz,       name: "창업·커리어",         hint: "사업 검증, 구직, 직군별 에이전트"}
+  - {id: game,      name: "게임 개발",          hint: "게임 엔진, 게임 아트, 스프라이트"}
+  - {id: reverse,   name: "분석·리버스 (고급)",  hint: "남의 앱·바이너리 분석. 약관 주의", flags: [terms], needs_reason: true}
 
 # 모드 = 어떤 작업 영역에도 겹쳐 켜는 방식. 작업의 종류가 아니라 제약이라 profiles와 분리했다.
 modes:
   - {id: saver, name: "비용·토큰 절약", hint: "답변과 코드를 줄여 비용 절감"}
 
 recommend:
-  # 우선순위: 1) 무닌 경험(같은 fit에서 state=asset인 resource, 결과가 좋았던 loadout) 2) 아래 signals 3) keywords.
-  # signals·keywords는 경험이 없을 때의 출발점이다. 경험과 부딪히면 경험이 이긴다.
+  # 우선순위: 1) 아래 signals (프로젝트 파일) 2) keywords (목표 문장). 에이전트가 목적을 보고 더하거나 뺀다.
   # items는 도구 목록(catalog/items.json)의 id. 목록에 없는 id는 무시한다.
   # if 형식: 적힌 키를 모두 만족, any는 하나만 만족. 키: deps(package.json 의존성 이름 정규식), exts+min(확장자 파일 수),
   #   names(있어야 할 파일·폴더, 폴더는 끝에 /), python(requirements/pyproject 존재), minFiles(전체 파일 수), docsHeavy(문서가 코드보다 많고 10개 이상).
@@ -89,5 +75,5 @@ recommend:
     - {"items": ["ecc", "claude-mem"], "note": "ECC는 Claude-Mem과 메모리 기능이 겹칩니다."}
     - {"items": ["gdas-godot", "gdas-bevy"], "note": "Godot 용과 Bevy 용 엔진 스킬입니다. 쓰는 엔진 하나만 고르세요."}
     - {"items": ["omniroute", "freellmapi"], "note": "OmniRoute와 Free LLM API는 둘 다 AI 게이트웨이입니다. 하나만 고르세요."}
-  # riskyFlags: 이 표시가 있는 항목은 넣는 이유를 받아야 한다(위 flags 중 일부). 이유는 loadout 기록의 fit/why에 남긴다.
+  # riskyFlags: 이 표시가 있는 항목은 넣는 이유를 받아야 한다(위 flags 중 일부). 이유는 설치 결과 보고에 남긴다.
   riskyFlags: ["hooks", "paid", "terms", "server", "remote"]

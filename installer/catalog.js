@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
- * 데이터 버전: 34330a4c2644
+ * 데이터 버전: 2edfa02c94ca
  */
 (function (root) {
   const CATALOG = {
@@ -8,71 +8,42 @@
       {
         "id": "dev",
         "name": "웹·앱 개발",
-        "hint": "코드를 짜고 고치고 테스트하는 일",
-        "area": [
-          "making"
-        ]
+        "hint": "코드를 짜고 고치고 테스트하는 일"
       },
       {
         "id": "plan",
         "name": "기획·설계",
-        "hint": "명세서, 설계 리뷰, 문서 정리",
-        "area": [
-          "making",
-          "work"
-        ]
+        "hint": "명세서, 설계 리뷰, 문서 정리"
       },
       {
         "id": "research",
         "name": "리서치",
-        "hint": "웹·SNS 정보 수집과 요약",
-        "area": [
-          "learning"
-        ]
+        "hint": "웹·SNS 정보 수집과 요약"
       },
       {
         "id": "creative",
         "name": "영상·3D·사운드",
-        "hint": "영상, 이미지, 3D, 효과음 제작",
-        "area": [
-          "expression",
-          "making"
-        ]
+        "hint": "영상, 이미지, 3D, 효과음 제작"
       },
       {
         "id": "marketing",
         "name": "마케팅·SNS",
-        "hint": "검색 최적화, 인스타 운영",
-        "area": [
-          "expression",
-          "money"
-        ]
+        "hint": "검색 최적화, 인스타 운영"
       },
       {
         "id": "biz",
         "name": "창업·커리어",
-        "hint": "사업 검증, 구직, 직군별 에이전트",
-        "area": [
-          "money",
-          "work"
-        ]
+        "hint": "사업 검증, 구직, 직군별 에이전트"
       },
       {
         "id": "game",
         "name": "게임 개발",
-        "hint": "게임 엔진, 게임 아트, 스프라이트",
-        "area": [
-          "making",
-          "expression"
-        ]
+        "hint": "게임 엔진, 게임 아트, 스프라이트"
       },
       {
         "id": "reverse",
         "name": "분석·리버스 (고급)",
         "hint": "남의 앱·바이너리 분석. 약관 주의",
-        "area": [
-          "making"
-        ],
         "flags": [
           "terms"
         ],
@@ -1831,15 +1802,10 @@
       "tiers": {
         "core": "기본 장비",
         "pick": "골라 쓰는 장비"
-      },
-      "recommendRule": "무닌 자산(state=asset)인 resource를 먼저, 같은 fit의 loadout 결과가 좋았던 것을 우선.",
-      "muninnReport": {
-        "loadout": "kind=loadout, body {items, fit, profile, modes, result}, area = profile 의 area 첫 값, about 에 project:<프로젝트> 와 tool:<자원 id> 들",
-        "resource": "kind=resource, body {type, name, ref, flags, good_for, how_to}"
       }
     }
   };
-  CATALOG.VERSION = '34330a4c2644';
+  CATALOG.VERSION = '2edfa02c94ca';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

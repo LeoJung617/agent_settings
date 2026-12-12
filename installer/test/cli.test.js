@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const CAT = require('../catalog.js');
 const { generate } = require('../generator.js');
-const { recommend, loadoutArea } = require('../cli.js');
+const { recommend } = require('../cli.js');
 const CLI = path.join(__dirname, '..', 'cli.js');
 
 function fixture(files) {
@@ -43,15 +43,6 @@ test('빈 폴더는 공통 필수만', () => {
   assert.deepStrictEqual(ids(r).sort(), CAT.ITEMS.filter((i) => i.tier === 'core').map((i) => i.id).sort());
 });
 
-test('loadout 기록 area 는 고른 작업 영역의 area 첫 값 (무닌 loadout 기록 모양)', () => {
-  for (const p of CAT.PROFILES) assert.strictEqual(loadoutArea(p.id), p.area[0], p.id);
-  assert.strictEqual(loadoutArea(null), null);
-  assert.strictEqual(loadoutArea('없는-영역'), null);
-  const r = recommend(fixture({ 'scene.blend': 'x' }), '인스타 릴스용 3D 영상 만들기');
-  assert.strictEqual(r.area, loadoutArea(r.profile));
-  assert.strictEqual(recommend(fixture({})).area, null, '작업 영역이 없으면 area 를 지어내지 않음');
-});
-
 test('install 은 --yes 없이 실행하지 않음', () => {
   const out = execFileSync('node', [CLI, 'install', '--ids', 'superpowers', '--os', 'linux']).toString();
   assert.match(out, /--yes/);
@@ -78,12 +69,13 @@ test('script 명령 출력이 bash 문법에 맞음', () => {
   execFileSync('bash', ['-n', f]);
 });
 
-test('무닌 기준: 비용 절약은 모드로, 리버스는 이유가 필요한 영역으로', () => {
+test('기준: 비용 절약은 모드로, 리버스는 이유가 필요한 영역으로', () => {
   const r = recommend(fixture({}), '토큰 비용 절약하면서 바이너리 리버스 분석');
   assert.deepStrictEqual(r.modes, ['saver']);
   assert.ok(!r.profiles.includes('saver'));
   assert.ok(r.items.some((x) => x.id === 'caveman'));
   assert.ok(r.profiles.includes('reverse'));
   assert.deepStrictEqual(r.needsReason, ['reverse']);
+  assert.ok(!('area' in r), '무닌 영역(area)은 결과에 없음');
   assert.match(r.standard, /^agent_settings\.rules v1$/);
 });
