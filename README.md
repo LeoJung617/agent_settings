@@ -10,6 +10,7 @@
 | 방법 | 누가 | 어떻게 |
 | --- | --- | --- |
 | 에이전트에게 맡기기 | 에이전트를 이미 쓰는 사람 | 아래 표의 한 줄을 한 번 실행 → 프로젝트 폴더에서 “이 프로젝트에 맞게 세팅해줘” |
+| 무엇이 있는지 보기 | 처음 보는 사람 | `installer/guide.html`(아티팩트의 「항목 둘러보기」)에서 전체 목록·하는 일·요청 문장 확인 → 에이전트에게 “「항목 이름」 설치해줘” |
 | 웹 화면에서 고르기 | 처음 쓰는 사람 | 공유 링크(또는 `installer/index.html`)를 열고 붙일 AI와 항목을 고른 뒤 명령 복사 → 터미널에 붙여넣기 |
 | 명령줄 | 스크립트·CI | `node installer/cli.js recommend --dir . --goal "하려는 일" --for codex` → `node installer/cli.js install --recommended --for codex --yes` |
 
@@ -100,6 +101,7 @@
 - `installer/catalog/` — 원본 데이터. `installer/build.js` 가 검사 후 `installer/catalog.js` 로 만듭니다 (직접 고치지 않음).
 - `installer/generator.js` — 선택 → bash / PowerShell 스크립트 생성.
 - `installer/index.html` — 선택 화면.
+- `installer/guide.html` — 안내 페이지: 들어 있는 항목 전체와 에이전트에게 요청하는 법 (catalog.js 를 그대로 읽음).
 - `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
 - `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
 - `installer/yaml-lite.js` — `rules.yaml` 을 읽는 작은 YAML 해석기 (외부 패키지 없음).

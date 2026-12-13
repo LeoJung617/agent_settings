@@ -1,6 +1,6 @@
 ---
 name: setup
-description: 지금 프로젝트의 목적과 코드를 보고 플러그인·스킬·MCP(카탈로그)를 골라 지금 쓰는 AI 에이전트(Claude Code, Codex, Gemini CLI, Grok Build)에 설치한다. "이 프로젝트에 맞게 세팅해줘", "필요한 플러그인 깔아줘", "에이전트 세팅", "원클릭 세팅" 같은 요청에 쓴다.
+description: 지금 프로젝트의 목적과 코드를 보고 플러그인·스킬·MCP(카탈로그)를 골라 지금 쓰는 AI 에이전트(Claude Code, Codex, Gemini CLI, Grok Build)에 설치한다. "이 프로젝트에 맞게 세팅해줘", "필요한 플러그인 깔아줘", "에이전트 세팅", "원클릭 세팅", "세팅 도구에 뭐 들어 있어?", "「항목 이름」 설치해줘" 같은 요청에 쓴다.
 ---
 
 # 프로젝트 맞춤 에이전트 세팅
@@ -14,6 +14,11 @@ Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI) 어디서 불려
   - 없으면 (Gemini CLI 처럼 스킬만 설치한 경우) 도구를 받아 둡니다. 있으면 최신으로 맞춥니다:
     `git clone --depth 1 https://github.com/LeoJung617/agent_settings ~/.agent-settings` (이미 있으면 `git -C ~/.agent-settings pull --ff-only`). 그 뒤 `CLI` 는 `~/.agent-settings/installer/cli.js`.
 - `ME` 는 지금 이 스킬을 실행하는 에이전트입니다: Claude Code 면 `claude`, Codex 면 `codex`, Gemini CLI 면 `gemini`, Grok Build 면 `grok`. 사용자가 다른 에이전트에도 같이 깔아 달라고 하면 쉼표로 더합니다 (예: `--for codex,claude`). 아래 명령에는 항상 `--for ME` 를 붙입니다.
+
+## 요청에 따라 건너뛰기
+
+- 목록만 묻는 경우 ("뭐가 들어 있어?", "어떤 걸 깔 수 있어?"): `node CLI list --json` 을 읽고 종류(플러그인·스킬·MCP 등)별로 이름과 한 줄 설명을 보여 줍니다. 설치는 하지 않습니다. 전체 목록 웹 페이지는 `installer/guide.html` 입니다.
+- 항목 이름을 콕 집은 경우 ("「Playwright MCP」 설치해줘"): `list` 에서 그 항목 id 를 찾아 1·2단계를 건너뛰고 3단계(확인)부터 합니다. 이름이 목록에 없으면 비슷한 항목을 알려 주고, 목록에 없는 것은 설치하지 않습니다.
 
 ## 1. 목적 파악
 
