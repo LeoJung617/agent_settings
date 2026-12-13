@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
- * 데이터 버전: e63f1ef2ba4d
+ * 데이터 버전: 4781ae951dfb
  */
 (function (root) {
   const CATALOG = {
@@ -1251,7 +1251,6 @@
         "use": "새 게임 폴더에서 Claude를 열고 /prototype <게임 아이디어> 또는 /start 를 입력하세요.",
         "repo": "https://github.com/Donchitos/Claude-Code-Game-Studios",
         "profiles": [
-          "dev",
           "creative",
           "game"
         ],
@@ -1331,9 +1330,7 @@
         "what": "Game-Dev-Agentic-Skills 의 Godot 마스터 스킬 하나만 설치합니다. Godot 4.7 이상의 구조, 장르별 설계, 검증된 GDScript 패턴으로 Claude가 엉뚱한 API를 지어내지 않게 합니다. 저장소에 스킬이 180개가 넘어 한꺼번에 깔면 Claude가 느려지므로 마스터 하나만 넣습니다.",
         "use": "Godot 프로젝트에서 평소처럼 기능을 요청하면 이 스킬이 기준을 잡습니다.",
         "repo": "https://github.com/thedivergentai/Game-Dev-Agentic-Skills",
-        "profiles": [
-          "dev"
-        ],
+        "profiles": [],
         "needs": [
           "node"
         ],
@@ -1360,9 +1357,7 @@
         "what": "Game-Dev-Agentic-Skills 의 Bevy 마스터 스킬 하나만 설치합니다. Bevy 0.20 이상의 ECS 소유권 규칙과 검증된 Rust 패턴으로 Claude가 버전이 안 맞는 코드를 쓰지 않게 합니다. 스킬이 180개가 넘는 저장소라 마스터 하나만 넣습니다.",
         "use": "Bevy 프로젝트에서 평소처럼 기능을 요청하면 이 스킬이 기준을 잡습니다.",
         "repo": "https://github.com/thedivergentai/Game-Dev-Agentic-Skills",
-        "profiles": [
-          "dev"
-        ],
+        "profiles": [],
         "needs": [
           "node"
         ],
@@ -1783,7 +1778,7 @@
       }
     }
   };
-  CATALOG.VERSION = 'e63f1ef2ba4d';
+  CATALOG.VERSION = '4781ae951dfb';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
