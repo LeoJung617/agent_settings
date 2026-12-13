@@ -29,7 +29,7 @@ test('모르는 에이전트·잘못된 gext 는 빌드가 막음', () => {
 for (const osName of ['mac', 'linux', 'wsl']) {
   for (const scope of ['user', 'project']) {
     test(`bash 문법 (에이전트 4개): ${osName}/${scope}`, () => {
-      const g = generate({ os: osName, agents: FOUR, desktop: true, scope, ids: all }, CAT);
+      const g = generate({ os: osName, agents: FOUR, scope, ids: all }, CAT);
       const f = path.join(tmp, `s-${osName}-${scope}.sh`);
       fs.writeFileSync(f, g.script);
       execFileSync('bash', ['-n', f]);

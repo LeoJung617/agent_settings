@@ -23,3 +23,11 @@ test('설치 화면에서 안내 페이지로 가는 링크가 있다', () => {
   assert.match(index, /href="guide\.html"/);
   assert.match(html, /href="index\.html"/);
 });
+
+test('채팅 앱 커넥터 안내: connector 주소는 https 이고 안내 섹션이 있다', () => {
+  assert.match(html, /id="apps"/);
+  const conns = C.ITEMS.filter((i) => i.connector);
+  assert.ok(conns.length > 0);
+  for (const it of conns) assert.match(it.connector, /^https:\/\//, it.id);
+  for (const it of C.ITEMS) assert.ok(!('desktop' in it), `${it.id}: desktop 필드는 없어짐 (connector 사용)`);
+});

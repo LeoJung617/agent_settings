@@ -7,15 +7,15 @@
  *       카탈로그 항목과 작업 영역 목록
  *   node cli.js recommend [--dir 폴더] [--goal "하려는 일"] [--for ...] [--json]
  *       폴더를 훑어보고 작업 영역과 설치 항목을 근거와 함께 추천
- *   node cli.js script --ids a,b [--for auto|claude,codex,gemini,grok] [--os auto|windows|mac|linux|wsl] [--scope user|project] [--desktop] [--agent]
+ *   node cli.js script --ids a,b [--for auto|claude,codex,gemini,grok] [--os auto|windows|mac|linux|wsl] [--scope user|project] [--agent]
  *       설치 스크립트를 출력 (실행하지 않음)
- *   node cli.js install --ids a,b [--for ...] [--os ...] [--scope ...] [--desktop] [--yes]
+ *   node cli.js install --ids a,b [--for ...] [--os ...] [--scope ...] [--yes]
  *       설치 스크립트를 만들어 바로 실행. 에이전트 모드(묻는 단계 제외)로 실행됩니다.
  *       --yes 가 없으면 무엇을 설치할지 보여 주고 멈춥니다.
  *
  *   --ids 대신 --recommended 를 주면 recommend 결과를 그대로 씁니다.
  *   --for 는 설치할 에이전트입니다. auto(기본)는 이 컴퓨터에 있는 claude·codex·gemini·grok 명령을 찾고, 없으면 claude.
- *   --desktop 만 쓰고 에이전트에는 설치하지 않으려면 --for none.
+ *   Claude Desktop·claude.ai 같은 채팅 앱은 설치 대상이 아닙니다. 앱에서는 커넥터를 직접 연결하세요 (guide.html).
  */
 'use strict';
 const fs = require('fs');
@@ -162,7 +162,7 @@ function pickIds(a) {
 }
 
 function options(a, agent) {
-  return { os: !a.os || a.os === 'auto' ? detectOS() : a.os, agents: agentsFor(a.for, a), desktop: !!a.desktop, scope: a.scope === 'project' ? 'project' : 'user', ids: pickIds(a), agent };
+  return { os: !a.os || a.os === 'auto' ? detectOS() : a.os, agents: agentsFor(a.for, a), scope: a.scope === 'project' ? 'project' : 'user', ids: pickIds(a), agent };
 }
 
 function main() {
@@ -182,7 +182,7 @@ function main() {
   if (cmd === 'script') { const g = generate(options(a, !!a.agent), CAT); return process.stdout.write(g.script); }
   if (cmd === 'install') {
     const g = generate(options(a, true), CAT);
-    console.log(`설치 대상 (${g.os}, 범위 ${g.scope}, 에이전트 ${g.agents.map((k) => AGENTS[k].name).join(', ') || '없음'}${g.desktop ? ' + Claude Desktop 채팅' : ''}): ${g.items.map((x) => x.it.name).join(', ') || '없음'}`);
+    console.log(`설치 대상 (${g.os}, 범위 ${g.scope}, 에이전트 ${g.agents.map((k) => AGENTS[k].name).join(', ') || '없음'}): ${g.items.map((x) => x.it.name).join(', ') || '없음'}`);
     g.skipped.forEach((s) => console.log(`  자동 설치 제외: ${s.name} — ${s.why}`));
     if (!a.yes) { console.log('\n실행하려면 같은 명령에 --yes 를 붙이세요.'); return; }
     const f = path.join(os.tmpdir(), `agent-setup-${Date.now()}.${g.shell === 'powershell' ? 'ps1' : 'sh'}`);

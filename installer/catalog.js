@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
- * 데이터 버전: 2edfa02c94ca
+ * 데이터 버전: e63f1ef2ba4d
  */
 (function (root) {
   const CATALOG = {
@@ -343,9 +343,7 @@
             "args": "higgsfield-ai/skills"
           }
         ],
-        "desktop": {
-          "connector": "https://mcp.higgsfield.ai/mcp"
-        },
+        "connector": "https://mcp.higgsfield.ai/mcp",
         "type": "skill"
       },
       {
@@ -403,15 +401,6 @@
             ]
           }
         ],
-        "desktop": {
-          "mcp": {
-            "command": "uvx",
-            "args": [
-              "mcp-for-blender"
-            ]
-          },
-          "wslNote": "WSL에서 Windows 블렌더에 붙으려면 WSL 네트워크를 mirrored 로 바꿔야 합니다 (%USERPROFILE%\\.wslconfig 에 [wsl2] networkingMode=mirrored, 그 뒤 wsl --shutdown). 번거로우면 Windows를 골라 따로 설치하세요."
-        },
         "after": [
           "블렌더 애드온 설치·연결 방법은 저장소 README를 따르세요. 설치 후 Claude 앱을 완전히 껐다 켜세요."
         ],
@@ -445,15 +434,6 @@
             ]
           }
         ],
-        "desktop": {
-          "mcp": {
-            "command": "npx",
-            "args": [
-              "@playwright/mcp@latest"
-            ]
-          },
-          "wslNote": "WSL 안에서 브라우저가 떠야 합니다. 처음 한 번 WSL에서 npx playwright install --with-deps chrome 을 실행하세요."
-        },
         "type": "mcp"
       },
       {
@@ -1020,9 +1000,7 @@
             "url": "https://mcp.supabase.com/mcp"
           }
         ],
-        "desktop": {
-          "connector": "https://mcp.supabase.com/mcp"
-        },
+        "connector": "https://mcp.supabase.com/mcp",
         "type": "mcp"
       },
       {
@@ -1805,7 +1783,7 @@
       }
     }
   };
-  CATALOG.VERSION = '2edfa02c94ca';
+  CATALOG.VERSION = 'e63f1ef2ba4d';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
