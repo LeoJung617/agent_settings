@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세팅 도구에 들어 있는 것</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* 안내 페이지: 설치 화면(index.html)과 같은 색·글꼴. 목록은 catalog.js 에서 그대로 읽어 그림 (직접 적지 않음) */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#eeeae4);--mut:light-dark(#5e5952,#a8a199);--pan:light-dark(#fff,#211e1b);--line:light-dark(#d3cec6,#3a3530);--acc:light-dark(#c8371e,#f0674d);--accbg:light-dark(#fbe9e5,#3a1d17);--ok:light-dark(#1f6b3a,#7fd39b)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 8px}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;word-break:keep-all}
+.lead{margin:0;color:var(--mut);max-width:64ch}
+h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+a{color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.stat{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-size:30px;line-height:1;letter-spacing:-.02em}
+.stat span{font-size:14px;color:var(--mut)}
+.stat.all{background:var(--ink);color:var(--bg);border-color:var(--ink)}.stat.all span{color:var(--bg);opacity:.8}
+section{margin:28px 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.step{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px}
+.step h3{margin:0 0 6px;font-size:17px}
+.step h3 i{font-style:normal;color:var(--acc);margin-right:6px}
+.step p{margin:6px 0;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button,.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cmd{display:flex;gap:6px;align-items:stretch;margin:6px 0}
+.cmd code{flex:1;background:var(--bg);border-radius:6px;padding:8px 10px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.cp{font:inherit;font-size:13px;min-height:36px;padding:4px 10px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;flex:none}
+.cp.alt{background:transparent;color:var(--ink)}
+.say{list-style:none;margin:6px 0;padding:0}
+.say li{display:flex;gap:6px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.say li:last-child{border:0}
+.note{font-size:13px;color:var(--mut)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.type{border-left:4px solid var(--line);padding:2px 0 2px 10px;font-size:14px}
+.type b{display:block;font-size:15px}
+.filters{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.search{width:100%;font:inherit;font-size:16px;min-height:46px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.frow>span{font-size:13px;color:var(--mut);margin-right:2px;min-width:52px}
+.chip{min-height:34px;padding:4px 10px;font-size:13.5px}
+.count{font-size:14px;color:var(--mut);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.card.core{box-shadow:inset 4px 0 0 var(--acc)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.nm{font-weight:700;font-size:17px}
+.cat{font-size:13px;color:var(--mut);white-space:nowrap}
+.ln{margin:0;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12.5px;line-height:1.2;padding:3px 7px;border-radius:5px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.tag.t{background:var(--ink);color:var(--bg)}
+.tag.c{background:var(--accbg);color:var(--acc);font-weight:600}
+.tag.f{border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:help}
+.tag.a{border:1px solid var(--line);background:transparent}
+details{font-size:15px}
+details summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:28px}
+details p{margin:6px 0}
+details .k{font-weight:600}
+.ask{display:flex;gap:6px;align-items:center;margin-top:auto;padding-top:4px}
+.ask .cp{font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none}
+.status.on{opacity:1}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none}
+footer{color:var(--mut);font-size:13px;padding:10px 0 32px;border-top:1px solid var(--line)}
+@media(max-width:980px){.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.filters{position:static}}
+@media(prefers-reduced-motion:no-preference){.status{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>이 세팅 도구에 무엇이 들어 있나요</h1>
+  <p class="lead">plugin-picker 세팅 도구가 설치해 줄 수 있는 플러그인·스킬·MCP 전체 목록입니다. 무엇이 있는지 둘러보고, 필요한 것을 쓰는 AI(Claude Code, Claude Desktop의 Code 탭, Codex, Gemini CLI, Grok Build)에게 말로 요청하면 됩니다.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<section aria-labelledby="howTitle">
+  <h2 id="howTitle">쓰는 법</h2>
+  <p class="sub">설치는 AI에게 말로 맡깁니다. 이 페이지는 무엇을 부탁할 수 있는지 보는 곳입니다.</p>
+  <div class="steps">
+    <div class="step">
+      <h3><i>1</i>세팅 도구를 한 번 붙이기</h3>
+      <p>쓰는 AI를 고르고 아래 명령을 터미널에 한 번만 붙여넣으세요.</p>
+      <div class="seg" id="agTabs" role="group" aria-label="에이전트"></div>
+      <div class="cmd"><code id="agCmd"></code><button class="cp" data-copy-from="agCmd">복사</button></div>
+      <p class="note" id="agNote"></p>
+    </div>
+    <div class="step">
+      <h3><i>2</i>이렇게 말하기</h3>
+      <p>프로젝트 폴더에서 AI를 열고 그대로 말하면 됩니다.</p>
+      <ul class="say" id="says"></ul>
+      <p class="note">AI가 고른 항목과 이유를 표로 먼저 보여 주고, 확인한 뒤 설치합니다.</p>
+    </div>
+    <div class="step">
+      <h3><i>3</i>설치한 뒤 쓰기</h3>
+      <p>아래 목록의 각 항목을 펼치면 <b>“이렇게 말하세요”</b> 예시가 있습니다. 설치가 끝나면 AI를 다시 열고 그 문장으로 부탁하세요.</p>
+      <p>터미널이 익숙하지 않거나 직접 골라 한 번에 깔고 싶다면 설치 화면을 쓰세요.</p>
+      <p><a class="go" href="index.html">직접 골라 설치 명령 만들기</a></p>
+    </div>
+  </div>
+  <div class="types" id="types"></div>
+</section>
+
+<section aria-labelledby="listTitle">
+  <h2 id="listTitle">전체 목록</h2>
+  <div class="filters">
+    <input class="search" id="q" type="search" placeholder="이름이나 하는 일로 찾기 (예: 브라우저, 영상, 메모리)" aria-label="목록 검색">
+    <div class="frow" id="fProf" role="group" aria-label="작업 영역"><span>하는 일</span></div>
+    <div class="frow" id="fType" role="group" aria-label="종류"><span>종류</span></div>
+    <div class="frow" id="fAgent" role="group" aria-label="에이전트"><span>쓰는 AI</span></div>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer>목록 버전 <span id="ver"></span> · 이 페이지는 저장소의 <code>installer/catalog/</code> 데이터를 그대로 보여 줍니다. 항목을 더하거나 고치려면 그 데이터를 고친 뒤 <code>node installer/build.js</code> 를 실행하세요. 명령은 각 저장소 README 기준이며 서드파티 항목은 바뀔 수 있습니다.</footer>
+</div>
+<div class="status" id="st" role="status"></div>
+<script src="catalog.js"></script>
+<script>
+const C = window.CATALOG;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// 자원 종류: 처음 보는 사람용 풀이
+const TYPES = {
+  plugin: ['플러그인', '스킬·명령·훅을 묶은 꾸러미. Claude Code에 통째로 설치됩니다.'],
+  skill: ['스킬', 'AI가 특정 일을 잘하게 만드는 설명서. 상황에 맞으면 AI가 알아서 꺼내 씁니다.'],
+  mcp: ['MCP', 'AI가 브라우저·블렌더·DB 같은 다른 프로그램을 직접 다루게 이어 주는 연결.'],
+  setting: ['설정·앱', 'AI 주소를 묶는 게이트웨이, 템플릿, 데스크톱 앱처럼 따로 켜 두는 것.'],
+  role: ['에이전트 모음', '직군별로 역할을 정해 둔 AI 에이전트 묶음.'],
+  connector: ['커넥터', '서비스 계정을 AI에 연결하는 것.'],
+  model: ['모델', 'AI 모델 자체.'],
+  hook: ['훅', '작업 중 자동으로 실행되는 스크립트.'],
+};
+const ENG = Object.fromEntries(C.ENGINES.map((e) => [e.id, e.product]));
+const SELF = {
+  claude: { cmd: 'claude plugin install plugin-picker --marketplace LeoJung617/agent_settings', note: 'Claude Desktop 앱의 Code 탭도 같은 설정을 쓰니 한 번이면 됩니다. 부를 때는 /plugin-picker:setup 도 됩니다.' },
+  codex: { cmd: 'codex plugin marketplace add LeoJung617/agent_settings; codex plugin add plugin-picker@agent-settings', note: '붙인 뒤 Codex를 새로 여세요.' },
+  gemini: { cmd: 'gemini skills install https://github.com/LeoJung617/agent_settings --path installer/skills/setup --consent', note: '처음 부를 때 목록 도구를 한 번 내려받습니다.' },
+  grok: { cmd: 'grok plugin marketplace add LeoJung617/agent_settings; grok plugin install plugin-picker --trust', note: '붙인 뒤 Grok Build를 새로 여세요. 부를 때는 /plugin-picker:setup 도 됩니다.' },
+};
+const agentsOf = (it) => it.agents && it.agents.length ? it.agents : C.ENGINES.map((e) => e.id);
+const askFor = (it) => `세팅 도구로 「${it.name}」 설치해줘`;
+
+const S = { q: '', prof: 'all', type: 'all', agent: 'all', tab: 'claude' };
+
+function copy(text, label) {
+  const done = (m) => { const st = $('#st'); st.textContent = m; st.classList.add('on'); clearTimeout(copy.t); copy.t = setTimeout(() => st.classList.remove('on'), 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => done((label || '') + ' 복사했습니다'), () => done('직접 선택해 복사하세요'));
+  else done('직접 선택해 복사하세요');
+}
+
+function head() {
+  const n = {}; C.ITEMS.forEach((it) => { n[it.type] = (n[it.type] || 0) + 1; });
+  const order = Object.keys(n).sort((a, b) => n[b] - n[a]);
+  $('#stats').innerHTML = `<div class="stat all"><b>${C.ITEMS.length}</b><span>전체 항목</span></div>` +
+    order.map((t) => `<div class="stat"><b>${n[t]}</b><span>${esc((TYPES[t] || [t])[0])}</span></div>`).join('') +
+    `<div class="stat"><b>${C.ITEMS.filter((i) => i.tier === 'core').length}</b><span>${esc(C.STANDARD.tiers.core)}</span></div>`;
+  $('#types').innerHTML = order.map((t) => `<div class="type"><b>${esc((TYPES[t] || [t])[0])}</b>${esc((TYPES[t] || ['', ''])[1])}</div>`).join('');
+  const core = C.ITEMS.filter((i) => i.tier === 'core');
+  const ex = C.ITEMS.find((i) => i.id === 'playwright-mcp') || C.ITEMS.find((i) => i.tier !== 'core');
+  const says = [
+    '이 프로젝트에 맞게 세팅해줘',
+    '세팅 도구에 뭐가 들어 있는지 보여줘',
+    askFor(ex),
+    `${core.map((i) => i.name).join(', ')}만 깔아줘`,
+  ];
+  $('#says').innerHTML = says.map((s, i) => `<li><span>“${esc(s)}”</span><button class="cp alt" data-say="${i}">복사</button></li>`).join('');
+  $('#says').addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) copy(says[+b.dataset.say], '문장을'); });
+  $('#agTabs').innerHTML = C.ENGINES.map((e) => `<button data-v="${e.id}">${esc(e.product)}</button>`).join('');
+  $('#agTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.v; tab(); } });
+  tab();
+}
+function tab() {
+  $('#agTabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S.tab));
+  $('#agCmd').textContent = SELF[S.tab].cmd;
+  $('#agNote').textContent = SELF[S.tab].note;
+}
+
+function chips(el, key, opts) {
+  el.insertAdjacentHTML('beforeend', opts.map(([v, l]) => `<button class="chip" data-v="${esc(v)}">${esc(l)}</button>`).join(''));
+  const sync = () => el.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S[key]));
+  el.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { S[key] = b.dataset.v; sync(); list(); } });
+  sync();
+}
+
+function card(it) {
+  const flags = (it.flags || []).map((f) => C.FLAGS[f] ? `<span class="tag f" title="${esc(C.FLAGS[f].tip)}">${esc(C.FLAGS[f].label)}</span>` : '').join('');
+  const ag = agentsOf(it);
+  const agTag = ag.length === C.ENGINES.length ? '<span class="tag a">모든 AI</span>' : ag.map((a) => `<span class="tag a">${esc(ENG[a] || a)}만</span>`).join('');
+  const profs = (it.profiles || []).map((p) => (C.PROFILES.find((x) => x.id === p) || {}).name).filter(Boolean);
+  const needs = (it.needs || []).map((n) => C.NEEDS[n] ? `<a href="${esc(C.NEEDS[n].url)}" target="_blank" rel="noopener">${esc(C.NEEDS[n].name)}</a>` : esc(n)).join(', ');
+  return `<article class="card${it.tier === 'core' ? ' core' : ''}">
+    <div class="top"><span class="nm">${esc(it.name)}</span><span class="cat">${esc(it.cat)}</span></div>
+    <p class="ln">${esc(it.line)}</p>
+    <div class="tags"><span class="tag t">${esc((TYPES[it.type] || [it.type])[0])}</span>${it.tier === 'core' ? `<span class="tag c">${esc(C.STANDARD.tiers.core)}</span>` : ''}${agTag}${flags}</div>
+    <details><summary>무엇을 해 주나요</summary>
+      <p>${esc(it.what)}</p>
+      ${it.use ? `<p><span class="k">이렇게 말하세요:</span> ${esc(it.use)}</p>` : ''}
+      ${profs.length ? `<p><span class="k">어울리는 일:</span> ${esc(profs.join(', '))}</p>` : ''}
+      ${needs ? `<p><span class="k">준비물:</span> ${needs}</p>` : ''}
+      ${it.after && it.after.length ? `<p><span class="k">알아 둘 점:</span> ${[].concat(it.after).map(esc).join(' ')}</p>` : ''}
+      ${it.repo ? `<p><a href="${esc(it.repo)}" target="_blank" rel="noopener">저장소 보기</a></p>` : ''}
+    </details>
+    <div class="ask"><button class="cp" data-ask="${esc(it.id)}">설치 요청 문장 복사</button></div>
+  </article>`;
+}
+
+function list() {
+  const q = S.q.trim().toLowerCase();
+  const hit = C.ITEMS.filter((it) => {
+    if (S.prof === 'core' ? it.tier !== 'core' : S.prof !== 'all' && !(it.profiles || []).includes(S.prof)) return false;
+    if (S.type !== 'all' && it.type !== S.type) return false;
+    if (S.agent !== 'all' && !agentsOf(it).includes(S.agent)) return false;
+    if (q && ![it.name, it.id, it.cat, it.line, it.what, it.use].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $('#count').textContent = hit.length === C.ITEMS.length ? `${hit.length}개 모두 보는 중` : `${C.ITEMS.length}개 중 ${hit.length}개`;
+  $('#grid').innerHTML = hit.length ? hit.map(card).join('') : '<div class="empty">맞는 항목이 없습니다. 검색어나 고른 조건을 줄여 보세요.</div>';
+}
+
+head();
+const typesHere = [...new Set(C.ITEMS.map((i) => i.type))];
+chips($('#fProf'), 'prof', [['all', '전체'], ['core', C.STANDARD.tiers.core], ...C.PROFILES.map((p) => [p.id, p.name])]);
+chips($('#fType'), 'type', [['all', '전체'], ...typesHere.map((t) => [t, (TYPES[t] || [t])[0]])]);
+chips($('#fAgent'), 'agent', [['all', '전체'], ...C.ENGINES.map((e) => [e.id, e.product])]);
+$('#q').addEventListener('input', (e) => { S.q = e.target.value; list(); });
+$('#grid').addEventListener('click', (e) => { const b = e.target.closest('[data-ask]'); if (b) copy(askFor(C.ITEMS.find((i) => i.id === b.dataset.ask)), '요청 문장을'); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-copy-from]'); if (b) copy($('#' + b.dataset.copyFrom).textContent, '명령을'); });
+$('#ver').textContent = C.VERSION;
+list();
+</script>
+</body>
+</html>
