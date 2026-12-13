@@ -126,8 +126,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
   <div class="box">
     <h2>2. 어떤 AI에 붙일까요 <span class="sub">(여러 개 가능)</span></h2>
     <div id="targets"></div>
-    <label class="opt"><input type="checkbox" id="tDesk"><span>Claude Desktop 채팅<small>일반 대화 창에 MCP(브라우저, 블렌더, Supabase 등)를 연결하고, 스킬은 올릴 수 있게 zip으로 만들어 둡니다</small></span></label>
-    <p class="sub" style="margin:6px 0 0">ChatGPT·Gemini·Grok 채팅 앱은 이 도구가 설정을 바꿀 수 없어 자동 설치 대상이 아닙니다. 원격 MCP(예: Supabase)는 앱이 커넥터 추가를 지원하면 그 화면에 주소를 넣으세요.</p>
+    <p class="sub" style="margin:6px 0 0">터미널에서 쓰는 AI(CLI)에만 설치합니다. Claude Desktop 채팅·claude.ai·ChatGPT·Gemini 같은 채팅 앱은 앱에서 커넥터를 직접 연결하세요. <a href="guide.html#apps">앱에서 커넥터 연결하는 법</a></p>
   </div>
   <div class="box">
     <h2>3. 적용 범위</h2>
@@ -183,7 +182,7 @@ const AG = G.AGENTS, AIDS = Object.keys(AG);
 // 에이전트 이름은 rules.yaml engines 에서 (catalog.js)
 document.getElementById('agentNames').textContent = AIDS.map((a) => (a === 'claude' ? AG[a].name : `${AG[a].name}(${AG[a].vendor})`)).join(', ');
 const guessOS = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : 'linux'; };
-let S = { os: guessOS(), agents: ['claude'], desk: false, agentTab: 'claude', scope: 'user', prof: ['dev'], sel: null, view: 'paste' };
+let S = { os: guessOS(), agents: ['claude'], agentTab: 'claude', scope: 'user', prof: ['dev'], sel: null, view: 'paste' };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
   // 예전 저장값(code: true/false)을 에이전트 목록으로 옮김
@@ -215,13 +214,13 @@ const SELF = {
 const OSNOTE = {
   windows: 'PowerShell 명령을 만듭니다. bash 전용 항목 2개는 WSL을 고르면 설치됩니다.',
   mac: '터미널(bash/zsh)에 붙여넣는 명령을 만듭니다.',
-  linux: '터미널에 붙여넣는 명령을 만듭니다. Claude Desktop 앱은 Linux 공식판이 없어 Code만 설치합니다.',
-  wsl: 'WSL 안에 쓰려는 AI(Claude Code, Codex 등)가 따로 설치돼 있어야 합니다. Claude Desktop 앱 Code 탭에서 WSL 세션을 고르면 여기 설치한 스킬·MCP를 씁니다(플러그인은 WSL 세션 미지원). Desktop 채팅을 고르면 WSL 안의 MCP를 Windows Desktop에 연결합니다.',
+  linux: '터미널에 붙여넣는 명령을 만듭니다.',
+  wsl: 'WSL 안에 쓰려는 AI(Claude Code, Codex 등)가 따로 설치돼 있어야 합니다. Claude Desktop 앱 Code 탭에서 WSL 세션을 고르면 여기 설치한 스킬·MCP를 씁니다(플러그인은 WSL 세션 미지원).',
 };
 
 function availability(it) {
-  const win = S.os === 'windows', deskOk = (S.os === 'windows' || S.os === 'mac' || S.os === 'wsl') && S.desk;
-  if (!S.agents.length) return it.desktop && deskOk ? (it.desktop.mcp ? 'Desktop 자동 연결' : 'Desktop 자동 연결 (로그인)') : 'Desktop 채팅 미지원';
+  const win = S.os === 'windows';
+  if (!S.agents.length) return '';
   if (it.steps.length === 0) return '수동 설치 (안내만)';
   const no = S.agents.filter((a) => it.agents && !it.agents.includes(a)).map((a) => AG[a].name);
   if (no.length === S.agents.length) return '고른 AI에서 못 씀';
@@ -275,20 +274,18 @@ function renderSide() {
   if (hooks.length) w.push(`<b>훅 포함</b> ${esc(hooks.join(', '))}: 작업 중 자동 실행되는 스크립트가 들어옵니다.`);
   const pay = items.filter((it) => it.flags.includes('paid') || it.flags.includes('terms')).map((it) => it.name);
   if (pay.length) w.push(`<b>약관·요금</b> ${esc(pay.join(', '))}: 사용 전에 README를 확인하세요.`);
-  if (!S.agents.length && !S.desk) w.push('<b>대상 없음</b> 2번에서 설치할 AI를 하나 이상 고르세요.');
+  if (!S.agents.length) w.push('<b>대상 없음</b> 2번에서 설치할 AI를 하나 이상 고르세요.');
   $('#warns').innerHTML = w.map((x) => `<div class="warn">${x}</div>`).join('');
   const need = new Set(); items.forEach((it) => it.needs.forEach((n) => need.add(n)));
   if (items.some((it) => it.steps.some((s) => s.op === 'skills' || (s.op === 'mcp' && s.cmd[0] === 'npx')))) need.add('node');
   $('#needs').innerHTML = need.size ? '미리 설치해 둘 것: ' + [...need].map((n) => `<a href="${C.NEEDS[n].url}" target="_blank" rel="noopener">${esc(C.NEEDS[n].name)}</a>`).join(', ') : '추가로 준비할 프로그램이 없습니다.';
-  $('#bGen').disabled = !items.length || (!S.agents.length && !S.desk);
+  $('#bGen').disabled = !items.length || !S.agents.length;
   $('#out').hidden = true;
 }
 
 function renderTop() {
   document.querySelectorAll('#os button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S.os));
   $('#osNote').textContent = OSNOTE[S.os];
-  const deskOk = S.os === 'windows' || S.os === 'mac' || S.os === 'wsl';
-  $('#tDesk').disabled = !deskOk; $('#tDesk').checked = S.desk && deskOk;
   $('#targets').innerHTML = AIDS.map((a) => `<label class="opt"><input type="checkbox" data-a="${a}" ${S.agents.includes(a) ? 'checked' : ''}><span>${esc(AG[a].name)} <span class="sub">(${esc(AG[a].vendor)})</span><small>${esc(TNOTE[a])}</small></span></label>`).join('');
   $('#agTabs').innerHTML = AIDS.map((a) => `<button data-a="${a}" aria-pressed="${S.agentTab === a}">${esc(AG[a].name)}</button>`).join('');
   $('#agentCmd').textContent = SELF[S.agentTab].cmd;
@@ -307,7 +304,7 @@ const HOW = {
 };
 let last = null;
 function gen() {
-  last = G.generate({ os: S.os, agents: S.agents, desktop: S.desk, scope: S.scope, ids: S.sel }, C);
+  last = G.generate({ os: S.os, agents: S.agents, scope: S.scope, ids: S.sel }, C);
   const how = HOW[S.os].slice();
   if (S.scope === 'project') how.splice(1, 0, '먼저 <code>cd</code>로 설치할 프로젝트 폴더로 이동합니다.');
   $('#how').innerHTML = how.map((h) => `<li>${h}</li>`).join('');
@@ -320,7 +317,6 @@ function gen() {
 $('#os').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.os = b.dataset.v; all(); });
 $('#targets').addEventListener('change', (e) => { const a = e.target.dataset.a; if (!a) return; S.agents = AIDS.filter((x) => (x === a ? e.target.checked : S.agents.includes(x))); all(); });
 $('#agTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.agentTab = b.dataset.a; $('#bAgent').textContent = '복사'; all(); });
-$('#tDesk').addEventListener('change', (e) => { S.desk = e.target.checked; all(); });
 document.querySelectorAll('input[name=scope]').forEach((r) => r.addEventListener('change', (e) => { S.scope = e.target.value; all(); }));
 $('#profiles').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;

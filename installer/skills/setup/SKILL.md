@@ -59,7 +59,7 @@ node CLI install --ids <기본 장비 id들> --for ME --scope user --yes
 node CLI install --ids <프로젝트용 id들> --for ME --scope project --yes      # 프로젝트 폴더에서 실행
 ```
 
-- Claude Desktop 채팅에도 MCP를 붙이고 싶다고 하면 `--desktop` 을 더합니다 (Windows, macOS).
+- 설치 대상은 터미널 AI 4종뿐입니다. Claude Desktop 채팅·claude.ai·ChatGPT·Gemini 같은 채팅 앱에서도 쓰고 싶다고 하면 설치하지 말고, `list` 의 `connector` 주소가 있는 항목만 앱 설정의 커넥터 화면에 그 주소를 넣으라고 안내합니다 (방법: `installer/guide.html` 의 「채팅 앱에서 쓰려면」). Desktop 앱의 Code 탭은 Claude Code 와 같은 설정이라 따로 할 일이 없습니다.
 - 플러그인은 에이전트마다 이렇게 들어갑니다. Claude Code: 플러그인. Codex: 같은 Claude 마켓플레이스를 Codex 플러그인으로. Grok Build: 같은 플러그인을 `grok plugin install --trust` 로. Gemini CLI: Gemini 확장이 있으면 확장, 없으면 그 저장소의 스킬만 (훅·명령은 빠짐).
 - `install` 은 에이전트 모드로 돌아가서, 로그인·대화형 단계는 실행하지 않고 끝에 "터미널에서 직접 실행" 으로 알려 줍니다.
 - 명령이 오래 걸릴 수 있으니 타임아웃을 넉넉히 줍니다 (5분 이상).
@@ -68,5 +68,5 @@ node CLI install --ids <프로젝트용 id들> --for ME --scope project --yes   
 ## 5. 보고
 
 - 설치된 것, 실패한 것과 이유, 건너뛴 것.
-- 사용자가 직접 할 일: 로그인 명령, 에이전트 재시작 (Claude Code 는 `/reload-plugins` 도 됨, Codex·Gemini CLI·Grok Build 는 새 세션), Desktop 앱 재시작. 출력의 "다음에 할 일" 을 그대로 옮깁니다.
+- 사용자가 직접 할 일: 로그인 명령, 에이전트 재시작 (Claude Code 는 `/reload-plugins` 도 됨, Codex·Gemini CLI·Grok Build 는 새 세션). 출력의 "다음에 할 일" 을 그대로 옮깁니다.
 - 각 항목을 어떻게 쓰는지 한 줄씩 (`list` 의 `use`).

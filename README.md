@@ -35,7 +35,7 @@
 ### 웹 화면 쓰는 법
 
 1. `installer/index.html` 을 브라우저로 엽니다.
-2. 환경(Windows / macOS / Linux / WSL), 붙일 AI(Claude Code / Codex / Gemini CLI / Grok Build / Claude Desktop 채팅, 여러 개 가능), 적용 범위(내 모든 프로젝트 / 지금 폴더)를 고릅니다.
+2. 환경(Windows / macOS / Linux / WSL), 붙일 AI(Claude Code / Codex / Gemini CLI / Grok Build, 여러 개 가능), 적용 범위(내 모든 프로젝트 / 지금 폴더)를 고릅니다.
 3. 주로 하는 일(웹·앱 개발, 영상, 마케팅 등)을 고르면 추천 항목이 체크됩니다. 항목마다 “무엇을 해 주나요”를 펼쳐 설명을 보고 직접 더하거나 뺍니다.
 4. **설치 명령 만들기** → **명령 복사** → 터미널(Windows는 PowerShell)에 붙여넣고 엔터.
 
@@ -60,7 +60,7 @@
 
 - 확인한 것 (2026-12-07): Codex CLI 0.174.0, Gemini CLI 0.72.1 을 실제로 설치해 플러그인 항목 14개 전부와 MCP·스킬을 깔아 봤습니다 (두 번 돌려도 실패 없음). Grok Build 는 설치 파일을 받을 수 없어 공식 문서(xai-org/grok-build) 기준 명령이고 실제 실행은 못 해 봤습니다.
 - 한 에이전트에서만 되는 항목은 항목의 `agents` 로 적습니다 (예: Claude Code Setup 은 Claude 전용, ECC 는 Gemini 제외, Agency Agents 는 Grok 제외). 연결 명령이 에이전트마다 다른 단계는 단계의 `agents` 로 나눕니다 (예: Graphify `--platform codex`, Claude-Mem `--ide codex`).
-- ChatGPT·Gemini·Grok 채팅 앱은 이 도구가 설정을 바꿀 수 없어 자동 설치 대상이 아닙니다.
+- 채팅 앱(Claude Desktop 채팅, claude.ai, ChatGPT, Gemini)은 설치 대상이 아닙니다. 앱 화면이 자주 바뀌어 자동 설정이 쉽게 깨지므로, 앱 설정의 커넥터 화면에 MCP 서버 주소를 넣는 공통 방법을 `installer/guide.html` 「채팅 앱에서 쓰려면」에서 안내합니다. 커넥터로 붙는 항목은 `items.json` 의 `connector` 주소가 있는 것입니다.
 
 ### 설치 스크립트가 하는 일
 
@@ -68,14 +68,13 @@
 - 필요한 도구(Node.js, uv, Git, Python, Docker)를 확인합니다. uv는 없으면 자동 설치하고, 나머지가 없으면 그 항목만 건너뜁니다.
 - 플러그인은 `claude plugin install … --scope user|project` 로 설치합니다. Claude Code 2.1.292 이상이면 `--marketplace` 한 줄 설치, 그보다 낮으면 마켓플레이스 추가 후 설치합니다.
 - MCP는 `claude mcp add` 로 등록합니다(이미 있으면 건너뜀). Windows에서 npx 기반 MCP는 `cmd /c` 로 감쌉니다.
-- Claude Desktop 채팅을 고르면 `claude_desktop_config.json` 을 `.bak` 으로 백업한 뒤 MCP를 합쳐 넣습니다. Higgsfield·Supabase 같은 원격 MCP는 `mcp-remote` 로 연결해 처음 쓸 때 브라우저 로그인만 하면 됩니다. 설치한 스킬은 바탕화면 `Claude 스킬 업로드` 폴더에 zip 으로 만들어 두니, Desktop 앱 → 사용자 지정 → 스킬 에서 올리면 채팅에서도 씁니다.
 
 ### 어디에 적용되나
 
-| 설치한 곳 | Desktop 앱 Code 탭 | Desktop 채팅 |
-| --- | --- | --- |
-| Windows / macOS, 내 모든 프로젝트 범위 | 그대로 씀 (같은 `~/.claude`, 2026-12-06 Windows Desktop 18.35363 에서 확인) | MCP는 "Desktop 채팅" 을 고르면 자동, 스킬은 zip 업로드, 플러그인은 안 됨 |
-| WSL | 환경 선택에서 WSL 배포판을 고르면 스킬·MCP 씀. **플러그인은 WSL 세션에서 지원 안 됨** (공식 문서) | "Desktop 채팅" 을 고르면 WSL 안의 MCP를 `wsl.exe` 로 감싸 Windows Desktop 설정에 넣음 |
+| 설치한 곳 | Desktop 앱 Code 탭 |
+| --- | --- |
+| Windows / macOS, 내 모든 프로젝트 범위 | 그대로 씀 (같은 `~/.claude`, 2026-12-06 Windows Desktop 18.35363 에서 확인) |
+| WSL | 환경 선택에서 WSL 배포판을 고르면 스킬·MCP 씀. **플러그인은 WSL 세션에서 지원 안 됨** (공식 문서) |
 - 항목 하나가 실패해도 계속 진행하고, 끝에 완료·실패·건너뜀과 “다음에 할 일”을 정리해 보여 줍니다.
 
 ### 도구 목록을 바꾸는 법
@@ -84,7 +83,7 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `items.json` | 항목 목록: 설명, 기본 장비(core)·골라 쓰는 장비(pick) 구분(`tier`), 자원 종류(`type`, 없으면 설치 단계로 추정), 작업 영역, 배지, 설치 단계, 지원 에이전트(`agents`, 없으면 전부), 플러그인의 Gemini 확장 주소(`gext`) |
+| `items.json` | 항목 목록: 설명, 기본 장비(core)·골라 쓰는 장비(pick) 구분(`tier`), 자원 종류(`type`, 없으면 설치 단계로 추정), 작업 영역, 배지, 설치 단계, 지원 에이전트(`agents`, 없으면 전부), 플러그인의 Gemini 확장 주소(`gext`), 채팅 앱 커넥터 주소(`connector`, 원격 MCP만) |
 | `meta.json` | 배지의 초보자용 설명(이름과 뜻은 `rules.yaml`), 준비물 정의 |
 | `rules.yaml` | 기준: 자원 종류, 배지 이름, 기본/골라 쓰는 장비 이름, 설치 대상 에이전트 이름, 작업 영역, 모드, 추천 규칙(signals, keywords, overlaps, riskyFlags) |
 
@@ -111,5 +110,3 @@
 
 - 설치 명령은 가이드 PDF와 각 저장소 README 기준이며, 서드파티 저장소는 바뀔 수 있습니다.
 - Free LLM API, Agency Agents 는 bash 전용이라 Windows에서는 건너뛰고 WSL에서 설치하도록 안내합니다. Craft Anything 은 데스크톱 앱이라 다운로드 링크만 안내합니다.
-- Desktop 채팅의 Higgsfield, Supabase 는 `mcp-remote`(서드파티 다리)로 붙입니다. 공식 커스텀 커넥터로 붙이고 싶으면 그쪽만 쓰세요. 둘 다 하면 중복됩니다.
-- WSL에서 Desktop 채팅에 붙인 Blender MCP가 Windows 블렌더에 닿으려면 WSL 네트워크를 mirrored 로 바꿔야 합니다.
