@@ -83,6 +83,8 @@ test('게임 작업 영역: Godot 프로젝트 신호, 엔진 스킬 둘은 겹�
   for (const id of ['game-studios', 'sprite-gen', 'pixelcore']) assert.ok(d.items.find((it) => it.id === id).profiles.includes('game'), id);
   // 엔진 스킬은 작업 영역만으로는 넣지 않고, 엔진 신호·키워드가 있을 때만
   for (const id of ['gdas-godot', 'gdas-bevy']) assert.ok(!d.items.find((it) => it.id === id).profiles.includes('game'), id);
+  // 웹·앱 개발을 고른 사람에게 게임 도구가 체크되지 않게
+  for (const id of ['gdas-godot', 'gdas-bevy', 'game-studios']) assert.ok(!d.items.find((it) => it.id === id).profiles.includes('dev'), id);
 });
 
 test('yaml-lite: 기준 파일 형식', () => {
