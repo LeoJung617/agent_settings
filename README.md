@@ -79,12 +79,13 @@
 
 ### 도구 목록을 바꾸는 법
 
-코드는 건드리지 않고 `installer/catalog/` 의 데이터만 고칩니다.
+코드는 건드리지 않고 `installer/catalog/` 의 데이터만 고칩니다. 필드와 설치 단계 형식, 추가 순서는 [`installer/catalog/README.md`](installer/catalog/README.md) 에 있고, 목록을 바꾸면 `installer/.claude-plugin/plugin.json` 의 `version` 을 올려야 합니다 (안 올리면 테스트 실패). 에이전트용 안내는 저장소 맨 위 [`AGENTS.md`](AGENTS.md) 입니다.
 
 | 파일 | 내용 |
 | --- | --- |
 | `items.json` | 항목 목록: 설명, 기본 장비(core)·골라 쓰는 장비(pick) 구분(`tier`), 자원 종류(`type`, 없으면 설치 단계로 추정), 작업 영역, 배지, 설치 단계, 지원 에이전트(`agents`, 없으면 전부), 플러그인의 Gemini 확장 주소(`gext`), 채팅 앱 커넥터 주소(`connector`, 원격 MCP만) |
 | `meta.json` | 배지의 초보자용 설명(이름과 뜻은 `rules.yaml`), 준비물 정의 |
+| `released.json` | 플러그인 버전마다 담은 목록 버전 (`build.js` 가 채움) |
 | `rules.yaml` | 기준: 자원 종류, 배지 이름, 기본/골라 쓰는 장비 이름, 설치 대상 에이전트 이름, 작업 영역, 모드, 추천 규칙(signals, keywords, overlaps, riskyFlags) |
 
 고친 뒤 `node installer/build.js` 를 실행하면 데이터를 검사하고(없는 항목을 가리키는 규칙, 중복 id, 모르는 작업 영역 등) `catalog.js` 를 다시 만듭니다. 테스트가 `catalog.js` 와 데이터가 어긋나면 실패하므로 빠뜨릴 수 없습니다. 웹 화면 아래쪽과 `recommend` 결과에 데이터 버전이 표시됩니다.
@@ -101,7 +102,7 @@
 - `installer/generator.js` — 선택 → bash / PowerShell 스크립트 생성.
 - `installer/index.html` — 선택 화면.
 - `installer/guide.html` — 안내 페이지: 들어 있는 항목 전체와 에이전트에게 요청하는 법 (catalog.js 를 그대로 읽음).
-- `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`.
+- `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`. `--json` 이면 기계가 읽는 JSON (`install --yes --json` 은 완료·실패·건너뜀·다음에 할 일).
 - `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
 - `installer/yaml-lite.js` — `rules.yaml` 을 읽는 작은 YAML 해석기 (외부 패키지 없음).
 - `installer/test/` — `node --test installer/test/*.test.js`

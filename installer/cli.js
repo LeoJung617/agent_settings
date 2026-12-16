@@ -9,9 +9,11 @@
  *       폴더를 훑어보고 작업 영역과 설치 항목을 근거와 함께 추천
  *   node cli.js script --ids a,b [--for auto|claude,codex,gemini,grok] [--os auto|windows|mac|linux|wsl] [--scope user|project] [--agent]
  *       설치 스크립트를 출력 (실행하지 않음)
- *   node cli.js install --ids a,b [--for ...] [--os ...] [--scope ...] [--yes]
+ *   node cli.js install --ids a,b [--for ...] [--os ...] [--scope ...] [--yes] [--json]
  *       설치 스크립트를 만들어 바로 실행. 에이전트 모드(묻는 단계 제외)로 실행됩니다.
  *       --yes 가 없으면 무엇을 설치할지 보여 주고 멈춥니다.
+ *       --json 이면 stdout 에 JSON 하나만 냅니다 (계획, 또는 --yes 와 함께 done·failed·skipped·next·exitCode).
+ *       설치 로그는 stderr 로 갑니다.
  *
  *   --ids 대신 --recommended 를 주면 recommend 결과를 그대로 씁니다.
  *   --for 는 설치할 에이전트입니다. auto(기본)는 이 컴퓨터에 있는 claude·codex·gemini·grok 명령을 찾고, 없으면 claude.
@@ -165,6 +167,21 @@ function options(a, agent) {
   return { os: !a.os || a.os === 'auto' ? detectOS() : a.os, agents: agentsFor(a.for, a), scope: a.scope === 'project' ? 'project' : 'user', ids: pickIds(a), agent };
 }
 
+// 설치 스크립트가 남긴 결과 파일(ok|fail|skip <탭> 이름) → { done, failed, skipped }
+function readResult(file) {
+  const out = { done: [], failed: [], skipped: [] };
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8').replace(/^\ufeff/, ''); } catch (e) { return { ...out, resultMissing: true }; }
+  for (const line of text.split(/\r?\n/)) {
+    const i = line.indexOf('\t'); if (i < 0) continue;
+    const kind = line.slice(0, i); const v = line.slice(i + 1);
+    if (kind === 'ok') out.done.push(v);
+    else if (kind === 'fail') out.failed.push(v);
+    else if (kind === 'skip') { const j = v.indexOf(' · '); out.skipped.push(j < 0 ? { name: v, why: '' } : { name: v.slice(0, j), why: v.slice(j + 3) }); }
+  }
+  return out;
+}
+
 function main() {
   const a = parseArgs(process.argv.slice(2));
   const cmd = a._[0];
@@ -182,18 +199,30 @@ function main() {
   if (cmd === 'script') { const g = generate(options(a, !!a.agent), CAT); return process.stdout.write(g.script); }
   if (cmd === 'install') {
     const g = generate(options(a, true), CAT);
-    console.log(`설치 대상 (${g.os}, 범위 ${g.scope}, 에이전트 ${g.agents.map((k) => AGENTS[k].name).join(', ') || '없음'}): ${g.items.map((x) => x.it.name).join(', ') || '없음'}`);
-    g.skipped.forEach((s) => console.log(`  자동 설치 제외: ${s.name} — ${s.why}`));
-    if (!a.yes) { console.log('\n실행하려면 같은 명령에 --yes 를 붙이세요.'); return; }
-    const f = path.join(os.tmpdir(), `agent-setup-${Date.now()}.${g.shell === 'powershell' ? 'ps1' : 'sh'}`);
-    fs.writeFileSync(f, (g.shell === 'powershell' ? '﻿' : '') + g.script);
+    const plan = { catalogVersion: CAT.VERSION, os: g.os, scope: g.scope, agents: g.agents, items: g.items.map((x) => ({ id: x.it.id, name: x.it.name })), notAutomatic: g.skipped.map((s) => ({ name: s.name, why: s.why })), next: g.next };
+    // --json: stdout 에는 JSON 하나만. 설치 로그는 stderr 로 보냅니다.
+    if (a.json && !a.yes) return console.log(JSON.stringify({ dryRun: true, ...plan }, null, 2));
+    if (!a.json) {
+      console.log(`설치 대상 (${g.os}, 범위 ${g.scope}, 에이전트 ${g.agents.map((k) => AGENTS[k].name).join(', ') || '없음'}): ${g.items.map((x) => x.it.name).join(', ') || '없음'}`);
+      g.skipped.forEach((s) => console.log(`  자동 설치 제외: ${s.name} — ${s.why}`));
+      if (!a.yes) { console.log('\n실행하려면 같은 명령에 --yes 를 붙이세요.'); return; }
+    }
+    const stamp = `${Date.now()}-${process.pid}`;
+    const f = path.join(os.tmpdir(), `agent-setup-${stamp}.${g.shell === 'powershell' ? 'ps1' : 'sh'}`);
+    const resultFile = path.join(os.tmpdir(), `agent-setup-${stamp}.result`);
+    fs.writeFileSync(f, (g.shell === 'powershell' ? '\ufeff' : '') + g.script);
+    const env = Object.assign({}, process.env, { AGENT_SETUP_RESULT: resultFile });
+    const stdio = a.json ? ['ignore', process.stderr, process.stderr] : 'inherit';
     const r = g.shell === 'powershell'
-      ? spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', f], { stdio: 'inherit' })
-      : spawnSync('bash', [f], { stdio: 'inherit' });
-    process.exit(r.status === null ? 1 : r.status);
+      ? spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', f], { stdio, env })
+      : spawnSync('bash', [f], { stdio, env });
+    const code = r.status === null ? 1 : r.status;
+    if (a.json) console.log(JSON.stringify({ ...plan, exitCode: code, ...readResult(resultFile) }, null, 2));
+    try { fs.unlinkSync(resultFile); } catch (e) {}
+    process.exit(code);
   }
-  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 18).map((l) => l.replace(/^ \*\s?/, '')).join('\n'));
+  console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(2, 20).map((l) => l.replace(/^ \*\s?/, '')).join('\n'));
 }
 
 if (require.main === module) main();
-module.exports = { recommend, scan, detectOS, agentsFor };
+module.exports = { recommend, scan, detectOS, agentsFor, readResult };

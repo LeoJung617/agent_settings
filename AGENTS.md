@@ -1,0 +1,56 @@
+# AGENTS.md — 에이전트용 안내
+
+이 저장소는 **AI 에이전트 원클릭 세팅(plugin-picker)** 입니다. 플러그인·스킬·MCP 목록(카탈로그)에서 프로젝트에 맞는 것을 골라 Claude Code, Codex CLI, Gemini CLI, Grok Build 에 설치합니다. 사람용 설명은 `README.md` 입니다.
+
+필요한 것은 Node.js 하나입니다. 외부 패키지가 없어 `npm install` 이 필요 없습니다.
+
+## 무엇을 하려는지에 따라
+
+| 하려는 일 | 읽을 곳 / 실행할 것 |
+| --- | --- |
+| 사용자 프로젝트를 세팅 (항목 골라 설치) | `installer/skills/setup/SKILL.md` 의 절차를 따릅니다 |
+| 목록만 보기 | `node installer/cli.js list --json` |
+| 항목 추가·수정 | `installer/catalog/README.md` (필드, 단계 형식, 순서) |
+| 코드 수정 (생성기·CLI·웹 화면) | 아래 "구조" |
+
+## 명령 (`installer/cli.js`)
+
+모든 명령은 `--json` 이면 stdout 에 JSON 하나만 냅니다. 잘못된 입력은 종료 코드 2입니다.
+
+```
+node installer/cli.js list --json
+    → { profiles, modes, items[] }  items: id, name, tier, type, line, what, use, profiles, flags, agents, needs, connector ...
+node installer/cli.js recommend --dir <폴더> --goal "<한 문장 목표>" --for <에이전트> --json
+    → { items[{id,name,why[]}], profiles, needsReason, overlaps, unsupported, catalogVersion }
+node installer/cli.js install --ids a,b --for <에이전트> --scope user|project --json
+    → 실행하지 않고 계획만: { dryRun: true, items, notAutomatic, next }
+node installer/cli.js install --ids a,b --for <에이전트> --scope user|project --yes --json
+    → 설치 후: { done[], failed[], skipped[{name,why}], next[], exitCode }  (설치 로그는 stderr)
+```
+
+- `--for`: `claude`, `codex`, `gemini`, `grok` 를 쉼표로. 기본 `auto` 는 이 컴퓨터에 있는 CLI.
+- `install --yes` 는 로그인처럼 사람이 해야 하는 단계를 실행하지 않고 `next` 에 남깁니다. 사용자에게 그대로 전하세요.
+- 설치는 몇 분 걸릴 수 있습니다. 타임아웃을 5분 이상 주세요.
+- 실패가 하나라도 있으면 `exitCode` 가 1입니다. 나머지 항목은 계속 설치됩니다.
+
+## 구조
+
+```
+installer/
+  catalog/      원본 데이터 (items.json, rules.yaml, meta.json, released.json) ← 목록은 여기만 고침
+  build.js      catalog/ 검사 → catalog.js 생성 (catalog.js 는 직접 고치지 않음)
+  generator.js  선택 → bash / PowerShell 설치 스크립트 (웹 화면과 CLI 공용)
+  cli.js        명령줄 도구
+  index.html    웹 선택 화면, guide.html 항목 안내 페이지 (catalog.js 를 그대로 읽음)
+  skills/setup/SKILL.md   에이전트용 세팅 절차 (/plugin-picker:setup)
+  test/         node --test installer/test/*.test.js
+.claude-plugin/marketplace.json, installer/.claude-plugin/plugin.json   플러그인 정의
+```
+
+## 지킬 것
+
+- 목록을 바꾸면 `installer/.claude-plugin/plugin.json` 의 `version` 을 올리고 `node installer/build.js` 를 실행합니다. 안 올리면 테스트가 실패합니다.
+- 바꾼 뒤 `node --test installer/test/*.test.js` 가 모두 통과해야 합니다.
+- 설치 대상은 터미널 AI 4종뿐입니다. 채팅 앱(Claude Desktop 채팅, claude.ai, ChatGPT, Gemini)의 자동 설정은 넣지 않습니다. 채팅 앱은 `guide.html` 의 커넥터 연결 안내만 합니다.
+- 다른 서비스(외부 메모리·동기화)와 직접 연결하지 않습니다. 원본은 이 저장소 `installer/catalog/` 하나입니다.
+- 웹 페이지는 claude.ai 아티팩트입니다. 머지만으로는 바뀌지 않고 다시 게시해야 합니다. Vercel 등 다른 배포는 없습니다.
