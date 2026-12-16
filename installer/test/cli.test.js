@@ -79,3 +79,32 @@ test('기준: 비용 절약은 모드로, 리버스는 이유가 필요한 영�
   assert.ok(!('area' in r), '무닌 영역(area)은 결과에 없음');
   assert.match(r.standard, /^agent_settings\.rules v1$/);
 });
+
+// 에이전트가 읽는 출력: install --json
+test('install --json (--yes 없음): 계획만 JSON 으로', () => {
+  const out = JSON.parse(execFileSync(process.execPath, [CLI, 'install', '--ids', 'superpowers,playwright-mcp', '--for', 'claude', '--os', 'linux', '--json']).toString());
+  assert.strictEqual(out.dryRun, true);
+  assert.deepStrictEqual(out.items.map((x) => x.id), ['superpowers', 'playwright-mcp']);
+  assert.ok(out.next.length > 0);
+  assert.strictEqual(out.catalogVersion, CAT.VERSION);
+});
+
+test('install --yes --json: 완료·실패·건너뜀을 JSON 으로, 로그는 stderr', () => {
+  const real = (n) => execFileSync('bash', ['-c', `command -v ${n}`]).toString().trim();
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'bin-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-'));
+  for (const n of ['bash', 'mkdir', 'grep', 'head', 'tail', 'sort', 'cat', 'printf', 'tr', 'dirname', 'basename', 'mktemp']) fs.symlinkSync(real(n), path.join(bin, n));
+  fs.symlinkSync(process.execPath, path.join(bin, 'node'));
+  // claude 가짜: karpathy 설치만 실패, mcp 는 처음 등록
+  fs.writeFileSync(path.join(bin, 'claude'), '#!/bin/bash\ncase "$*" in --version) echo "2.1.346 (Claude Code)";; *karpathy*) exit 1;; "mcp get"*) exit 1;; *) exit 0;; esac\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'npx'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+  const r = require('node:child_process').spawnSync(process.execPath, [CLI, 'install', '--ids', 'superpowers,karpathy-skills,playwright-mcp', '--for', 'claude,grok', '--os', 'linux', '--yes', '--json'], { env: { PATH: bin, HOME: home }, cwd: home });
+  const out = JSON.parse(r.stdout.toString());
+  assert.strictEqual(r.status, 1);
+  assert.strictEqual(out.exitCode, 1);
+  assert.ok(out.done.some((x) => x.startsWith('Superpowers')), JSON.stringify(out));
+  assert.ok(out.done.some((x) => x.startsWith('Playwright MCP')));
+  assert.ok(out.failed.some((x) => x.startsWith('Karpathy Skills')));
+  assert.ok(out.skipped.some((x) => x.why.includes('Grok')), JSON.stringify(out.skipped));
+  assert.ok(r.stderr.toString().includes('결과'));
+});

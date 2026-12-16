@@ -15,6 +15,8 @@ const yaml = require('./yaml-lite.js');
 
 const DIR = path.join(__dirname, 'catalog');
 const OUT = path.join(__dirname, 'catalog.js');
+const PLUGIN = path.join(__dirname, '.claude-plugin', 'plugin.json');
+const RELEASED = path.join(DIR, 'released.json');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 
 const RULES_STANDARD = 'agent_settings.rules';
@@ -39,6 +41,9 @@ function load() {
 }
 
 const OPS = new Set(['plugin', 'mcp', 'mcphttp', 'skills', 'clone', 'run']);
+// 항목·단계에 쓸 수 있는 키. 오타(예: profile, agent)를 잡습니다. 뜻은 catalog/README.md
+const ITEM_KEYS = new Set(['no', 'id', 'name', 'cat', 'tier', 'type', 'line', 'what', 'use', 'repo', 'profiles', 'modes', 'needs', 'flags', 'agents', 'steps', 'after', 'connector']);
+const STEP_KEYS = new Set(['op', 'agents', 'name', 'src', 'id', 'gext', 'label', 'sh', 'ps', 'interactive', 'why', 'args', 'cmd', 'url', 'repo', 'from', 'match', 'to']);
 // 설치 대상 에이전트. generator.js 의 AGENTS 와 같아야 합니다 (테스트가 확인). 이름·회사는 rules.yaml engines 에서 읽습니다.
 const AGENT_IDS = ['claude', 'codex', 'gemini', 'grok'];
 
@@ -66,6 +71,7 @@ function validate({ items, profiles, modes = [], meta, rules, std }) {
   const nos = new Set();
   for (const it of items) {
     const at = `items.json ${it.id || '(id 없음)'}`;
+    Object.keys(it).forEach((k) => ITEM_KEYS.has(k) || errs.push(`${at}: 모르는 키 ${k} (catalog/README.md 참고)`));
     if (!/^[a-z0-9][a-z0-9-]*$/.test(it.id || '')) errs.push(`${at}: id 는 소문자·숫자·하이픈만`);
     if (ids.has(it.id)) errs.push(`${at}: id 중복`);
     ids.add(it.id);
@@ -86,6 +92,7 @@ function validate({ items, profiles, modes = [], meta, rules, std }) {
     agentList('', it.agents);
     (it.steps || []).forEach((s, i) => {
       if (!OPS.has(s.op)) errs.push(`${at}: steps[${i}] 모르는 op ${s.op}`);
+      Object.keys(s).forEach((k) => STEP_KEYS.has(k) || errs.push(`${at}: steps[${i}] 모르는 키 ${k}`));
       agentList(`steps[${i}]`, s.agents);
       if (s.agents && it.agents && s.agents.some((x) => !it.agents.includes(x))) errs.push(`${at}: steps[${i}] 의 agents 가 항목 agents 밖에 있음`);
       if (s.gext !== undefined && (s.op !== 'plugin' || !/^https:\/\//.test(s.gext))) errs.push(`${at}: steps[${i}] gext 는 plugin 단계의 https 저장소 주소`);
@@ -157,7 +164,13 @@ function main() {
   }
   fs.writeFileSync(OUT, out);
   console.log(`catalog.js 생성 (${data.items.length}개 항목)`);
+  // 플러그인 버전마다 어떤 목록을 담았는지 기록합니다. 설치한 사람은 플러그인 버전이 올라야 새 목록을 받습니다.
+  const { version: pv } = JSON.parse(fs.readFileSync(PLUGIN, 'utf8'));
+  const rel = JSON.parse(fs.readFileSync(RELEASED, 'utf8'));
+  const cv = out.match(/CATALOG\.VERSION = '([0-9a-f]+)'/)[1];
+  if (!rel[pv]) { rel[pv] = cv; fs.writeFileSync(RELEASED, JSON.stringify(rel, null, 2) + '\n'); console.log(`released.json: ${pv} = ${cv}`); }
+  else if (rel[pv] !== cv) console.error(`주의: 목록이 바뀌었는데 플러그인 버전(${pv})이 그대로입니다. installer/.claude-plugin/plugin.json 의 version 을 올리고 build.js 를 다시 실행하세요.`);
 }
 
 if (require.main === module) main();
-module.exports = { load, validate, render, typeOf, AGENT_IDS, RULES_FILE };
+module.exports = { load, validate, render, typeOf, AGENT_IDS, RULES_FILE, ITEM_KEYS, STEP_KEYS };

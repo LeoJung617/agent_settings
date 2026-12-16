@@ -93,3 +93,19 @@ test('yaml-lite: 기준 파일 형식', () => {
     { a: 1, b: ['x', 'y z', 3], c: { d: 'e # f', g: { h: true } }, list: ['one', { k: 'v', k2: [1] }] });
   assert.throws(() => parse('a: |\n  b'), /지원하지 않는/);
 });
+
+test('항목·단계의 모르는 키(오타)를 찾아냄', () => {
+  const d = load();
+  d.items[0] = { ...d.items[0], profile: ['dev'] };
+  d.items[1] = { ...d.items[1], steps: [{ ...d.items[1].steps[0], agent: ['claude'] }] };
+  const errs = validate(d);
+  assert.ok(errs.some((e) => e.includes('모르는 키 profile')), errs.join('\n'));
+  assert.ok(errs.some((e) => e.includes('모르는 키 agent')), errs.join('\n'));
+});
+
+test('목록이 바뀌면 플러그인 버전을 올림 (catalog/released.json)', () => {
+  const pv = require('../.claude-plugin/plugin.json').version;
+  const rel = require('../catalog/released.json');
+  assert.strictEqual(rel[pv], require('../catalog.js').VERSION,
+    `플러그인 ${pv} 에 기록된 목록과 지금 목록이 다릅니다. installer/.claude-plugin/plugin.json 의 version 을 올리고 node installer/build.js 를 실행하세요.`);
+});

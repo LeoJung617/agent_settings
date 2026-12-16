@@ -243,6 +243,8 @@
     L.push('for x in "${FAIL[@]+"${FAIL[@]}"}"; do printf "%s  실패%s  %s\\n" "$R" "$N" "$x"; done');
     L.push('for x in "${SKIP[@]+"${SKIP[@]}"}"; do printf "%s  건너뜀%s %s\\n" "$Y" "$N" "$x"; done');
     L.push(...afterLinesSh(p));
+    // cli.js install --json 이 읽는 결과 파일 (탭으로 나눈 줄: ok|fail|skip, 이름)
+    L.push('if [ -n "${AGENT_SETUP_RESULT:-}" ]; then { for x in "${OK[@]+"${OK[@]}"}"; do printf "ok\\t%s\\n" "$x"; done; for x in "${FAIL[@]+"${FAIL[@]}"}"; do printf "fail\\t%s\\n" "$x"; done; for x in "${SKIP[@]+"${SKIP[@]}"}"; do printf "skip\\t%s\\n" "$x"; done; } > "$AGENT_SETUP_RESULT"; fi');
     L.push('[ ${#FAIL[@]} -eq 0 ]');
     return L.join('\n') + '\n';
   }
@@ -397,6 +399,7 @@
       L.push('Write-Host "`n다음에 할 일" -ForegroundColor White');
       a.forEach((t) => L.push(`Write-Host ${psq('  - ' + t)}`));
     }
+    L.push('if ($env:AGENT_SETUP_RESULT) { $r = @(); $Ok | ForEach-Object { $r += "ok`t$_" }; $Fail | ForEach-Object { $r += "fail`t$_" }; $Skip | ForEach-Object { $r += "skip`t$_" }; [System.IO.File]::WriteAllLines($env:AGENT_SETUP_RESULT, [string[]]$r, (New-Object System.Text.UTF8Encoding $false)) }');
     if (!p.agent) L.push('Read-Host "`n엔터를 누르면 창을 닫습니다" | Out-Null');
     L.push('if ($Fail.Count -gt 0) { exit 1 }');
     return L.join('\r\n') + '\r\n';
@@ -409,11 +412,11 @@
     if (p.win) {
       const script = ps(p, CAT, stamp);
       const paste = "$f = Join-Path $env:TEMP 'agent-setup.ps1'\r\n@'\r\n" + script + "'@ | Set-Content -Path $f -Encoding UTF8\r\nSet-ExecutionPolicy -Scope Process Bypass -Force; & $f\r\n";
-      return { shell: 'powershell', filename: 'agent-setup.ps1', script, paste, runHint: 'PowerShell 창에 붙여넣고 엔터', ...p };
+      return { shell: 'powershell', filename: 'agent-setup.ps1', script, paste, runHint: 'PowerShell 창에 붙여넣고 엔터', next: afterLines(p), ...p };
     }
     const script = bash(p, CAT, stamp);
     const paste = `cat > "$HOME/agent-setup.sh" <<'AGENT_SETUP_EOF'\n${script}AGENT_SETUP_EOF\nbash "$HOME/agent-setup.sh"\n`;
-    return { shell: 'bash', filename: 'agent-setup.sh', script, paste, runHint: '터미널에 붙여넣고 엔터', ...p };
+    return { shell: 'bash', filename: 'agent-setup.sh', script, paste, runHint: '터미널에 붙여넣고 엔터', next: afterLines(p), ...p };
   }
 
   const API = { generate, plan, AGENTS };
