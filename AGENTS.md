@@ -2,13 +2,22 @@
 
 이 저장소(**Agent Toolkit**, 저장소 이름 agent_toolkit, 옛 이름 agent_settings)는 AI 에이전트 원클릭 세팅 도구(plugin-picker)입니다. 플러그인·스킬·MCP 목록(카탈로그)에서 프로젝트에 맞는 것을 골라 Claude Code, Codex CLI, Gemini CLI, Grok Build 에 설치합니다. 사람용 설명은 `README.md` 입니다.
 
-필요한 것은 Node.js 하나입니다. 외부 패키지가 없어 `npm install` 이 필요 없습니다.
+필요한 것은 Node.js 하나입니다. 외부 패키지가 없어 `npm install` 이 필요 없습니다. 다른 서비스나 계정 없이 이 저장소만으로 동작합니다.
+
+## 이 주소만 받았다면 (설치 없이 바로)
+
+사용자가 다른 프로젝트에서 "https://github.com/LeoJung617/agent_toolkit 보고 이 프로젝트에 맞게 세팅해줘" 처럼 이 저장소 주소만 줬다면, plugin-picker 를 붙이지 않고 이렇게 합니다.
+
+1. 도구를 받습니다. 이미 있으면 최신으로 맞춥니다.
+   `git clone --depth 1 https://github.com/LeoJung617/agent_toolkit ~/.agent-toolkit` (있으면 `git -C ~/.agent-toolkit pull --ff-only`)
+2. `~/.agent-toolkit/installer/skills/setup/SKILL.md` 를 읽고 그 절차를 그대로 따릅니다. `CLI` 는 `~/.agent-toolkit/installer/cli.js`, `--dir` 는 사용자의 프로젝트 폴더입니다. 설치 전에 표로 확인을 받는 3단계를 건너뛰지 않습니다.
+3. 명령을 실행할 수 없는 환경(웹 채팅 등)이면 원본 데이터를 직접 읽고 추천만 합니다: `https://raw.githubusercontent.com/LeoJung617/agent_toolkit/main/installer/catalog/items.json` (항목·설치 단계), `.../installer/catalog/rules.yaml` (추천 규칙). 설치 명령은 사용자가 터미널에서 실행하도록 넘깁니다.
 
 ## 무엇을 하려는지에 따라
 
 | 하려는 일 | 읽을 곳 / 실행할 것 |
 | --- | --- |
-| 사용자 프로젝트를 세팅 (항목 골라 설치) | `installer/skills/setup/SKILL.md` 의 절차를 따릅니다 |
+| 사용자 프로젝트를 세팅 (항목 골라 설치) | `installer/skills/setup/SKILL.md` 의 절차를 따릅니다 (주소만 받았으면 위 절) |
 | 목록만 보기 | `node installer/cli.js list --json` |
 | 항목 추가·수정 | `installer/catalog/README.md` (필드, 단계 형식, 순서) |
 | 코드 수정 (생성기·CLI·웹 화면) | 아래 "구조" |
