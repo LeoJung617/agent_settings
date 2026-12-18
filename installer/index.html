@@ -111,7 +111,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
   <ol>
     <li>터미널에서 한 번만: <code id="agentCmd"></code><button id="bAgent">복사</button></li>
     <li id="agentUse"></li>
-  </ol>
+    <li>설치 없이 하려면 1·2 대신, 프로젝트 폴더에서 쓰는 AI에게 이 문장을 보내세요: <code id="agentAsk">https://github.com/LeoJung617/agent_toolkit 의 AGENTS.md 를 읽고 이 프로젝트에 맞게 세팅해줘</code><button id="bAsk">복사</button></li>
 </section>
 
 <section class="setup" aria-label="설치 환경">
@@ -337,6 +337,7 @@ $('#bCore').addEventListener('click', () => { S.sel = C.ITEMS.filter((it) => it.
 $('#bNone').addEventListener('click', () => { S.sel = []; all(); });
 $('#bOpen').addEventListener('click', (e) => { const ds = document.querySelectorAll('details.more'); const open = ![...ds].every((d) => d.open); ds.forEach((d) => (d.open = open)); e.target.textContent = open ? '설명 모두 접기' : '설명 모두 펼치기'; });
 $('#bGen').addEventListener('click', gen);
+$('#bAsk').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText($('#agentAsk').textContent); e.target.textContent = '복사됨'; } catch (err) { e.target.textContent = '직접 선택해 복사'; } });
 $('#bAgent').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText($('#agentCmd').textContent); e.target.textContent = '복사됨'; } catch (err) { e.target.textContent = '직접 선택해 복사'; } });
 $('#barGo').addEventListener('click', () => { if (!$('#bGen').disabled) gen(); $('#order').scrollIntoView({ behavior: 'smooth' }); });
 $('#bView').addEventListener('click', () => { S.view = S.view === 'paste' ? 'script' : 'paste'; save(); gen(); });
