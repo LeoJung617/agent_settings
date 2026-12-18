@@ -1,0 +1,22 @@
+name: 후보 제보
+description: 인스타·스레드·유튜브·블로그 등에서 본 에이전트 도구를 후보로 남깁니다. 주간 점검 이슈에 모이고, 매월 반영 때 GitHub 기준으로 다시 판정합니다.
+title: '후보: '
+labels: ['후보 제보']
+body:
+  - type: input
+    id: link
+    attributes:
+      label: 저장소 링크
+      description: GitHub 저장소를 모르면 소개 글 링크만 적어도 됩니다.
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: seen
+    attributes:
+      label: 어디서 봤나 (선택)
+      placeholder: 유튜브·스레드 글 링크
+  - type: textarea
+    id: why
+    attributes:
+      label: 왜 넣고 싶은지 한 줄

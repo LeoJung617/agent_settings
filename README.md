@@ -94,6 +94,10 @@ AI 코딩 에이전트에 쓸 플러그인·스킬·MCP 목록(40여 개)과, �
 
 고친 뒤 `node installer/build.js` 를 실행하면 데이터를 검사하고(없는 항목을 가리키는 규칙, 중복 id, 모르는 작업 영역 등) `catalog.js` 를 다시 만듭니다. 테스트가 `catalog.js` 와 데이터가 어긋나면 실패하므로 빠뜨릴 수 없습니다. 웹 화면 아래쪽과 `recommend` 결과에 데이터 버전이 표시됩니다.
 
+### 새 도구 주간 점검
+
+매주 일요일 GitHub Actions 가 새로 뜨는 도구 후보, 지금 목록 항목의 상태(보관·이동·오래 멈춤·설치 안내 변화), 추천 묶음(작업 영역)을 점검해 「주간 점검」 이슈로 올립니다. 판정은 GitHub 숫자(별·증가·최근 커밋·라이선스·설치 명령)로 하고, SNS 에서 본 것은 「후보 제보」 이슈 양식으로 남깁니다. 목록은 자동으로 바뀌지 않고, 매월 이슈에서 고른 것만 PR 로 반영합니다. 자세한 건 [`installer/watch/README.md`](installer/watch/README.md).
+
 ### 추천 순서
 
 도구 목록, 배지, 작업 영역, 추천 규칙은 모두 이 저장소 `installer/catalog/` 가 원본이고, 고칠 때는 이 저장소 PR 로 합니다. 다른 서비스와 직접 연결하지 않습니다.
@@ -109,6 +113,7 @@ AI 코딩 에이전트에 쓸 플러그인·스킬·MCP 목록(40여 개)과, �
 - `installer/cli.js` — 명령줄 도구: `list`, `recommend`, `script`, `install`. `--json` 이면 기계가 읽는 JSON (`install --yes --json` 은 완료·실패·건너뜀·다음에 할 일).
 - `installer/skills/setup/SKILL.md`, `installer/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — 에이전트용 플러그인 `plugin-picker`.
 - `installer/yaml-lite.js` — `rules.yaml` 을 읽는 작은 YAML 해석기 (외부 패키지 없음).
+- `installer/watch/` — 주간 점검 스크립트와 설정 (`.github/workflows/watch.yml` 이 매주 실행).
 - `installer/test/` — `node --test installer/test/*.test.js`
 
 ### 알아 둘 점

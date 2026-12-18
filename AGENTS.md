@@ -22,6 +22,7 @@
 | 사용자 프로젝트를 세팅 (항목 골라 설치) | `installer/skills/setup/SKILL.md` 의 절차를 따릅니다 (주소만 받았으면 위 절) |
 | 목록만 보기 | `node installer/cli.js list --json` |
 | 항목 추가·수정 | `installer/catalog/README.md` (필드, 단계 형식, 순서) |
+| 주간 점검 이슈를 보고 목록에 반영 | 아래 "주간 점검 반영" |
 | 코드 수정 (생성기·CLI·웹 화면) | 아래 "구조" |
 
 ## 명령 (`installer/cli.js`)
@@ -54,11 +55,25 @@ installer/
   cli.js        명령줄 도구
   index.html    웹 선택 화면, guide.html 항목 안내 페이지 (catalog.js 를 그대로 읽음)
   skills/setup/SKILL.md   에이전트용 세팅 절차 (/plugin-picker:setup)
+  watch/        주간 점검: scan.js (후보·항목 건강·묶음 점검 → 이슈 본문), sources.json (검색어·문턱), README.md
   test/         node --test installer/test/*.test.js
 .claude-plugin/marketplace.json, installer/.claude-plugin/plugin.json   플러그인 정의 (version 이 곧 툴킷 버전)
 CHANGELOG.md   버전별 변경 내역 (맨 위 = plugin.json 버전)
 .github/workflows/release.yml   버전이 main 에 들어오면 릴리스 v버전 자동 생성
+.github/workflows/watch.yml     매주 일요일 「주간 점검」 이슈 (기록은 watch-data 브랜치)
+.github/ISSUE_TEMPLATE/candidate.yml   SNS 등에서 본 도구를 남기는 「후보 제보」 양식
 ```
+
+## 주간 점검 반영
+
+매주 GitHub Actions 가 「주간 점검」 이슈를 올립니다 (자세한 건 `installer/watch/README.md`). 목록 반영은 매월 한 번, 사람이 요청하면 이렇게 합니다.
+
+1. 지난 4주의 「주간 점검」 이슈(닫힌 것 포함)와 열린 「후보 제보」 이슈를 읽습니다. `gh api 'repos/LeoJung617/agent_toolkit/issues?labels=주간 점검&state=all&per_page=5'`
+2. 사람이 체크하거나 댓글로 고른 것을 먼저, 그다음 「검토 후보」 상위 몇 개를 봅니다. 고른 게 없으면 제안만 하고 멈춥니다.
+3. 후보마다 `installer/catalog/README.md` 「항목 추가·수정 순서」대로 검증합니다: README 에서 설치 명령 확인, 가능하면 실제 설치, 되는 에이전트(`agents`), 배지(`flags`), 기존 항목과 겹침(`overlaps`). 겹치면 추가가 아니라 교체를 제안합니다. 목록은 40개 안팎을 유지합니다.
+4. 「정리 후보」와 「설치 안내가 바뀐 항목」은 저장소를 열어 확인하고 설치 단계를 고치거나 빼는 것을 제안합니다.
+5. 「추천 묶음 점검」을 보고 묶음(`rules.yaml` `profiles`)과 추천 규칙(`signals`, `keywords`) 변경을 제안합니다. 묶음을 새로 만들거나 합치는 것은 사람이 정합니다.
+6. 사람이 고른 것만 PR 로 올립니다 (아래 「지킬 것」). 반영한 이슈에는 PR 링크를 댓글로 남깁니다.
 
 ## 지킬 것
 
