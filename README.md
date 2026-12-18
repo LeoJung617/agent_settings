@@ -1,4 +1,6 @@
-# agent_settings
+# agent_toolkit
+
+> 2026-12-18 agent_settings에서 이름을 바꿨습니다(담긴 것이 설정이 아니라 도구 목록과 설치기라서). 옛 주소는 GitHub가 새 주소로 넘겨 줍니다. 옛 마켓플레이스 이름(agent-settings)으로 붙인 에이전트는 아래 표의 명령으로 다시 붙입니다.
 
 ## AI 에이전트 원클릭 세팅 (`installer/`)
 
@@ -16,10 +18,10 @@
 
 | 에이전트 | 세팅 도구(plugin-picker) 붙이기 | 부르기 |
 | --- | --- | --- |
-| Claude Code | `claude plugin install plugin-picker --marketplace LeoJung617/agent_settings` | `/plugin-picker:setup` |
-| Codex | `codex plugin marketplace add LeoJung617/agent_settings` 후 `codex plugin add plugin-picker@agent-settings` | “이 프로젝트에 맞게 세팅해줘” |
-| Gemini CLI | `gemini skills install https://github.com/LeoJung617/agent_settings --path installer/skills/setup --consent` | “이 프로젝트에 맞게 세팅해줘” (처음에 `~/.agent-settings` 로 도구를 받음) |
-| Grok Build | `grok plugin marketplace add LeoJung617/agent_settings` 후 `grok plugin install plugin-picker --trust` | `/plugin-picker:setup` |
+| Claude Code | `claude plugin install plugin-picker --marketplace LeoJung617/agent_toolkit` | `/plugin-picker:setup` |
+| Codex | `codex plugin marketplace add LeoJung617/agent_toolkit` 후 `codex plugin add plugin-picker@agent-toolkit` | “이 프로젝트에 맞게 세팅해줘” |
+| Gemini CLI | `gemini skills install https://github.com/LeoJung617/agent_toolkit --path installer/skills/setup --consent` | “이 프로젝트에 맞게 세팅해줘” (처음에 `~/.agent-toolkit` 로 도구를 받음) |
+| Grok Build | `grok plugin marketplace add LeoJung617/agent_toolkit` 후 `grok plugin install plugin-picker --trust` | `/plugin-picker:setup` |
 
 `--for` 는 설치할 에이전트입니다 (`claude,codex,gemini,grok` 중 쉼표로, 기본 `auto` 는 이 컴퓨터에 있는 것).
 

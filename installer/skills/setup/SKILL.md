@@ -12,7 +12,7 @@ Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI) 어디서 불려
 - 도구는 `cli.js` 입니다. Node.js 만 있으면 되고 다른 의존성은 없습니다. 아래에서 `CLI` 는 그 파일의 절대 경로입니다.
   - 이 스킬 폴더의 `../../cli.js` 가 있으면 그것을 씁니다 (Claude Code·Codex·Grok Build 에 플러그인으로 설치한 경우).
   - 없으면 (Gemini CLI 처럼 스킬만 설치한 경우) 도구를 받아 둡니다. 있으면 최신으로 맞춥니다:
-    `git clone --depth 1 https://github.com/LeoJung617/agent_settings ~/.agent-settings` (이미 있으면 `git -C ~/.agent-settings pull --ff-only`). 그 뒤 `CLI` 는 `~/.agent-settings/installer/cli.js`.
+    `git clone --depth 1 https://github.com/LeoJung617/agent_toolkit ~/.agent-toolkit` (이미 있으면 `git -C ~/.agent-toolkit pull --ff-only`). 그 뒤 `CLI` 는 `~/.agent-toolkit/installer/cli.js`.
 - `ME` 는 지금 이 스킬을 실행하는 에이전트입니다: Claude Code 면 `claude`, Codex 면 `codex`, Gemini CLI 면 `gemini`, Grok Build 면 `grok`. 사용자가 다른 에이전트에도 같이 깔아 달라고 하면 쉼표로 더합니다 (예: `--for codex,claude`). 아래 명령에는 항상 `--for ME` 를 붙입니다.
 
 ## 요청에 따라 건너뛰기

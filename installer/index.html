@@ -206,10 +206,10 @@ const TNOTE = {
 };
 // 에이전트에게 맡기기: 에이전트마다 이 도구(plugin-picker)를 붙이는 한 줄
 const SELF = {
-  claude: { cmd: 'claude plugin install plugin-picker --marketplace LeoJung617/agent_settings', use: '프로젝트 폴더에서 Claude Code를 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”' },
-  codex: { cmd: 'codex plugin marketplace add LeoJung617/agent_settings; codex plugin add plugin-picker@agent-settings', use: '프로젝트 폴더에서 Codex를 새로 열고 “이 프로젝트에 맞게 세팅해줘”' },
-  gemini: { cmd: 'gemini skills install https://github.com/LeoJung617/agent_settings --path installer/skills/setup --consent', use: '프로젝트 폴더에서 Gemini CLI를 새로 열고 “이 프로젝트에 맞게 세팅해줘” (처음 한 번 이 도구를 내려받습니다)' },
-  grok: { cmd: 'grok plugin marketplace add LeoJung617/agent_settings; grok plugin install plugin-picker --trust', use: '프로젝트 폴더에서 Grok Build를 새로 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”' },
+  claude: { cmd: 'claude plugin install plugin-picker --marketplace LeoJung617/agent_toolkit', use: '프로젝트 폴더에서 Claude Code를 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”' },
+  codex: { cmd: 'codex plugin marketplace add LeoJung617/agent_toolkit; codex plugin add plugin-picker@agent-toolkit', use: '프로젝트 폴더에서 Codex를 새로 열고 “이 프로젝트에 맞게 세팅해줘”' },
+  gemini: { cmd: 'gemini skills install https://github.com/LeoJung617/agent_toolkit --path installer/skills/setup --consent', use: '프로젝트 폴더에서 Gemini CLI를 새로 열고 “이 프로젝트에 맞게 세팅해줘” (처음 한 번 이 도구를 내려받습니다)' },
+  grok: { cmd: 'grok plugin marketplace add LeoJung617/agent_toolkit; grok plugin install plugin-picker --trust', use: '프로젝트 폴더에서 Grok Build를 새로 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”' },
 };
 const OSNOTE = {
   windows: 'PowerShell 명령을 만듭니다. bash 전용 항목 2개는 WSL을 고르면 설치됩니다.',

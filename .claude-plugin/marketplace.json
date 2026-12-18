@@ -1,9 +1,9 @@
 {
-  "name": "agent-settings",
+  "name": "agent-toolkit",
   "owner": {
     "name": "LeoJung617"
   },
-  "description": "Leo의 에이전트 세팅 모음",
+  "description": "Leo의 에이전트 공구함(도구 목록과 설치)",
   "plugins": [
     {
       "name": "plugin-picker",
