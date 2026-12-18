@@ -77,7 +77,7 @@ test('기준: 비용 절약은 모드로, 리버스는 이유가 필요한 영�
   assert.ok(r.profiles.includes('reverse'));
   assert.deepStrictEqual(r.needsReason, ['reverse']);
   assert.ok(!('area' in r), '무닌 영역(area)은 결과에 없음');
-  assert.match(r.standard, /^agent_settings\.rules v1$/);
+  assert.match(r.standard, /^agent_toolkit\.rules v1$/);
 });
 
 // 에이전트가 읽는 출력: install --json

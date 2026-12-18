@@ -1,6 +1,6 @@
 # AGENTS.md — 에이전트용 안내
 
-이 저장소(agent_toolkit, 옛 이름 agent_settings)는 **AI 에이전트 원클릭 세팅(plugin-picker)** 입니다. 플러그인·스킬·MCP 목록(카탈로그)에서 프로젝트에 맞는 것을 골라 Claude Code, Codex CLI, Gemini CLI, Grok Build 에 설치합니다. 사람용 설명은 `README.md` 입니다.
+이 저장소(**Agent Toolkit**, 저장소 이름 agent_toolkit, 옛 이름 agent_settings)는 AI 에이전트 원클릭 세팅 도구(plugin-picker)입니다. 플러그인·스킬·MCP 목록(카탈로그)에서 프로젝트에 맞는 것을 골라 Claude Code, Codex CLI, Gemini CLI, Grok Build 에 설치합니다. 사람용 설명은 `README.md` 입니다.
 
 필요한 것은 Node.js 하나입니다. 외부 패키지가 없어 `npm install` 이 필요 없습니다.
 

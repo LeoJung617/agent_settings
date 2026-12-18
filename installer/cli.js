@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * AI 에이전트 원클릭 세팅 · 명령줄 도구 (사람과 에이전트 공용, 의존성 없음)
+ * Agent Toolkit · AI 에이전트 원클릭 세팅 · 명령줄 도구 (사람과 에이전트 공용, 의존성 없음)
  * Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI) 에 설치합니다.
  *
  *   node cli.js list [--json]

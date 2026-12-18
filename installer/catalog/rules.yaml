@@ -1,6 +1,6 @@
-standard: agent_settings.rules
+standard: agent_toolkit.rules
 version: 1
-summary: agent_toolkit(옛 이름 agent_settings) 의 기준. standard 이름은 다른 도구가 읽을 수 있어 그대로 둔다. 자원 종류·배지·에이전트 이름·작업 영역·모드·추천 규칙을 모두 이 저장소에서 정한다.
+summary: Agent Toolkit(agent_toolkit) 의 기준. 자원 종류·배지·에이전트 이름·작업 영역·모드·추천 규칙을 모두 이 저장소에서 정한다.
 
 resource_types: [role, skill, plugin, mcp, connector, model, hook, setting]
 flags:            # 고를 때 알아야 할 주의 표시. core·pick 은 장비 구분, 나머지는 배지
