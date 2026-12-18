@@ -1,0 +1,41 @@
+{
+  "_doc": "주간 점검(scan.js)이 읽는 설정. 뜻은 installer/watch/README.md. 문턱 숫자는 분기마다 돌아보고 고칩니다.",
+  "queries": [
+    "topic:claude-code stars:>=100 pushed:>{pushed}",
+    "topic:claude-code-skills stars:>=100 pushed:>{pushed}",
+    "topic:claude-skills stars:>=100 pushed:>{pushed}",
+    "topic:agent-skills stars:>=100 pushed:>{pushed}",
+    "topic:claude-code-plugin stars:>=100 pushed:>{pushed}",
+    "topic:mcp-server stars:>=300 pushed:>{pushed}",
+    "topic:codex-cli stars:>=100 pushed:>{pushed}",
+    "topic:gemini-cli stars:>=100 pushed:>{pushed}",
+    "claude skill in:name,description stars:>=100 created:>{created}",
+    "agent skills in:name,description stars:>=100 created:>{created}",
+    "mcp server in:name,description stars:>=100 created:>{created}"
+  ],
+  "official": "anthropics/claude-plugins-official",
+  "awesome": [
+    "hesreallyhim/awesome-claude-code",
+    "ComposioHQ/awesome-claude-skills"
+  ],
+  "excludeName": ["awesome", "prompts?$", "best-practice"],
+  "gate": {
+    "minStars": 500,
+    "minGrowth28d": 300,
+    "maxDaysSincePush": 30,
+    "createdWithinDays": 90,
+    "weeksForReview": 2,
+    "maxReadmeChecks": 80,
+    "maxListed": 25
+  },
+  "health": {
+    "staleDays": 180,
+    "starDropWeeks": 4
+  },
+  "groups": {
+    "minItems": 2,
+    "maxItems": 12,
+    "newGroupMin": 3,
+    "genericTopics": ["ai", "llm", "agent", "agents", "ai-agent", "ai-agents", "agentic", "agentic-ai", "claude", "claude-code", "claude-ai", "anthropic", "codex", "codex-cli", "openai", "gemini", "gemini-cli", "mcp", "mcp-server", "model-context-protocol", "skills", "agent-skills", "claude-skills", "claude-code-skills", "claude-code-plugin", "cursor", "python", "typescript", "javascript", "automation", "chatgpt", "skill", "plugin", "cli", "vibe-coding", "ai-tools", "developer-tools", "awesome", "awesome-list", "rust", "go", "golang", "nodejs", "react", "nextjs", "open-source", "productivity", "workflow", "prompt-engineering", "generative-ai", "artificial-intelligence", "machine-learning"]
+  }
+}

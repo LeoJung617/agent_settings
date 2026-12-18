@@ -1,0 +1,53 @@
+# 주간 점검: 새 도구 후보, 지금 목록 항목의 상태, 추천 묶음을 GitHub 에서 모아 "주간 점검" 이슈로 올립니다.
+# 목록(installer/catalog/)은 고치지 않습니다. 반영은 매월 사람이 체크한 것만 PR 로 합니다 (AGENTS.md 「주간 점검 반영」).
+# 다음 주 비교용 기록(snapshot.json)은 watch-data 브랜치에만 저장해 main 을 어지럽히지 않습니다.
+# Actions 탭에서 "Run workflow" 로 직접 돌려도 됩니다.
+name: watch
+on:
+  schedule:
+    - cron: '17 23 * * 6' # 매주 일요일 08:17 (한국 시간)
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 지난 기록 받기
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git fetch --depth 1 origin watch-data; then
+            git worktree add --detach .watch FETCH_HEAD
+          else
+            git worktree add --detach .watch
+            git -C .watch checkout --orphan watch-data
+            git -C .watch rm -rfq .
+          fi
+      - name: 점검
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node installer/watch/scan.js --prev .watch/snapshot.json --out .watch/snapshot.json --issue issue.md
+      - name: 이슈 올리기 (지난주 이슈는 닫음)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          label='주간 점검'
+          gh label create "$label" --color 0E8A16 --description '매주 자동 점검 결과' 2>/dev/null || true
+          gh label create '후보 제보' --color 1D76DB --description 'SNS 등에서 본 도구 제보' 2>/dev/null || true
+          for n in $(gh issue list --label "$label" --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment '다음 주 점검이 올라와 닫습니다. 체크와 댓글은 닫힌 뒤에도 매월 반영 때 읽습니다.'
+          done
+          gh issue create --title "주간 점검 $(date -u +%F)" --label "$label" --body-file issue.md
+      - name: 기록 저장 (watch-data 브랜치)
+        run: |
+          cd .watch
+          git add snapshot.json
+          git commit -qm "주간 점검 기록 $(date -u +%F)"
+          git push origin HEAD:refs/heads/watch-data
