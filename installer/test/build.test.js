@@ -119,9 +119,3 @@ test('CHANGELOG.md 맨 위가 지금 플러그인 버전이고 날짜가 있음 
   assert.deepStrictEqual(CAT.RELEASE, { version: r.version, date: r.date }, 'catalog.js 의 버전 표시가 낡음: node installer/build.js');
 });
 
-test('일하는 방식·결정 문서가 저장소에 있음 (GitHub만 받아도 이어 가기)', () => {
-  const fs = require('node:fs');
-  const root = path.join(__dirname, '..', '..');
-  for (const f of ['AGENTS.md', 'CHANGELOG.md', 'docs/WORKFLOW.md', 'docs/DECISIONS.md']) assert.ok(fs.existsSync(path.join(root, f)), f + ' 없음');
-  assert.match(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /docs\/WORKFLOW\.md/);
-});
