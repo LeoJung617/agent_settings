@@ -15,9 +15,9 @@
 2. **`items.json` 에 항목 추가.** 아래 필드를 채웁니다. `no` 는 마지막 번호 + 1.
 3. **에이전트 범위.** Claude 전용 경로(`~/.claude` 등)에 깔리거나 특정 에이전트에서 안 되면 `agents` 를 적습니다. 에이전트마다 연결 명령이 다르면 단계의 `agents` 로 나눕니다.
 4. **추천 규칙(선택).** 파일 신호나 목표 키워드로 추천하려면 `rules.yaml` 의 `recommend.signals`·`keywords` 에 id 를 넣습니다. 역할이 겹치면 `overlaps` 에 적습니다.
-5. **플러그인 버전 올리기.** `installer/.claude-plugin/plugin.json` 의 `version` 을 올립니다. 이미 설치한 사람은 버전이 올라야 새 목록을 받습니다.
+5. **플러그인 버전 올리기.** `installer/.claude-plugin/plugin.json` 의 `version` 을 올리고, 저장소 맨 위 `CHANGELOG.md` 에 그 버전을 적습니다. 이미 설치한 사람은 버전이 올라야 새 목록을 받습니다.
 6. **생성과 검사.** `node installer/build.js` → `node --test installer/test/*.test.js`. 버전을 안 올렸으면 테스트가 실패합니다.
-7. **PR, 머지, 페이지 재게시.** 웹 페이지는 claude.ai 아티팩트라 머지만으로는 바뀌지 않습니다. `index.html`, `guide.html`, `catalog.js`, `generator.js` 를 다시 게시합니다.
+7. **PR, 머지, 페이지 재게시.** 웹 페이지는 claude.ai 아티팩트라 머지만으로는 바뀌지 않습니다. `index.html`, `guide.html`, `catalog.js`, `generator.js` 를 다시 게시하고, GitHub 릴리스 `v버전` 을 남깁니다 (`docs/WORKFLOW.md`).
 
 ## `items.json` 항목 필드
 

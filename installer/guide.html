@@ -17,6 +17,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","N
 header{padding:28px 0 8px}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;word-break:keep-all}
 .lead{margin:0;color:var(--mut);max-width:64ch}
+.rel{margin:6px 0 0;font-size:14px;color:var(--mut)}.rel a{color:var(--acc);font-weight:600}
 h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
 .sub{color:var(--mut);font-size:14px;margin:0 0 12px}
 a{color:var(--ink)}
@@ -98,6 +99,7 @@ footer{color:var(--mut);font-size:13px;padding:10px 0 32px;border-top:1px solid 
 <header>
   <h1>Agent Toolkit에 무엇이 들어 있나요</h1>
   <p class="lead">plugin-picker 세팅 도구가 설치해 줄 수 있는 플러그인·스킬·MCP 전체 목록입니다. 설치는 터미널에서 쓰는 AI 4종(Claude Code, Codex, Gemini CLI, Grok Build)이 기준이고, Claude Desktop 앱의 Code 탭도 Claude Code와 같은 설정을 씁니다. 채팅 앱(Claude Desktop 채팅, claude.ai, ChatGPT, Gemini)에서는 <a href="#apps">커넥터를 직접 연결</a>하세요.</p>
+  <p class="rel" id="rel"></p>
   <div class="stats" id="stats"></div>
 </header>
 
@@ -299,6 +301,7 @@ const conns = C.ITEMS.filter((i) => i.connector);
 $('#conn').innerHTML = conns.length ? '<span class="note" style="align-self:center">이 목록에서 커넥터로 붙는 항목:</span>' + conns.map((i) => `<div><b>${esc(i.name)}</b><code>${esc(i.connector)}</code><button class="cp" data-conn="${esc(i.id)}">주소 복사</button></div>`).join('') : '';
 $('#conn').addEventListener('click', (e) => { const b = e.target.closest('[data-conn]'); if (b) copy(C.ITEMS.find((i) => i.id === b.dataset.conn).connector, '주소를'); });
 $('#ver').textContent = C.VERSION;
+if (C.RELEASE) $('#rel').innerHTML = `v${C.RELEASE.version} · ${C.RELEASE.date} 업데이트 · <a href="https://github.com/LeoJung617/agent_toolkit/blob/main/CHANGELOG.md" target="_blank" rel="noopener">변경 내역</a>`;
 list();
 </script>
 </body>
