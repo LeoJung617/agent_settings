@@ -19,7 +19,7 @@ const PLUGIN = path.join(__dirname, '.claude-plugin', 'plugin.json');
 const RELEASED = path.join(DIR, 'released.json');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 
-const RULES_STANDARD = 'agent_settings.rules';
+const RULES_STANDARD = 'agent_toolkit.rules';
 const RULES_VERSIONS = [1];
 const RULES_FILE = 'rules.yaml';
 const pickRules = (r) => ({ profiles: (r && r.profiles) || [], modes: (r && r.modes) || [], rules: (r && r.recommend) || {} });

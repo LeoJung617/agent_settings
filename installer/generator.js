@@ -135,7 +135,7 @@
     const L = [];
     const g = p.scope === 'user';
     L.push('#!/usr/bin/env bash');
-    L.push(`# AI 에이전트 원클릭 세팅 · ${stamp} · ${p.os} · 범위 ${p.scope} · 대상 ${p.agents.join(',') || '없음'}`);
+    L.push(`# Agent Toolkit · AI 에이전트 원클릭 세팅 · ${stamp} · ${p.os} · 범위 ${p.scope} · 대상 ${p.agents.join(',') || '없음'}`);
     L.push('# 이 파일은 설치 도우미 화면에서 만든 것입니다. 실행 전에 내용을 훑어보세요.');
     L.push('set -u');
     L.push(`SCOPE=${p.scope}`);
@@ -155,7 +155,7 @@
     L.push('  docker) have docker || { MISSING="Docker"; return 1; } ;;');
     L.push('esac; done; }');
     L.push('');
-    L.push('printf "%s== AI 에이전트 원클릭 세팅 ==%s\\n" "$B" "$N"');
+    L.push('printf "%s== Agent Toolkit · AI 에이전트 원클릭 세팅 ==%s\\n" "$B" "$N"');
     if (p.scope === 'project') L.push('printf "프로젝트 범위로 설치합니다. 대상 폴더: %s\\n" "$PWD"');
     if (p.os === 'wsl') {
       L.push('if ! grep -qi microsoft /proc/version 2>/dev/null; then printf "%sWSL이 아닌 것 같습니다. 그래도 계속합니다.%s\\n" "$Y" "$N"; fi');
@@ -266,7 +266,7 @@
   function ps(p, CAT, stamp) {
     const L = [];
     const g = p.scope === 'user';
-    L.push(`# AI 에이전트 원클릭 세팅 · ${stamp} · windows · 범위 ${p.scope} · 대상 ${p.agents.join(',') || '없음'}`);
+    L.push(`# Agent Toolkit · AI 에이전트 원클릭 세팅 · ${stamp} · windows · 범위 ${p.scope} · 대상 ${p.agents.join(',') || '없음'}`);
     L.push('# 이 파일은 설치 도우미 화면에서 만든 것입니다. 실행 전에 내용을 훑어보세요.');
     L.push('try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}');
     L.push("$ErrorActionPreference = 'Continue'");
@@ -296,7 +296,7 @@
     L.push('  return $true');
     L.push('}');
     L.push('');
-    L.push('Write-Host "== AI 에이전트 원클릭 세팅 ==" -ForegroundColor White');
+    L.push('Write-Host "== Agent Toolkit · AI 에이전트 원클릭 세팅 ==" -ForegroundColor White');
     if (p.scope === 'project') L.push('Write-Host "프로젝트 범위로 설치합니다. 대상 폴더: $PWD"');
     const OKV = { claude: '$ClaudeOk', codex: '$CodexOk', gemini: '$GeminiOk', grok: '$GrokOk' };
     if (p.agents.length) {
@@ -421,5 +421,5 @@
 
   const API = { generate, plan, AGENTS };
   if (typeof module === 'object' && module.exports) module.exports = API;
-  else root.ClaudeSetupGen = API;
+  else root.AgentToolkitGen = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

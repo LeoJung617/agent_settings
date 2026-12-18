@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 에이전트 원클릭 세팅</title>
+<title>Agent Toolkit · AI 에이전트 원클릭 세팅</title>
 <meta name="claude:search" content="AI 코딩 에이전트에 플러그인, 스킬, MCP를 한 번에 설치하는 명령을 만들어 주는 화면. 운영체제와 붙일 AI, 하는 일을 고르면 추천 항목이 체크되고 터미널에 붙여넣을 설치 스크립트를 복사한다. 왼쪽은 항목 목록, 오른쪽은 설치 명령 작업지시서.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap">
@@ -101,7 +101,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <body>
 <div class="wrap">
 <header>
-  <h1>AI 에이전트 원클릭 세팅</h1>
+  <h1>Agent Toolkit · AI 에이전트 원클릭 세팅</h1>
   <p class="lead"><span id="agentNames">Claude Code, Codex CLI(OpenAI), Gemini CLI(Google), Grok Build(xAI)</span>에 같은 장비를 한 번에 설치합니다. 환경과 하는 일을 고르면 필요한 플러그인·스킬·MCP가 체크되고, 만들어진 명령을 터미널에 한 번 붙여넣으면 고른 AI마다 맞는 방식으로 설치됩니다. <a href="guide.html">어떤 항목이 들어 있는지 먼저 둘러보기</a></p>
 </header>
 
@@ -173,18 +173,18 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <script src="generator.js"></script>
 <script>
 {
-const C = window.CATALOG, G = window.ClaudeSetupGen;
+const C = window.CATALOG, G = window.AgentToolkitGen;
 document.getElementById('ver').textContent = C.VERSION + ' · 기준 ' + C.STANDARD.standard + ' v' + C.STANDARD.version;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const KEY = 'claude-setup-v1';
+const KEY = 'agent-toolkit-v1', OLD_KEY = 'claude-setup-v1'; // 옛 이름으로 저장한 선택도 불러옴
 const AG = G.AGENTS, AIDS = Object.keys(AG);
 // 에이전트 이름은 rules.yaml engines 에서 (catalog.js)
 document.getElementById('agentNames').textContent = AIDS.map((a) => (a === 'claude' ? AG[a].name : `${AG[a].name}(${AG[a].vendor})`)).join(', ');
 const guessOS = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : 'linux'; };
 let S = { os: guessOS(), agents: ['claude'], agentTab: 'claude', scope: 'user', prof: ['dev'], sel: null, view: 'paste' };
 try {
-  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || '{}');
   // 예전 저장값(code: true/false)을 에이전트 목록으로 옮김
   if ('code' in saved && !Array.isArray(saved.agents)) saved.agents = saved.code ? ['claude'] : [];
   delete saved.code;

@@ -42,7 +42,7 @@ test('데이터에 새 항목을 넣으면 코드 수정 없이 스크립트에 
 
 test('기준(rules.yaml)을 따름: 자원 종류·배지·core/pick·에이전트', () => {
   const d = load();
-  assert.strictEqual(d.std.standard, 'agent_settings.rules');
+  assert.strictEqual(d.std.standard, 'agent_toolkit.rules');
   const { typeOf } = require('../build.js');
   d.items.forEach((it) => assert.ok(d.std.resource_types.includes(typeOf(it)), it.id));
   const bad = load();

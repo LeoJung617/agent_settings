@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
- * 데이터 버전: 4781ae951dfb
+ * 데이터 버전: 2e69a8ce2954
  */
 (function (root) {
   const CATALOG = {
@@ -1770,7 +1770,7 @@
     "OFFICIAL": "anthropics/claude-plugins-official",
     "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
     "STANDARD": {
-      "standard": "agent_settings.rules",
+      "standard": "agent_toolkit.rules",
       "version": 1,
       "tiers": {
         "core": "기본 장비",
@@ -1778,7 +1778,7 @@
       }
     }
   };
-  CATALOG.VERSION = '4781ae951dfb';
+  CATALOG.VERSION = '2e69a8ce2954';
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

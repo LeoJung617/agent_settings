@@ -1,13 +1,13 @@
-# agent_toolkit
+# Agent Toolkit
 
 > 2026-12-18 agent_settings에서 이름을 바꿨습니다(담긴 것이 설정이 아니라 도구 목록과 설치기라서). 옛 주소는 GitHub가 새 주소로 넘겨 줍니다. 옛 마켓플레이스 이름(agent-settings)으로 붙인 에이전트는 아래 표의 명령으로 다시 붙입니다.
 
 ## AI 에이전트 원클릭 세팅 (`installer/`)
 
-「클로드 코드 플러그인 34개」 설치 가이드를 바탕으로(이후 항목 추가), 환경과 작업 영역에 맞춰 플러그인·스킬·MCP를 골라 **한 번에 설치하는 명령**을 만들어 주는 화면입니다.
-**Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI)** 중 고른 에이전트마다 맞는 방식으로 설치합니다.
+AI 코딩 에이전트에 쓸 플러그인·스킬·MCP 목록(40여 개)과, 그중 프로젝트에 맞는 것을 골라 **한 번에 설치하는** 도구(`plugin-picker`)입니다.
+**Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI)** 4종에 고른 에이전트마다 맞는 방식으로 설치합니다. 처음 목록은 「클로드 코드 플러그인 34개」 설치 가이드(2026-11-28)에서 가져왔습니다.
 
-### 시작하는 3가지 방법
+### 시작하는 4가지 방법
 
 | 방법 | 누가 | 어떻게 |
 | --- | --- | --- |
@@ -24,8 +24,6 @@
 | Grok Build | `grok plugin marketplace add LeoJung617/agent_toolkit` 후 `grok plugin install plugin-picker --trust` | `/plugin-picker:setup` |
 
 `--for` 는 설치할 에이전트입니다 (`claude,codex,gemini,grok` 중 쉼표로, 기본 `auto` 는 이 컴퓨터에 있는 것).
-
-저장소가 비공개인 동안에는 저장소에 접근 권한이 있는 사람만 플러그인을 설치할 수 있습니다 (git 인증 사용).
 
 ### 에이전트 모드가 하는 일 (`installer/skills/setup/SKILL.md`)
 
