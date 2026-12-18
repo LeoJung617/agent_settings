@@ -109,3 +109,19 @@ test('목록이 바뀌면 플러그인 버전을 올림 (catalog/released.json)'
   assert.strictEqual(rel[pv], require('../catalog.js').VERSION,
     `플러그인 ${pv} 에 기록된 목록과 지금 목록이 다릅니다. installer/.claude-plugin/plugin.json 의 version 을 올리고 node installer/build.js 를 실행하세요.`);
 });
+
+test('CHANGELOG.md 맨 위가 지금 플러그인 버전이고 날짜가 있음 (웹 화면 버전 표시에 씀)', () => {
+  const { release } = require('../build.js');
+  const r = release();
+  assert.deepStrictEqual(r.errs, [], r.errs.join('\n'));
+  assert.match(r.date, /^\d{4}-\d{2}-\d{2}$/);
+  const CAT = require('../catalog.js');
+  assert.deepStrictEqual(CAT.RELEASE, { version: r.version, date: r.date }, 'catalog.js 의 버전 표시가 낡음: node installer/build.js');
+});
+
+test('일하는 방식·결정 문서가 저장소에 있음 (GitHub만 받아도 이어 가기)', () => {
+  const fs = require('node:fs');
+  const root = path.join(__dirname, '..', '..');
+  for (const f of ['AGENTS.md', 'CHANGELOG.md', 'docs/WORKFLOW.md', 'docs/DECISIONS.md']) assert.ok(fs.existsSync(path.join(root, f)), f + ' 없음');
+  assert.match(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), /docs\/WORKFLOW\.md/);
+});

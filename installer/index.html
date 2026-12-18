@@ -24,6 +24,7 @@ header{padding:28px 0 8px}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
 .lead{margin:0;color:var(--mut);max-width:62ch}
 .lead a{color:var(--acc);font-weight:600}
+.rel{margin:6px 0 0;font-size:14px;color:var(--mut)}.rel a{color:var(--acc);font-weight:600}
 h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
 .sub{color:var(--mut);font-size:14px;margin:0 0 12px}
 .setup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
@@ -103,6 +104,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <header>
   <h1>Agent Toolkit · AI 에이전트 원클릭 세팅</h1>
   <p class="lead"><span id="agentNames">Claude Code, Codex CLI(OpenAI), Gemini CLI(Google), Grok Build(xAI)</span>에 같은 장비를 한 번에 설치합니다. 환경과 하는 일을 고르면 필요한 플러그인·스킬·MCP가 체크되고, 만들어진 명령을 터미널에 한 번 붙여넣으면 고른 AI마다 맞는 방식으로 설치됩니다. <a href="guide.html">어떤 항목이 들어 있는지 먼저 둘러보기</a></p>
+  <p class="rel" id="rel"></p>
 </header>
 
 <section class="agent" aria-label="에이전트에게 맡기기">
@@ -175,6 +177,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 {
 const C = window.CATALOG, G = window.AgentToolkitGen;
 document.getElementById('ver').textContent = C.VERSION + ' · 기준 ' + C.STANDARD.standard + ' v' + C.STANDARD.version;
+if (C.RELEASE) document.getElementById('rel').innerHTML = `v${C.RELEASE.version} · ${C.RELEASE.date} 업데이트 · <a href="https://github.com/LeoJung617/agent_toolkit/blob/main/CHANGELOG.md" target="_blank" rel="noopener">변경 내역</a>`;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'agent-toolkit-v1', OLD_KEY = 'claude-setup-v1'; // 옛 이름으로 저장한 선택도 불러옴

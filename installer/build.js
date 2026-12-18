@@ -17,6 +17,7 @@ const DIR = path.join(__dirname, 'catalog');
 const OUT = path.join(__dirname, 'catalog.js');
 const PLUGIN = path.join(__dirname, '.claude-plugin', 'plugin.json');
 const RELEASED = path.join(DIR, 'released.json');
+const CHANGELOG = path.join(__dirname, '..', 'CHANGELOG.md');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
 
 const RULES_STANDARD = 'agent_toolkit.rules';
@@ -24,6 +25,20 @@ const RULES_VERSIONS = [1];
 const RULES_FILE = 'rules.yaml';
 const pickRules = (r) => ({ profiles: (r && r.profiles) || [], modes: (r && r.modes) || [], rules: (r && r.recommend) || {} });
 const TIERS = ['core', 'pick'];
+
+// 지금 플러그인 버전과 CHANGELOG.md 의 그 버전 날짜. 화면 위쪽 "v3.1.0 · 날짜 업데이트" 에 씁니다.
+// CHANGELOG.md 에 "## 버전 — YYYY-MM-DD" 제목이 없으면 오류 (버전만 올리고 변경 내역을 빠뜨리지 않도록)
+function release() {
+  const { version } = JSON.parse(fs.readFileSync(PLUGIN, 'utf8'));
+  const log = fs.existsSync(CHANGELOG) ? fs.readFileSync(CHANGELOG, 'utf8') : '';
+  const esc = version.replace(/\./g, '\\.');
+  const m = new RegExp(`^## ${esc} — (\\d{4}-\\d{2}-\\d{2})\\s*$`, 'm').exec(log);
+  const top = /^## (\S+) — /m.exec(log);
+  const errs = [];
+  if (!m) errs.push(`CHANGELOG.md 에 지금 버전(${version})의 "## ${version} — YYYY-MM-DD" 항목이 없습니다`);
+  else if (top && top[1] !== version) errs.push(`CHANGELOG.md 맨 위 항목(${top[1]})이 지금 버전(${version})이 아닙니다`);
+  return { version, date: m ? m[1] : null, errs };
+}
 
 // rules.yaml 의 자원 종류(resource_types) 중 무엇인지. items.json 에 type 이 있으면 그 값을 씁니다.
 function typeOf(it) {
@@ -137,6 +152,7 @@ function render(data) {
     },
   };
   const json = JSON.stringify(body, null, 2);
+  const rel = release();
   const version = crypto.createHash('sha256').update(json).digest('hex').slice(0, 12);
   return `/* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
@@ -145,6 +161,7 @@ function render(data) {
 (function (root) {
   const CATALOG = ${json.replace(/\n/g, '\n  ')};
   CATALOG.VERSION = '${version}';
+  CATALOG.RELEASE = ${JSON.stringify({ version: rel.version, date: rel.date })};
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -153,7 +170,7 @@ function render(data) {
 
 function main() {
   const data = load();
-  const errs = validate(data);
+  const errs = validate(data).concat(release().errs);
   if (errs.length) { console.error('카탈로그 데이터 오류:\n  ' + errs.join('\n  ')); process.exit(1); }
   const out = render(data);
   if (process.argv.includes('--check')) {
@@ -173,4 +190,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { load, validate, render, typeOf, AGENT_IDS, RULES_FILE, ITEM_KEYS, STEP_KEYS };
+module.exports = { load, validate, release, render, typeOf, AGENT_IDS, RULES_FILE, ITEM_KEYS, STEP_KEYS };
