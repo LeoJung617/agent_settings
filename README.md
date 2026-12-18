@@ -5,7 +5,7 @@
 ## AI 에이전트 원클릭 세팅 (`installer/`)
 
 **👉 웹 화면 (링크만 있으면 누구나 열 수 있음): https://claude.ai/artifact/BuYNkwMpS4RasfExqTVTgP**
-고를 AI와 항목을 체크하면 설치 명령이 만들어집니다. 바뀐 내역은 [CHANGELOG.md](CHANGELOG.md), 일하는 방식과 결정은 [docs/](docs/WORKFLOW.md) 에 있습니다. 화면 위쪽 「어떤 항목이 들어 있는지 먼저 둘러보기」가 전체 항목 안내입니다.
+고를 AI와 항목을 체크하면 설치 명령이 만들어집니다. 바뀐 내역은 [CHANGELOG.md](CHANGELOG.md) 에 있습니다. 화면 위쪽 「어떤 항목이 들어 있는지 먼저 둘러보기」가 전체 항목 안내입니다.
 
 AI 코딩 에이전트에 쓸 플러그인·스킬·MCP 목록(40여 개)과, 그중 프로젝트에 맞는 것을 골라 **한 번에 설치하는** 도구(`plugin-picker`)입니다.
 **Claude Code, Codex(OpenAI), Gemini CLI(Google), Grok Build(xAI)** 4종에 고른 에이전트마다 맞는 방식으로 설치합니다. 처음 목록은 「클로드 코드 플러그인 34개」 설치 가이드(2026-11-28)에서 가져왔습니다.

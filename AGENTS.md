@@ -4,7 +4,7 @@
 
 필요한 것은 Node.js 하나입니다. 외부 패키지가 없어 `npm install` 이 필요 없습니다. 다른 서비스나 계정 없이 이 저장소만으로 동작합니다.
 
-**이 저장소에서 일을 이어 받는 에이전트**는 먼저 [`docs/WORKFLOW.md`](docs/WORKFLOW.md)(일하는 방식·버전·게시·복구)와 [`docs/DECISIONS.md`](docs/DECISIONS.md)(지금까지의 결정)를 읽습니다. 바뀐 내역은 [`CHANGELOG.md`](CHANGELOG.md) 입니다.
+바뀐 내역은 [`CHANGELOG.md`](CHANGELOG.md) 입니다.
 
 ## 이 주소만 받았다면 (설치 없이 바로)
 
@@ -56,14 +56,14 @@ installer/
   skills/setup/SKILL.md   에이전트용 세팅 절차 (/plugin-picker:setup)
   test/         node --test installer/test/*.test.js
 .claude-plugin/marketplace.json, installer/.claude-plugin/plugin.json   플러그인 정의 (version 이 곧 툴킷 버전)
-CHANGELOG.md   버전별 변경 내역
-docs/WORKFLOW.md, docs/DECISIONS.md   일하는 방식·복구 순서, 결정 기록
+CHANGELOG.md   버전별 변경 내역 (맨 위 = plugin.json 버전)
+.github/workflows/release.yml   버전이 main 에 들어오면 릴리스 v버전 자동 생성
 ```
 
 ## 지킬 것
 
-- 목록이나 동작을 바꾸면 `installer/.claude-plugin/plugin.json` 의 `version` 을 올리고, `CHANGELOG.md` 맨 위에 그 버전을 적고, `node installer/build.js` 를 실행합니다. 빠뜨리면 테스트가 실패합니다. 머지 후 GitHub 릴리스와 웹 화면 재게시까지 합니다 (`docs/WORKFLOW.md`).
-- 요청을 처리할 때 관련 문서(README, AGENTS.md, SKILL.md, catalog/README.md, CHANGELOG.md, docs/)를 같은 PR 에서 함께 고칩니다. 결정은 `docs/DECISIONS.md` 에 남깁니다.
+- 목록이나 동작을 바꾸면 `installer/.claude-plugin/plugin.json` 의 `version` 을 올리고, `CHANGELOG.md` 맨 위에 그 버전을 적고, `node installer/build.js` 를 실행합니다. 빠뜨리면 테스트가 실패합니다. 릴리스는 머지되면 GitHub Actions 가 자동으로 만들고, 웹 화면은 다시 게시합니다.
+- 동작을 바꾸면 관련 문서(README, AGENTS.md, SKILL.md, catalog/README.md, CHANGELOG.md)를 같은 PR 에서 함께 고칩니다.
 - 바꾼 뒤 `node --test installer/test/*.test.js` 가 모두 통과해야 합니다.
 - 설치 대상은 터미널 AI 4종뿐입니다. 채팅 앱(Claude Desktop 채팅, claude.ai, ChatGPT, Gemini)의 자동 설정은 넣지 않습니다. 채팅 앱은 `guide.html` 의 커넥터 연결 안내만 합니다.
 - 다른 서비스(외부 메모리·동기화)와 직접 연결하지 않습니다. 원본은 이 저장소 `installer/catalog/` 하나입니다.

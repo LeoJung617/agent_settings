@@ -1,0 +1,30 @@
+# plugin.json 의 version 이 main 에 새로 들어오면 GitHub 릴리스 v버전 을 자동으로 만듭니다.
+# 본문은 CHANGELOG.md 의 그 버전 항목입니다. 이미 있는 버전은 건너뜁니다.
+# Actions 탭에서 "Run workflow" 로 직접 돌려도 됩니다.
+name: release
+on:
+  push:
+    branches: [main]
+    paths: [installer/.claude-plugin/plugin.json, CHANGELOG.md]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 테스트
+        run: node --test installer/test/*.test.js
+      - name: 릴리스 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./installer/.claude-plugin/plugin.json').version")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v 은 이미 있습니다"; exit 0; fi
+          d=$(node -p "require('./installer/catalog.js').RELEASE.date")
+          awk -v h="## $v — " 'index($0,h)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          gh release create "v$v" --target "$GITHUB_SHA" --title "v$v ($d)" --notes-file notes.md
