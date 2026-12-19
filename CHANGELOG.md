@@ -6,6 +6,10 @@ Agent Toolkit(plugin-picker)의 버전마다 무엇이 달라졌는지 적습니
 - 버전 올리는 기준: 항목·동작이 바뀌면 올립니다. 문서만 바뀌면 올리지 않고 다음 버전에 함께 적습니다. 큰 구조 변경은 앞자리(3.0.0), 기능 추가는 가운데(3.1.0), 고침은 끝자리(3.0.1).
 - 버전을 올려 main 에 머지하면 GitHub Actions(`.github/workflows/release.yml`)가 릴리스 `v버전` 을 이 파일의 그 버전 내용으로 자동으로 만듭니다. 웹 화면은 따로 다시 게시합니다.
 
+## 3.2.2 — 2026-12-19
+- 변경: 웹 화면에서 「약관·요금」 경고를 「유료 서비스」와 「약관 확인」으로 나누고, Agent Toolkit 자체는 무료라고 적음 (약관 표시가 요금처럼 읽히던 문제).
+- 변경: 웹 화면은 GitHub Pages 한 곳에서 관리. 예전 claude.ai 아티팩트 주소는 Pages 로 안내만 함.
+
 ## 3.2.1 — 2026-12-19
 - 추가: 웹 화면을 GitHub Pages(https://leojung617.github.io/agent_toolkit/)로도 배포. main 에 화면 파일이 바뀌면 자동 (`.github/workflows/pages.yml`). claude.ai 아티팩트도 그대로 둠.
 - 변경: 주간 점검 반영 주기를 매월 → 매주로. 이슈가 올라온 날 에이전트가 검증해 보고하고, 고른 것만 PR.

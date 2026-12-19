@@ -275,8 +275,11 @@ function renderSide() {
   C.RULES.overlaps.filter((o) => o.items.every((x) => S.sel.includes(x))).forEach((o) => w.push(`<b>겹침</b> ${esc(o.note)}`));
   const hooks = items.filter((it) => it.flags.includes('hooks')).map((it) => it.name);
   if (hooks.length) w.push(`<b>훅 포함</b> ${esc(hooks.join(', '))}: 작업 중 자동 실행되는 스크립트가 들어옵니다.`);
-  const pay = items.filter((it) => it.flags.includes('paid') || it.flags.includes('terms')).map((it) => it.name);
-  if (pay.length) w.push(`<b>약관·요금</b> ${esc(pay.join(', '))}: 사용 전에 README를 확인하세요.`);
+  // Agent Toolkit 은 무료. 아래는 고른 도구 쪽 사정입니다.
+  const paid = items.filter((it) => it.flags.includes('paid')).map((it) => it.name);
+  if (paid.length) w.push(`<b>유료 서비스</b> ${esc(paid.join(', '))}: 이 도구를 쓰려면 그 회사의 유료 구독이 필요합니다. Agent Toolkit 자체는 무료입니다.`);
+  const terms = items.filter((it) => it.flags.includes('terms')).map((it) => it.name);
+  if (terms.length) w.push(`<b>약관 확인</b> ${esc(terms.join(', '))}: 다른 서비스나 소프트웨어의 이용 약관·저작권을 지켜야 하는 도구입니다. 돈이 드는 것은 아니니, 쓰기 전에 그 저장소 README를 확인하세요.`);
   if (!S.agents.length) w.push('<b>대상 없음</b> 2번에서 설치할 AI를 하나 이상 고르세요.');
   $('#warns').innerHTML = w.map((x) => `<div class="warn">${x}</div>`).join('');
   const need = new Set(); items.forEach((it) => it.needs.forEach((n) => need.add(n)));
