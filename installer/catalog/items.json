@@ -1265,5 +1265,101 @@
       "스크립트(캡처·녹화·검사)는 Node.js 22 이상과 Chrome(또는 Chromium)을 씁니다. MP4·GIF 로 뽑으려면 ffmpeg 도 있으면 좋습니다.",
       "설치 확인: 스킬 폴더의 scripts/selftest.mjs 를 node 로 실행. 업그레이드는 같은 방법으로 다시 설치하면 됩니다."
     ]
+  },
+  {
+    "no": 41,
+    "id": "find-skills",
+    "name": "Find Skills",
+    "cat": "스킬 찾기",
+    "tier": "pick",
+    "type": "skill",
+    "line": "필요한 스킬을 찾아 설치까지 도와주는 스킬",
+    "what": "“이런 일 해 주는 스킬 있어?” 하고 물으면 공개 스킬 모음(skills.sh)에서 맞는 스킬을 찾아 보여 주고, 고르면 설치해 줍니다. Vercel 이 만든 skills 명령(npx skills)을 씁니다. 찾은 스킬은 남이 만든 것이니 설치 전에 내용을 확인하세요.",
+    "use": "“PR 리뷰 도와주는 스킬 찾아줘” 처럼 요청하세요.",
+    "repo": "https://github.com/vercel-labs/skills",
+    "profiles": [],
+    "needs": [
+      "node"
+    ],
+    "flags": [],
+    "steps": [
+      {
+        "op": "skills",
+        "args": "vercel-labs/skills --skill find-skills"
+      }
+    ]
+  },
+  {
+    "no": 42,
+    "id": "headroom",
+    "name": "Headroom",
+    "cat": "토큰 절약",
+    "tier": "pick",
+    "type": "setting",
+    "line": "AI가 읽는 내용을 압축해 입력 토큰 절약",
+    "what": "도구 결과, 로그, 파일처럼 AI가 읽는 내용을 보내기 전에 내 컴퓨터에서 압축해 입력 토큰(비용)을 줄입니다. 반복이 많은 JSON·로그에서 효과가 크고 일반 글에서는 작습니다. 내 컴퓨터에 작은 중계 서버를 띄워 그 서버를 거치게 하는 방식이라 초보자에게는 필요하지 않습니다. 압축 통계를 보내는 익명 전송이 기본으로 켜져 있습니다(프롬프트·코드는 보내지 않음).",
+    "use": "claude 대신 headroom wrap claude 로 시작하세요 (Codex 는 headroom wrap codex). 절약량은 headroom perf 로 봅니다.",
+    "repo": "https://github.com/headroomlabs-ai/headroom",
+    "profiles": [],
+    "modes": [
+      "saver"
+    ],
+    "needs": [
+      "uv"
+    ],
+    "flags": [
+      "server",
+      "manual"
+    ],
+    "agents": [
+      "claude",
+      "codex",
+      "grok"
+    ],
+    "steps": [
+      {
+        "op": "run",
+        "label": "Headroom 설치 (Python 3.13 으로 따로 설치)",
+        "sh": "uv tool install --python 3.13 \"headroom-ai[all]\"",
+        "ps": "uv tool install --python 3.13 \"headroom-ai[all]\""
+      }
+    ],
+    "after": [
+      "쓸 때마다: claude 대신 headroom wrap claude, Codex 는 headroom wrap codex 로 시작합니다. Grok Build 는 headroom wrap grok-build 를 켜 둔 채로 grok 을 씁니다.",
+      "되돌리기: headroom unwrap claude (codex, grok-build 도 같은 식). 상태 확인: headroom doctor",
+      "익명 통계 끄기: 환경 변수 HEADROOM_TELEMETRY=off"
+    ]
+  },
+  {
+    "no": 43,
+    "id": "task-observer",
+    "name": "Task Observer",
+    "cat": "스킬 관리",
+    "tier": "pick",
+    "type": "skill",
+    "line": "일하는 모습을 보고 스킬을 새로 만들거나 고치자고 제안",
+    "what": "작업하는 동안 옆에서 지켜보다가, 내가 AI 결과를 고친 부분이나 반복하는 일을 기록해 두고 “이 스킬을 이렇게 고치자”, “이 일은 새 스킬로 만들자” 하고 제안합니다. 바꾸는 건 내가 승인한 것만입니다. 스킬을 여러 개 쓰고 계속 늘려 갈 사람에게 맞습니다. 매 세션 약 1만 토큰을 씁니다.",
+    "use": "설치 뒤 CLAUDE.md 에 활성화 문단을 넣어야 매번 켜집니다. 세션 끝에 “기록한 관찰 있어?” 하고 물어보세요.",
+    "repo": "https://github.com/rebelytics/one-skill-to-rule-them-all",
+    "profiles": [],
+    "needs": [
+      "node"
+    ],
+    "flags": [
+      "manual"
+    ],
+    "agents": [
+      "claude"
+    ],
+    "steps": [
+      {
+        "op": "skills",
+        "args": "rebelytics/one-skill-to-rule-them-all --skill task-observer"
+      }
+    ],
+    "after": [
+      "설치만으로는 잘 켜지지 않습니다. 스킬 폴더의 references/environments.md 에 있는 활성화 문단을 CLAUDE.md 에 붙이고, 원하면 같은 파일의 세션 시작 훅도 넣으세요.",
+      "확인: 새 세션에서 평소 일을 한 뒤 skill-observations/observation-log/ 폴더가 생기는지 봅니다."
+    ]
   }
 ]
