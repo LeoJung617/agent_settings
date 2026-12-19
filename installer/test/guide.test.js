@@ -31,3 +31,23 @@ test('채팅 앱 커넥터 안내: connector 주소는 https 이고 안내 섹�
   for (const it of conns) assert.match(it.connector, /^https:\/\//, it.id);
   for (const it of C.ITEMS) assert.ok(!('desktop' in it), `${it.id}: desktop 필드는 없어짐 (connector 사용)`);
 });
+
+test('두 화면의 세팅 도구 붙이기 명령이 같고 README 와도 맞다', () => {
+  const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const readme = fs.readFileSync(path.join(__dirname, '..', '..', 'README.md'), 'utf8');
+  const cmds = (s) => [...s.matchAll(/cmd: '([^']+)'/g)].map((m) => m[1]);
+  assert.strictEqual(cmds(index).length, 4);
+  assert.deepStrictEqual(cmds(guide()), cmds(index));
+  for (const c of cmds(index)) for (const part of c.split('; ')) assert.ok(readme.includes(part), `README 에 없음: ${part}`);
+});
+
+test('처음 화면은 두 방법(맡기기·직접 고르기)과 에이전트용 안내를 정적 HTML 로 보여 준다', () => {
+  const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(index, /AGENTS\.md 를 읽고 이 프로젝트에 맞게 세팅해줘/);
+  assert.match(index, /class="forai"[^]*AGENTS\.md[^]*items\.json/);
+  assert.match(index, /id="step1"/);
+  // 안내 페이지의 요청 문장도 주소를 담아 세팅 도구 없이 통함
+  assert.match(guide(), /const askFor = \(it\) => `\$\{ADDR\}/);
+});
+
+function guide() { return html; }
