@@ -1,6 +1,6 @@
 # AGENTS.md — 에이전트용 안내
 
-이 저장소(**Agent Toolkit**, 저장소 이름 agent_toolkit, 옛 이름 agent_settings)는 AI 에이전트 원클릭 세팅 도구(plugin-picker)입니다. 플러그인·스킬·MCP 목록(카탈로그)에서 프로젝트에 맞는 것을 골라 Claude Code, Codex CLI, Gemini CLI, Grok Build 에 설치합니다. 사람용 설명은 `README.md`, 사람이 직접 고르는 웹 화면은 https://claude.ai/artifact/BuYNkwMpS4RasfExqTVTgP 입니다 (사용자가 직접 고르고 싶어 하면 이 주소를 알려 주세요).
+이 저장소(**Agent Toolkit**, 저장소 이름 agent_toolkit, 옛 이름 agent_settings)는 AI 에이전트 원클릭 세팅 도구(plugin-picker)입니다. 플러그인·스킬·MCP 목록(카탈로그)에서 프로젝트에 맞는 것을 골라 Claude Code, Codex CLI, Gemini CLI, Grok Build 에 설치합니다. 사람용 설명은 `README.md`, 사람이 직접 고르는 웹 화면은 https://leojung617.github.io/agent_toolkit/ 입니다 (같은 화면이 claude.ai 아티팩트 https://claude.ai/artifact/BuYNkwMpS4RasfExqTVTgP 에도 있음) (사용자가 직접 고르고 싶어 하면 이 주소를 알려 주세요).
 
 필요한 것은 Node.js 하나입니다. 외부 패키지가 없어 `npm install` 이 필요 없습니다. 다른 서비스나 계정 없이 이 저장소만으로 동작합니다.
 
@@ -61,15 +61,16 @@ installer/
 CHANGELOG.md   버전별 변경 내역 (맨 위 = plugin.json 버전)
 .github/workflows/release.yml   버전이 main 에 들어오면 릴리스 v버전 자동 생성
 .github/workflows/watch.yml     매주 일요일 「주간 점검」 이슈 (기록은 watch-data 브랜치)
+.github/workflows/pages.yml     웹 화면을 GitHub Pages 로 배포 (main 에 화면 파일이 바뀌면)
 .github/ISSUE_TEMPLATE/candidate.yml   SNS 등에서 본 도구를 남기는 「후보 제보」 양식
 ```
 
 ## 주간 점검 반영
 
-매주 GitHub Actions 가 「주간 점검」 이슈를 올립니다 (자세한 건 `installer/watch/README.md`). 목록 반영은 매월 한 번, 사람이 요청하면 이렇게 합니다.
+매주 GitHub Actions 가 「주간 점검」 이슈를 올립니다 (자세한 건 `installer/watch/README.md`). 목록 반영도 주 단위입니다. 이슈가 올라온 뒤(또는 사람이 요청하면) 이렇게 합니다.
 
-1. 지난 4주의 「주간 점검」 이슈(닫힌 것 포함)와 열린 「후보 제보」 이슈를 읽습니다. `gh api 'repos/LeoJung617/agent_toolkit/issues?labels=주간 점검&state=all&per_page=5'`
-2. 사람이 체크하거나 댓글로 고른 것을 먼저, 그다음 「검토 후보」 상위 몇 개를 봅니다. 고른 게 없으면 제안만 하고 멈춥니다.
+1. 최근 「주간 점검」 이슈 두 개(지난주 것은 닫혀 있음)와 열린 「후보 제보」 이슈를 읽습니다. `gh api 'repos/LeoJung617/agent_toolkit/issues?labels=주간 점검&state=all&per_page=5'`
+2. 사람이 체크하거나 댓글로 고른 것을 먼저, 그다음 「검토 후보」 상위 3~5개를 봅니다. 고른 게 없으면 검증 결과와 제안만 보고하고 멈춥니다.
 3. 후보마다 `installer/catalog/README.md` 「항목 추가·수정 순서」대로 검증합니다: README 에서 설치 명령 확인, 가능하면 실제 설치, 되는 에이전트(`agents`), 배지(`flags`), 기존 항목과 겹침(`overlaps`). 겹치면 추가가 아니라 교체를 제안합니다. 목록은 40개 안팎을 유지합니다.
 4. 「정리 후보」와 「설치 안내가 바뀐 항목」은 저장소를 열어 확인하고 설치 단계를 고치거나 빼는 것을 제안합니다.
 5. 「추천 묶음 점검」을 보고 묶음(`rules.yaml` `profiles`)과 추천 규칙(`signals`, `keywords`) 변경을 제안합니다. 묶음을 새로 만들거나 합치는 것은 사람이 정합니다.
@@ -82,4 +83,4 @@ CHANGELOG.md   버전별 변경 내역 (맨 위 = plugin.json 버전)
 - 바꾼 뒤 `node --test installer/test/*.test.js` 가 모두 통과해야 합니다.
 - 설치 대상은 터미널 AI 4종뿐입니다. 채팅 앱(Claude Desktop 채팅, claude.ai, ChatGPT, Gemini)의 자동 설정은 넣지 않습니다. 채팅 앱은 `guide.html` 의 커넥터 연결 안내만 합니다.
 - 다른 서비스(외부 메모리·동기화)와 직접 연결하지 않습니다. 원본은 이 저장소 `installer/catalog/` 하나입니다.
-- 웹 페이지는 claude.ai 아티팩트입니다. 머지만으로는 바뀌지 않고 다시 게시해야 합니다. Vercel 등 다른 배포는 없습니다.
+- 웹 화면은 두 곳입니다. GitHub Pages(`.github/workflows/pages.yml`)는 머지되면 자동으로 배포되고, claude.ai 아티팩트는 다시 게시해야 합니다. Vercel 등 다른 배포는 없습니다.

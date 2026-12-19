@@ -4,7 +4,7 @@
 
 ## AI 에이전트 원클릭 세팅 (`installer/`)
 
-**👉 웹 화면 (링크만 있으면 누구나 열 수 있음): https://claude.ai/artifact/BuYNkwMpS4RasfExqTVTgP**
+**👉 웹 화면 (누구나 열 수 있음): https://leojung617.github.io/agent_toolkit/** (같은 화면을 claude.ai 에서도 열 수 있음: https://claude.ai/artifact/BuYNkwMpS4RasfExqTVTgP)
 고를 AI와 항목을 체크하면 설치 명령이 만들어집니다. 바뀐 내역은 [CHANGELOG.md](CHANGELOG.md) 에 있습니다. 화면 위쪽 「어떤 항목이 들어 있는지 먼저 둘러보기」가 전체 항목 안내입니다.
 
 AI 코딩 에이전트에 쓸 플러그인·스킬·MCP 목록(40여 개)과, 그중 프로젝트에 맞는 것을 골라 **한 번에 설치하는** 도구(`plugin-picker`)입니다.
@@ -16,8 +16,8 @@ AI 코딩 에이전트에 쓸 플러그인·스킬·MCP 목록(40여 개)과, �
 | --- | --- | --- |
 | 에이전트에게 주소만 주기 | 아무것도 설치하고 싶지 않은 사람 | 프로젝트 폴더에서 쓰는 에이전트에게 “https://github.com/LeoJung617/agent_toolkit 의 AGENTS.md 를 읽고 이 프로젝트에 맞게 세팅해줘” |
 | 에이전트에게 맡기기 | 에이전트를 이미 쓰는 사람 | 아래 표의 한 줄을 한 번 실행 → 프로젝트 폴더에서 “이 프로젝트에 맞게 세팅해줘” |
-| 무엇이 있는지 보기 | 처음 보는 사람 | `installer/guide.html`(아티팩트의 「항목 둘러보기」)에서 전체 목록·하는 일·요청 문장 확인 → 에이전트에게 “「항목 이름」 설치해줘” |
-| 웹 화면에서 고르기 | 처음 쓰는 사람 | [웹 화면](https://claude.ai/artifact/BuYNkwMpS4RasfExqTVTgP) (또는 `installer/index.html`)을 열고 붙일 AI와 항목을 고른 뒤 명령 복사 → 터미널에 붙여넣기 |
+| 무엇이 있는지 보기 | 처음 보는 사람 | [항목 안내](https://leojung617.github.io/agent_toolkit/guide.html)(`installer/guide.html`)에서 전체 목록·하는 일·요청 문장 확인 → 에이전트에게 “「항목 이름」 설치해줘” |
+| 웹 화면에서 고르기 | 처음 쓰는 사람 | [웹 화면](https://leojung617.github.io/agent_toolkit/) (또는 `installer/index.html`)을 열고 붙일 AI와 항목을 고른 뒤 명령 복사 → 터미널에 붙여넣기 |
 | 명령줄 | 스크립트·CI | `node installer/cli.js recommend --dir . --goal "하려는 일" --for codex` → `node installer/cli.js install --recommended --for codex --yes` |
 
 | 에이전트 | 세팅 도구(plugin-picker) 붙이기 | 부르기 |
@@ -96,7 +96,7 @@ AI 코딩 에이전트에 쓸 플러그인·스킬·MCP 목록(40여 개)과, �
 
 ### 새 도구 주간 점검
 
-매주 일요일 GitHub Actions 가 새로 뜨는 도구 후보, 지금 목록 항목의 상태(보관·이동·오래 멈춤·설치 안내 변화), 추천 묶음(작업 영역)을 점검해 「주간 점검」 이슈로 올립니다. 판정은 GitHub 숫자(별·증가·최근 커밋·라이선스·설치 명령)로 하고, SNS 에서 본 것은 「후보 제보」 이슈 양식으로 남깁니다. 목록은 자동으로 바뀌지 않고, 매월 이슈에서 고른 것만 PR 로 반영합니다. 자세한 건 [`installer/watch/README.md`](installer/watch/README.md).
+매주 일요일 GitHub Actions 가 새로 뜨는 도구 후보, 지금 목록 항목의 상태(보관·이동·오래 멈춤·설치 안내 변화), 추천 묶음(작업 영역)을 점검해 「주간 점검」 이슈로 올립니다. 판정은 GitHub 숫자(별·증가·최근 커밋·라이선스·설치 명령)로 하고, SNS 에서 본 것은 「후보 제보」 이슈 양식으로 남깁니다. 목록은 자동으로 바뀌지 않습니다. 같은 날 에이전트가 후보를 검증해 프로젝트 채팅에 보고하고, 사람이 고른 것만 PR 로 반영합니다 (주 단위). 자세한 건 [`installer/watch/README.md`](installer/watch/README.md).
 
 ### 추천 순서
 
