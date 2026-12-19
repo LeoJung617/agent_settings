@@ -275,7 +275,7 @@ async function scan({ sources, items, rules = {}, healthChecks = [], prev, now =
     else {
       const r = res.body;
       if (lc(r.full_name) !== k) reasons.push(`저장소가 옮겨짐 → ${r.full_name}`);
-      if (r.archived) reasons.push('개발 종료 표시(archived)');
+      if (r.archived) reasons.push('개발 종료(archived)');
       const idle = daysBetween(r.pushed_at, now);
       if (idle > sources.health.staleDays) reasons.push(`${idle}일째 커밋 없음`);
       const hist = pushStars((old.repos[k] || {}).stars, today, r.stargazers_count);

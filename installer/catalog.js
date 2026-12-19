@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
- * 데이터 버전: 484dfad0a16b
+ * 데이터 버전: c57c2ed5f5c6
  */
 (function (root) {
   const CATALOG = {
@@ -1933,13 +1933,13 @@
       "checks": [
         {
           "id": "alive",
-          "label": "개발 종료 표시 없음",
-          "rule": "저장소가 있고, 만든 사람이 「개발 종료」 표시(GitHub archived: 더 이상 고치지 않는다는 읽기 전용 잠금)를 하지 않았다"
+          "label": "운영 중",
+          "rule": "개발 종료(archived) 표시가 없다"
         },
         {
           "id": "recent",
           "label": "최근 커밋",
-          "rule": "최근 90일 안에 커밋이 있다",
+          "rule": "90일 안에 커밋이 있다",
           "days": 90
         },
         {
@@ -1951,14 +1951,14 @@
         {
           "id": "issues",
           "label": "이슈 대응",
-          "rule": "최근 90일에 새로 열린 이슈의 절반 이상이 닫혔거나 답글이 달렸다 (새 이슈가 없으면 통과)",
+          "rule": "90일간 새 이슈의 절반 이상이 닫히거나 답글을 받았다",
           "days": 90,
           "ratio": 0.5
         },
         {
           "id": "license",
           "label": "라이선스",
-          "rule": "라이선스가 있어 쓰는 조건이 분명하다"
+          "rule": "라이선스가 있다"
         }
       ]
     },
@@ -1973,8 +1973,8 @@
       }
     }
   };
-  CATALOG.VERSION = '484dfad0a16b';
-  CATALOG.RELEASE = {"version":"3.4.1","date":"2026-12-19"};
+  CATALOG.VERSION = 'c57c2ed5f5c6';
+  CATALOG.RELEASE = {"version":"3.4.2","date":"2026-12-19"};
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
