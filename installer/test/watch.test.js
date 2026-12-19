@@ -108,7 +108,7 @@ test('둘째 주: 2주 연속은 검토 후보, 목록 항목 문제·설치 안
 
   assert.deepStrictEqual(report.review.map((c) => c.full).sort(), ['hot/tool', 'q/one', 'q/three', 'q/two']);
   const h = report.health.map((x) => `${x.names}: ${x.reasons.join(', ')}`).join('\n');
-  assert.match(h, /Alpha: 보관됨/);
+  assert.match(h, /Alpha: 개발 종료 표시/);
   assert.match(h, /Beta: 저장소가 없음\(404\)/);
   assert.match(h, /Setup: 공식 마켓에 setup 이\(가\) 없음/);
   assert.match(h, /Alpha: 공식 마켓에도 alpha/);

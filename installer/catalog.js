@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
- * 데이터 버전: f6ed87021d3b
+ * 데이터 버전: 484dfad0a16b
  */
 (function (root) {
   const CATALOG = {
@@ -1933,8 +1933,8 @@
       "checks": [
         {
           "id": "alive",
-          "label": "저장소 유지",
-          "rule": "저장소가 있고 보관(archived)되지 않았다"
+          "label": "개발 종료 표시 없음",
+          "rule": "저장소가 있고, 만든 사람이 「개발 종료」 표시(GitHub archived: 더 이상 고치지 않는다는 읽기 전용 잠금)를 하지 않았다"
         },
         {
           "id": "recent",
@@ -1973,8 +1973,8 @@
       }
     }
   };
-  CATALOG.VERSION = 'f6ed87021d3b';
-  CATALOG.RELEASE = {"version":"3.4.0","date":"2026-12-19"};
+  CATALOG.VERSION = '484dfad0a16b';
+  CATALOG.RELEASE = {"version":"3.4.1","date":"2026-12-19"};
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
