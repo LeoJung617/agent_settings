@@ -19,7 +19,7 @@
 
 - **검토 후보**: 관문을 `weeksForReview` 주 연속 넘은 저장소. 하루 이틀 반짝 뜬 것을 거릅니다.
 - **새로 걸린 후보**: 이번 주 처음 관문을 넘은 저장소.
-- **지금 목록 정리 후보**: 저장소 없음(404)·옮겨짐·보관됨, `staleDays` 일 넘게 커밋 없음, 별이 `starDropWeeks` 주 연속 줄어듦, 공식 마켓에서 빠짐, 공식 마켓에 같은 이름이 새로 생김.
+- **지금 목록 정리 후보**: 저장소 없음(404)·옮겨짐·개발 종료 표시(archived), `staleDays` 일 넘게 커밋 없음, 별이 `starDropWeeks` 주 연속 줄어듦, 공식 마켓에서 빠짐, 공식 마켓에 같은 이름이 새로 생김.
 - **설치 안내가 바뀐 항목**: README 의 설치 명령 줄이 지난주와 달라짐. 설치 단계를 다시 확인할 때입니다.
 - **추천 묶음 점검**: 작업 영역(`rules.yaml` `profiles`)마다 항목 수와 너무 적거나(`minItems` 미만) 많은(`maxItems` 초과) 묶음, 정리 후보가 걸린 묶음·추천 규칙, 후보마다 맞는 묶음(목표 키워드로 판정), 어느 묶음에도 안 맞는 후보가 같은 토픽으로 `newGroupMin` 개 이상 모이면 **새 묶음 후보**.
 - 공식 마켓플레이스(`official`)에 추가·빠진 플러그인, awesome 목록(`awesome`)에 새로 들어온 저장소, 열린 「후보 제보」 이슈.
@@ -30,7 +30,7 @@
 
 | 기준 | 통과 조건 | 보는 값 |
 | --- | --- | --- |
-| 저장소 유지 | 저장소가 있고 보관(archived)되지 않음 | `archived`, 404 |
+| 개발 종료 표시 없음 | 저장소가 있고, 만든 사람이 「개발 종료」 표시(GitHub archived, 읽기 전용 잠금)를 하지 않음 | `archived`, 404 |
 | 최근 커밋 | 최근 90일 안에 커밋 | `pushed_at` |
 | 사용자 수 | 별 500개 이상 (후보 관문 `minStars` 와 같은 수) | `stargazers_count` |
 | 이슈 대응 | 최근 90일에 새로 열린 이슈(PR 제외, 최근 100개까지)의 절반 이상이 닫혔거나 답글이 있음. 새 이슈가 없으면 통과, 이슈 기능이 꺼져 있거나 조회에 실패하면 미통과 | 이슈 목록 `state`, `comments` |
@@ -40,7 +40,7 @@
 
 ## 후보 관문 (`sources.json` `gate`)
 
-1. `queries` 로 검색 (`{pushed}` = `maxDaysSincePush` 일 전, `{created}` = `createdWithinDays` 일 전). 이미 목록에 있는 것, 보관·포크, `excludeName` 에 맞는 이름은 뺌.
+1. `queries` 로 검색 (`{pushed}` = `maxDaysSincePush` 일 전, `{created}` = `createdWithinDays` 일 전). 이미 목록에 있는 것, 개발 종료 표시(archived)·포크, `excludeName` 에 맞는 이름은 뺌.
 2. 별 `minStars` 이상 **또는** 4주 증가 `minGrowth28d` 이상, 최근 `maxDaysSincePush` 일 안에 커밋, 라이선스 있음.
 3. README 에 설치 명령(`/plugin`, `npx skills add`, `claude mcp add`, `uvx`, `npm i` 등)이 있음. 상위 `maxReadmeChecks` 개만 확인.
 

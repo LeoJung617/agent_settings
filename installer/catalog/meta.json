@@ -115,8 +115,8 @@
     "checks": [
       {
         "id": "alive",
-        "label": "저장소 유지",
-        "rule": "저장소가 있고 보관(archived)되지 않았다"
+        "label": "개발 종료 표시 없음",
+        "rule": "저장소가 있고, 만든 사람이 「개발 종료」 표시(GitHub archived: 더 이상 고치지 않는다는 읽기 전용 잠금)를 하지 않았다"
       },
       {
         "id": "recent",
