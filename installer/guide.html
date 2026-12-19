@@ -14,7 +14,14 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{padding:28px 0 8px}
+.hero{background:radial-gradient(900px 360px at 88% -30%,rgba(255,196,160,.38),transparent 62%),repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 1px,transparent 1px 30px),linear-gradient(135deg,light-dark(#cf3b20,#6e2012) 0%,light-dark(#7a1d0f,#1f0d09) 100%);color:#fff;padding:34px 0 30px}
+.hero h1{color:#fff}
+.hero .lead{color:rgba(255,255,255,.9)}
+.hero .lead a,.hero .rel a{color:#fff;text-decoration-color:rgba(255,255,255,.55)}
+.hero .rel{color:rgba(255,255,255,.86)}
+.hero a:focus-visible{outline-color:#fff}
+.hero .stat{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);color:#fff}.hero .stat span{color:rgba(255,255,255,.82)}
+.hero .stat.all{background:#fff;border-color:#fff;color:#7a1d0f}.hero .stat.all span{color:#7a1d0f;opacity:.85}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;word-break:keep-all}
 .lead{margin:0;color:var(--mut);max-width:64ch}
 .rel{margin:6px 0 0;font-size:14px;color:var(--mut)}.rel a{color:var(--acc);font-weight:600}
@@ -99,13 +106,13 @@ footer{color:var(--mut);font-size:13px;padding:10px 0 32px;border-top:1px solid 
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
+<header class="hero"><div class="wrap">
   <h1>Agent Toolkit에 무엇이 들어 있나요</h1>
   <p class="lead">AI 에이전트(Claude Code, Codex, Gemini CLI, Grok Build)에 설치해 줄 수 있는 플러그인·스킬·MCP 전체 목록입니다. 필요한 것을 찾아 카드의 요청 문장을 복사해 AI에게 보내면 그 AI가 설치합니다. 채팅 앱(Claude Desktop 채팅, claude.ai, ChatGPT, Gemini)은 <a href="#apps">커넥터를 직접 연결</a>하세요.</p>
   <p class="rel" id="rel"></p>
   <div class="stats" id="stats"></div>
-</header>
+</div></header>
+<div class="wrap">
 
 <section aria-labelledby="howTitle">
   <h2 id="howTitle">쓰는 법</h2>
