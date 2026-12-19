@@ -21,7 +21,7 @@
 | --- | --- |
 | 사용자 프로젝트를 세팅 (항목 골라 설치) | `installer/skills/setup/SKILL.md` 의 절차를 따릅니다 (주소만 받았으면 위 절) |
 | 목록만 보기 | `node installer/cli.js list --json` |
-| 항목 추가·수정 | `installer/catalog/README.md` (필드, 단계 형식, 순서) |
+| 항목·분류·에이전트 추가·수정 | `installer/catalog/README.md` (필드, 단계 형식, 순서, 「분류·에이전트를 더할 때」) |
 | 주간 점검 이슈를 보고 목록에 반영 | 아래 "주간 점검 반영" |
 | 코드 수정 (생성기·CLI·웹 화면) | 아래 "구조" |
 

@@ -52,8 +52,9 @@ section{margin:28px 0}
 .type b{display:block;font-size:15px}
 .filters{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
 .search{width:100%;font:inherit;font-size:16px;min-height:46px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
-.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
-.frow>span{font-size:13px;color:var(--mut);margin-right:2px;min-width:52px}
+.frow{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin-top:8px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.frow .chip{flex:none;white-space:nowrap}
+.frow>span{font-size:13px;color:var(--mut);margin-right:2px;min-width:52px;flex:none;position:sticky;left:0;background:var(--bg);padding-right:4px}
 .chip{min-height:34px;padding:4px 10px;font-size:13.5px}
 .count{font-size:14px;color:var(--mut);margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -194,24 +195,11 @@ const C = window.CATALOG;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// 자원 종류: 처음 보는 사람용 풀이
-const TYPES = {
-  plugin: ['플러그인', '스킬·명령·훅을 묶은 꾸러미. Claude Code에 통째로 설치됩니다.'],
-  skill: ['스킬', 'AI가 특정 일을 잘하게 만드는 설명서. 상황에 맞으면 AI가 알아서 꺼내 씁니다.'],
-  mcp: ['MCP', 'AI가 브라우저·블렌더·DB 같은 다른 프로그램을 직접 다루게 이어 주는 연결.'],
-  setting: ['설정·앱', 'AI 주소를 묶는 게이트웨이, 템플릿, 데스크톱 앱처럼 따로 켜 두는 것.'],
-  role: ['에이전트 모음', '직군별로 역할을 정해 둔 AI 에이전트 묶음.'],
-  connector: ['커넥터', '서비스 계정을 AI에 연결하는 것.'],
-  model: ['모델', 'AI 모델 자체.'],
-  hook: ['훅', '작업 중 자동으로 실행되는 스크립트.'],
-};
+// 자원 종류 이름·설명은 catalog/meta.json types 에서 옵니다
+const TYPES = Object.fromEntries(Object.entries(C.TYPES || {}).map(([k, v]) => [k, [v.name, v.desc]]));
 const ENG = Object.fromEntries(C.ENGINES.map((e) => [e.id, e.product]));
-const SELF = {
-  claude: { cmd: 'claude plugin install plugin-picker --marketplace LeoJung617/agent_toolkit', note: 'Claude Desktop 앱의 Code 탭도 같은 설정을 쓰니 한 번이면 됩니다. 부를 때는 /plugin-picker:setup 도 됩니다.' },
-  codex: { cmd: 'codex plugin marketplace add LeoJung617/agent_toolkit; codex plugin add plugin-picker@agent-toolkit', note: '붙인 뒤 Codex를 새로 여세요.' },
-  gemini: { cmd: 'gemini skills install https://github.com/LeoJung617/agent_toolkit --path installer/skills/setup --consent', note: '처음 부를 때 목록 도구를 한 번 내려받습니다.' },
-  grok: { cmd: 'grok plugin marketplace add LeoJung617/agent_toolkit; grok plugin install plugin-picker --trust', note: '붙인 뒤 Grok Build를 새로 여세요. 부를 때는 /plugin-picker:setup 도 됩니다.' },
-};
+// 세팅 도구 붙이는 명령·부르는 법은 catalog/meta.json engineGuide 에서 옵니다
+const EG = Object.fromEntries(C.ENGINES.map((e) => [e.id, e]));
 const agentsOf = (it) => it.agents && it.agents.length ? it.agents : C.ENGINES.map((e) => e.id);
 const ADDR = 'https://github.com/LeoJung617/agent_toolkit 의 AGENTS.md 를 읽고 ';
 // 세팅 도구를 붙이지 않은 AI도 알아듣게 저장소 주소를 앞에 붙임 (AGENTS.md 「이 주소만 받았다면」)
@@ -240,14 +228,14 @@ function head() {
   ];
   $('#says').innerHTML = says.map(([l, t], i) => `<li><span><b>${esc(l)}</b> “…${esc(t.slice(ADDR.length))}”</span><button class="cp alt" data-say="${i}">복사</button></li>`).join('');
   $('#says').addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) copy(says[+b.dataset.say][1], '문장을'); });
-  $('#agTabs').innerHTML = C.ENGINES.map((e) => `<button data-v="${e.id}">${esc(e.product)}</button>`).join('');
+  $('#agTabs').innerHTML = C.ENGINES.filter((e) => e.attach).map((e) => `<button data-v="${e.id}">${esc(e.product)}</button>`).join('');
   $('#agTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.v; tab(); } });
   tab();
 }
 function tab() {
   $('#agTabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S.tab));
-  $('#agCmd').textContent = SELF[S.tab].cmd;
-  $('#agNote').textContent = SELF[S.tab].note;
+  $('#agCmd').textContent = (EG[S.tab] || {}).attach || '';
+  $('#agNote').textContent = ((EG[S.tab] || {}).call || '').replace(/`/g, '');
 }
 
 function chips(el, key, opts) {
@@ -260,7 +248,10 @@ function chips(el, key, opts) {
 function card(it) {
   const flags = (it.flags || []).map((f) => C.FLAGS[f] ? `<span class="tag f" title="${esc(C.FLAGS[f].tip)}">${esc(C.FLAGS[f].label)}</span>` : '').join('');
   const ag = agentsOf(it);
-  const agTag = ag.length === C.ENGINES.length ? '<span class="tag a">모든 AI</span>' : ag.map((a) => `<span class="tag a">${esc(ENG[a] || a)}만</span>`).join('');
+  // 쓰는 AI 표시는 언제나 태그 하나: 전부면 「모든 AI」, 절반 이하면 「A·B만」, 그 밖이면 「C 제외」 (에이전트가 늘어도 태그가 늘지 않음)
+  const nm = (ids) => ids.map((a) => ENG[a] || a).join('·');
+  const notAg = C.ENGINES.map((e) => e.id).filter((a) => !ag.includes(a));
+  const agTag = `<span class="tag a">${!notAg.length ? '모든 AI' : ag.length <= notAg.length ? esc(nm(ag)) + '만' : esc(nm(notAg)) + ' 제외'}</span>`;
   const profs = (it.profiles || []).map((p) => (C.PROFILES.find((x) => x.id === p) || {}).name).filter(Boolean);
   const needs = (it.needs || []).map((n) => C.NEEDS[n] ? `<a href="${esc(C.NEEDS[n].url)}" target="_blank" rel="noopener">${esc(C.NEEDS[n].name)}</a>` : esc(n)).join(', ');
   return `<article class="card${it.tier === 'core' ? ' core' : ''}">

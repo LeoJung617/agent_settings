@@ -37,7 +37,7 @@ label.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:poin
 label.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
 label.opt small{display:block;color:var(--mut);font-size:13px}
 .prof{margin:8px 0 20px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .chip small{display:block;font-size:13px;opacity:.75}
 .chip{text-align:left;line-height:1.3}
 .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:20px;align-items:start;padding-bottom:40px}
@@ -46,6 +46,10 @@ label.opt small{display:block;color:var(--mut);font-size:13px}
 .group{margin:0 0 22px}
 .group>h3{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
 .group>h3 span{color:var(--mut);font-weight:400;font-size:14px}
+details.area{background:color-mix(in srgb,var(--pan) 55%,transparent);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:0 10px}
+details.area>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-size:15px}
+details.area>summary span{color:var(--mut);font-size:14px}
+details.area[open]{padding-bottom:4px}
 .item{background:var(--pan);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
 .item.on{border-color:var(--ink)}
 .item.rec{box-shadow:inset 4px 0 0 var(--acc)}
@@ -227,6 +231,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'agent-toolkit-v1', OLD_KEY = 'claude-setup-v1'; // 옛 이름으로 저장한 선택도 불러옴
 const AG = G.AGENTS, AIDS = Object.keys(AG);
+// 에이전트별 글(세팅 도구 붙이는 명령, 부르는 법, 설치 방식)은 catalog/meta.json engineGuide 에서 옵니다
+const EG = Object.fromEntries(C.ENGINES.map((e) => [e.id, e]));
 // 에이전트 이름은 rules.yaml engines 에서 (catalog.js)
 document.getElementById('agentNames').textContent = AIDS.map((a) => (a === 'claude' ? AG[a].name : `${AG[a].name}(${AG[a].vendor})`)).join(', ');
 const guessOS = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'windows' : /Mac/.test(u) ? 'mac' : 'linux'; };
@@ -239,28 +245,17 @@ try {
   Object.assign(S, saved);
 } catch (e) {}
 S.agents = AIDS.filter((a) => (S.agents || []).includes(a));
-if (!AG[S.agentTab]) S.agentTab = 'claude';
+if (!AG[S.agentTab] || !EG[S.agentTab]) S.agentTab = 'claude';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const isRec = (it) => it.profiles.some((p) => S.prof.includes(p)) || (it.modes || []).some((m) => S.prof.includes(m));
 const recIds = () => C.ITEMS.filter((it) => it.tier === 'core' || isRec(it)).map((it) => it.id);
 if (!Array.isArray(S.sel)) S.sel = recIds();
 
-const TNOTE = {
-  claude: '터미널, Desktop 앱의 Code 탭, VS Code가 같은 설정을 씁니다',
-  codex: 'Claude 플러그인을 Codex 플러그인으로 그대로 설치합니다. 플러그인·MCP는 내 모든 프로젝트에 적용',
-  gemini: '확장이 있는 도구는 확장으로, 없는 도구는 스킬만 설치합니다 (훅은 빠짐)',
-  grok: 'Claude 플러그인 형식을 그대로 읽습니다. Claude Code 설정도 함께 읽습니다',
-};
-// 에이전트에게 맡기기: 에이전트마다 이 도구(plugin-picker)를 붙이는 한 줄
-const SELF = {
-  claude: { cmd: 'claude plugin install plugin-picker --marketplace LeoJung617/agent_toolkit', use: '프로젝트 폴더에서 Claude Code를 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”' },
-  codex: { cmd: 'codex plugin marketplace add LeoJung617/agent_toolkit; codex plugin add plugin-picker@agent-toolkit', use: '프로젝트 폴더에서 Codex를 새로 열고 “이 프로젝트에 맞게 세팅해줘”' },
-  gemini: { cmd: 'gemini skills install https://github.com/LeoJung617/agent_toolkit --path installer/skills/setup --consent', use: '프로젝트 폴더에서 Gemini CLI를 새로 열고 “이 프로젝트에 맞게 세팅해줘” (처음 한 번 이 도구를 내려받습니다)' },
-  grok: { cmd: 'grok plugin marketplace add LeoJung617/agent_toolkit; grok plugin install plugin-picker --trust', use: '프로젝트 폴더에서 Grok Build를 새로 열고 <code>/plugin-picker:setup</code> 또는 “이 프로젝트에 맞게 세팅해줘”' },
-};
+const ticks = (t) => esc(t || '').replace(/`([^`]+)`/g, '<code>$1</code>');
+const bashOnly = C.ITEMS.filter((it) => it.steps.some((s) => s.op === 'run' && s.ps === null)).length;
 const OSNOTE = {
-  windows: 'PowerShell 명령을 만듭니다. bash 전용 항목 2개는 WSL을 고르면 설치됩니다.',
+  windows: 'PowerShell 명령을 만듭니다.' + (bashOnly ? ` bash 전용 항목 ${bashOnly}개는 WSL을 고르면 설치됩니다.` : ''),
   mac: '터미널(bash/zsh)에 붙여넣는 명령을 만듭니다.',
   linux: '터미널에 붙여넣는 명령을 만듭니다.',
   wsl: 'WSL 안에 쓰려는 AI(Claude Code, Codex 등)가 따로 설치돼 있어야 합니다. Claude Desktop 앱 Code 탭에서 WSL 세션을 고르면 여기 설치한 스킬·MCP를 씁니다(플러그인은 WSL 세션 미지원).',
@@ -298,16 +293,30 @@ function itemHTML(it) {
     </details></div>`;
 }
 
+// 목록 모양: 기본 장비 → 고른 일에 맞춘 추천 → 나머지는 작업 영역별 접힌 묶음.
+// 항목이나 작업 영역이 늘어도 처음 보이는 길이는 그대로입니다 (묶음 줄만 늘어남).
+function restGroups(rest) {
+  const areas = [...C.PROFILES, ...(C.MODES || [])];
+  const home = (it) => (it.profiles || [])[0] || (it.modes || [])[0] || '';
+  const out = areas.map((a) => ({ id: a.id, name: a.name, list: rest.filter((it) => home(it) === a.id) }));
+  out.push({ id: '', name: '공통·기타', list: rest.filter((it) => !areas.some((a) => a.id === home(it))) });
+  return out.filter((g) => g.list.length);
+}
 function renderGroups() {
   const core = C.ITEMS.filter((it) => it.tier === 'core');
   const rec = C.ITEMS.filter((it) => it.tier === 'pick' && isRec(it));
   const rest = C.ITEMS.filter((it) => it.tier === 'pick' && !isRec(it));
   const open = [...document.querySelectorAll('details.more[open]')].map((d) => d.closest('.item').dataset.id);
+  const openArea = [...document.querySelectorAll('details.area[open]')].map((d) => d.dataset.area);
   const g = (t, sub, list) => list.length ? `<div class="group"><h3>${t} <span>${sub}</span></h3>${list.map(itemHTML).join('')}</div>` : '';
+  const areas = restGroups(rest).map((a) => {
+    const on = a.list.filter((it) => S.sel.includes(it.id)).length;
+    return `<details class="area" data-area="${esc(a.id)}"${openArea.includes(a.id) ? ' open' : ''}><summary><b>${esc(a.name)}</b> <span>${a.list.length}개${on ? ` · ${on}개 체크` : ''}</span></summary>${a.list.map(itemHTML).join('')}</details>`;
+  }).join('');
   $('#groups').innerHTML =
-    g(C.STANDARD.tiers.core, '누구에게나 도움이 되고 부작용이 적어 기본으로 체크됩니다', core) +
+    g(esc(C.STANDARD.tiers.core), '누구에게나 도움이 되고 부작용이 적어 기본으로 체크됩니다', core) +
     g('고른 일에 맞춘 추천', rec.length + '개 · 3단계에서 고른 일에 맞춰 체크됩니다', rec) +
-    g('그 밖의 항목', rest.length + '개 · 필요하면 직접 체크하세요', rest);
+    (rest.length ? `<div class="group"><h3>그 밖의 항목 <span>${rest.length}개 · 작업 영역별로 접혀 있습니다. 펼쳐서 필요하면 직접 체크하세요</span></h3>${areas}</div>` : '');
   open.forEach((id) => { const d = document.querySelector(`.item[data-id="${CSS.escape(id)}"] details`); if (d) d.open = true; });
 }
 
@@ -318,13 +327,11 @@ function renderSide() {
   $('#sel').innerHTML = items.map((it) => `<li>${esc(it.name)}${availability(it) ? ` <span class="tag w">${esc(availability(it))}</span>` : ''}</li>`).join('') || '<li>아직 고른 항목이 없습니다</li>';
   const w = [];
   C.RULES.overlaps.filter((o) => o.items.every((x) => S.sel.includes(x))).forEach((o) => w.push(`<b>겹침</b> ${esc(o.note)}`));
-  const hooks = items.filter((it) => it.flags.includes('hooks')).map((it) => it.name);
-  if (hooks.length) w.push(`<b>훅 포함</b> ${esc(hooks.join(', '))}: 작업 중 자동 실행되는 스크립트가 들어옵니다.`);
-  // Agent Toolkit 은 무료. 아래는 고른 도구 쪽 사정입니다.
-  const paid = items.filter((it) => it.flags.includes('paid')).map((it) => it.name);
-  if (paid.length) w.push(`<b>유료 서비스</b> ${esc(paid.join(', '))}: 이 도구를 쓰려면 그 회사의 유료 구독이 필요합니다. Agent Toolkit 자체는 무료입니다.`);
-  const terms = items.filter((it) => it.flags.includes('terms')).map((it) => it.name);
-  if (terms.length) w.push(`<b>약관 확인</b> ${esc(terms.join(', '))}: 다른 서비스나 소프트웨어의 이용 약관·저작권을 지켜야 하는 도구입니다. 돈이 드는 것은 아니니, 쓰기 전에 그 저장소 README를 확인하세요.`);
+  // 주의 배지: catalog/meta.json flagWarns 에 문구가 있는 배지만, 그 순서대로
+  Object.entries(C.FLAGS).filter(([, f]) => f.warn).forEach(([id, f]) => {
+    const names = items.filter((it) => it.flags.includes(id)).map((it) => it.name);
+    if (names.length) w.push(`<b>${esc(f.warn.title)}</b> ${esc(names.join(', '))}: ${esc(f.warn.text)}`);
+  });
   if (!S.agents.length) w.push('<b>대상 없음</b> 2번에서 설치할 AI를 하나 이상 고르세요.');
   $('#warns').innerHTML = w.map((x) => `<div class="warn">${x}</div>`).join('');
   const need = new Set(); items.forEach((it) => it.needs.forEach((n) => need.add(n)));
@@ -337,10 +344,10 @@ function renderSide() {
 function renderTop() {
   document.querySelectorAll('#os button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === S.os));
   $('#osNote').textContent = OSNOTE[S.os];
-  $('#targets').innerHTML = AIDS.map((a) => `<label class="opt"><input type="checkbox" data-a="${a}" ${S.agents.includes(a) ? 'checked' : ''}><span>${esc(AG[a].name)} <span class="sub">(${esc(AG[a].vendor)})</span><small>${esc(TNOTE[a])}</small></span></label>`).join('');
-  $('#agTabs').innerHTML = AIDS.map((a) => `<button data-a="${a}" aria-pressed="${S.agentTab === a}">${esc(AG[a].name)}</button>`).join('');
-  $('#agentCmd').textContent = SELF[S.agentTab].cmd;
-  $('#agentUse').innerHTML = SELF[S.agentTab].use;
+  $('#targets').innerHTML = AIDS.map((a) => `<label class="opt"><input type="checkbox" data-a="${a}" ${S.agents.includes(a) ? 'checked' : ''}><span>${esc(AG[a].name)} <span class="sub">(${esc(AG[a].vendor)})</span><small>${esc((EG[a] || {}).installNote || '')}</small></span></label>`).join('');
+  $('#agTabs').innerHTML = AIDS.filter((a) => EG[a] && EG[a].attach).map((a) => `<button data-a="${a}" aria-pressed="${S.agentTab === a}">${esc(AG[a].name)}</button>`).join('');
+  $('#agentCmd').textContent = (EG[S.agentTab] || {}).attach || '';
+  $('#agentUse').innerHTML = ticks((EG[S.agentTab] || {}).call);
   $('#sUser').checked = S.scope === 'user'; $('#sProj').checked = S.scope === 'project';
   $('#profiles').innerHTML = C.PROFILES.map((p) => `<button class="chip" data-p="${p.id}" aria-pressed="${S.prof.includes(p.id)}">${esc(p.name)}<small>${esc(p.hint)}</small></button>`).join('') +
     (C.MODES || []).map((m) => `<button class="chip" data-p="${m.id}" aria-pressed="${S.prof.includes(m.id)}" title="어떤 작업 영역에도 겹쳐 켜는 모드">${esc(m.name)} (모드)<small>${esc(m.hint)}</small></button>`).join('');
@@ -382,11 +389,13 @@ $('#groups').addEventListener('change', (e) => {
   const it = e.target.closest('.item'); if (!it || e.target.type !== 'checkbox') return;
   const id = it.dataset.id; S.sel = e.target.checked ? [...new Set([...S.sel, id])] : S.sel.filter((x) => x !== id);
   it.classList.toggle('on', e.target.checked); renderSide(); save();
+  const area = it.closest('details.area');
+  if (area) { const n = area.querySelectorAll('.item').length, on = area.querySelectorAll('.item input:checked').length; area.querySelector('summary span').textContent = `${n}개${on ? ` · ${on}개 체크` : ''}`; }
 });
 $('#bRec').addEventListener('click', () => { S.sel = recIds(); all(); });
 $('#bCore').addEventListener('click', () => { S.sel = C.ITEMS.filter((it) => it.tier === 'core').map((it) => it.id); all(); });
 $('#bNone').addEventListener('click', () => { S.sel = []; all(); });
-$('#bOpen').addEventListener('click', (e) => { const ds = document.querySelectorAll('details.more'); const open = ![...ds].every((d) => d.open); ds.forEach((d) => (d.open = open)); e.target.textContent = open ? '설명 모두 접기' : '설명 모두 펼치기'; });
+$('#bOpen').addEventListener('click', (e) => { const ds = document.querySelectorAll('details.more, details.area'); const open = ![...ds].every((d) => d.open); ds.forEach((d) => (d.open = open)); e.target.textContent = open ? '설명 모두 접기' : '설명 모두 펼치기'; });
 $('#bGen').addEventListener('click', gen);
 $('#bAsk').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText($('#agentAsk').textContent); e.target.textContent = '복사됨'; } catch (err) { e.target.textContent = '직접 선택해 복사'; } });
 $('#bAgent').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText($('#agentCmd').textContent); e.target.textContent = '복사됨'; } catch (err) { e.target.textContent = '직접 선택해 복사'; } });

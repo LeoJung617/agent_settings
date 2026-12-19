@@ -119,3 +119,15 @@ test('CHANGELOG.md 맨 위가 지금 플러그인 버전이고 날짜가 있음 
   assert.deepStrictEqual(CAT.RELEASE, { version: r.version, date: r.date }, 'catalog.js 의 버전 표시가 낡음: node installer/build.js');
 });
 
+
+test('새 자원 종류·주의 배지·에이전트 글이 meta.json 에 없으면 build 가 막는다', () => {
+  const d = load();
+  d.std = { ...d.std, resource_types: [...d.std.resource_types, 'workflow'] };
+  d.meta = { ...d.meta, flagWarns: { ...d.meta.flagWarns }, engineGuide: { ...d.meta.engineGuide } };
+  delete d.meta.flagWarns.paid;
+  delete d.meta.engineGuide.grok;
+  const errs = validate(d).join('\n');
+  assert.match(errs, /자원 종류 workflow/);
+  assert.match(errs, /주의 배지 paid/);
+  assert.match(errs, /engineGuide: grok/);
+});

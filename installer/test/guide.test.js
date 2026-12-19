@@ -32,13 +32,20 @@ test('채팅 앱 커넥터 안내: connector 주소는 https 이고 안내 섹�
   for (const it of C.ITEMS) assert.ok(!('desktop' in it), `${it.id}: desktop 필드는 없어짐 (connector 사용)`);
 });
 
-test('두 화면의 세팅 도구 붙이기 명령이 같고 README 와도 맞다', () => {
+test('세팅 도구 붙이기 명령은 catalog 한 곳에서 오고 README 와 맞다', () => {
   const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const readme = fs.readFileSync(path.join(__dirname, '..', '..', 'README.md'), 'utf8');
-  const cmds = (s) => [...s.matchAll(/cmd: '([^']+)'/g)].map((m) => m[1]);
-  assert.strictEqual(cmds(index).length, 4);
-  assert.deepStrictEqual(cmds(guide()), cmds(index));
-  for (const c of cmds(index)) for (const part of c.split('; ')) assert.ok(readme.includes(part), `README 에 없음: ${part}`);
+  for (const page of [index, html]) assert.ok(!/cmd: '(claude|codex|gemini|grok) /.test(page), '화면에 명령을 직접 적지 않음 (meta.json engineGuide)');
+  for (const e of C.ENGINES) for (const part of e.attach.split('; ')) assert.ok(readme.includes(part), `README 에 없음: ${part}`);
+});
+
+test('분류·에이전트 글을 화면에 직접 적지 않는다 (추가해도 화면 코드는 그대로)', () => {
+  const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(!/const TYPES = \{\s*plugin:/.test(html), '자원 종류 설명은 meta.json types');
+  assert.ok(!/const TNOTE|const SELF/.test(index + html), '에이전트 글은 meta.json engineGuide');
+  assert.ok(!/flags\.includes\('(hooks|paid|terms)'\)/.test(index), '주의 문구는 meta.json flagWarns');
+  assert.ok(!/bash 전용 항목 \d+개/.test(index), '개수는 목록에서 셈');
+  for (const t of new Set(C.ITEMS.map((i) => i.type))) assert.ok(C.TYPES[t] && C.TYPES[t].name, t);
 });
 
 test('처음 화면은 두 방법(맡기기·직접 고르기)과 에이전트용 안내를 정적 HTML 로 보여 준다', () => {

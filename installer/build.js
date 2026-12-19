@@ -79,6 +79,12 @@ function validate({ items, profiles, modes = [], meta, rules, std }) {
   TIERS.forEach((t) => wflags[t] || errs.push(`${at0}: flags 에 ${t} 가 없음`));
   const badge = (f) => f in wflags && !TIERS.includes(f);
   Object.keys(meta.flagTips || {}).forEach((f) => badge(f) || errs.push(`meta.json flagTips: 기준에 없는 배지 ${f}`));
+  // 화면 글은 meta.json 이 맡습니다. 기준에 새 종류·배지·에이전트를 더하면 화면 글도 같이 채워야 화면이 그대로 유지됩니다.
+  Object.keys(meta.flagWarns || {}).forEach((f) => badge(f) || errs.push(`meta.json flagWarns: 기준에 없는 배지 ${f}`));
+  ((rules && rules.riskyFlags) || []).forEach((f) => { const w = (meta.flagWarns || {})[f]; if (!(w && w.title && w.text)) errs.push(`meta.json flagWarns: 주의 배지 ${f} 의 title·text 가 없음 (설치 요약에 뜰 문구)`); });
+  types.forEach((t) => { const x = (meta.types || {})[t]; if (!(x && x.name && x.desc)) errs.push(`meta.json types: 자원 종류 ${t} 의 name·desc 가 없음`); });
+  Object.keys(meta.types || {}).forEach((t) => types.includes(t) || errs.push(`meta.json types: 기준에 없는 자원 종류 ${t}`));
+  AGENT_IDS.forEach((a) => { const g = (meta.engineGuide || {})[a]; if (!(g && g.attach && g.call && g.installNote)) errs.push(`meta.json engineGuide: ${a} 의 attach·call·installNote 가 없음`); });
   const ids = new Set();
   const pids = new Set(profiles.map((p) => p.id));
   const mids = new Set(modes.map((m) => m.id));
@@ -134,7 +140,7 @@ function validate({ items, profiles, modes = [], meta, rules, std }) {
 function render(data) {
   const { std, meta } = data;
   const FLAGS = {};
-  for (const [f, label] of Object.entries(std.flags)) if (!TIERS.includes(f)) FLAGS[f] = { label, tip: (meta.flagTips || {})[f] || label };
+  for (const [f, label] of Object.entries(std.flags)) if (!TIERS.includes(f)) FLAGS[f] = { label, tip: (meta.flagTips || {})[f] || label, ...((meta.flagWarns || {})[f] ? { warn: meta.flagWarns[f] } : {}) };
   const body = {
     PROFILES: data.profiles,
     MODES: data.modes,
@@ -142,7 +148,8 @@ function render(data) {
     NEEDS: meta.needs,
     ITEMS: data.items.map((it) => ({ ...it, type: typeOf(it) })),
     RULES: data.rules,
-    ENGINES: (std.engines || []).map((e) => ({ id: e.id, label: e.label, product: e.product, company: e.company })),
+    TYPES: Object.fromEntries((std.resource_types || []).map((t) => [t, (meta.types || {})[t] || { name: t, desc: '' }])),
+    ENGINES: (std.engines || []).map((e) => ({ id: e.id, label: e.label, product: e.product, company: e.company, ...((meta.engineGuide || {})[e.id] || {}) })),
     OFFICIAL: meta.official,
     source: meta.source,
     STANDARD: {

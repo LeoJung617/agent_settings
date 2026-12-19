@@ -6,7 +6,7 @@
 | --- | --- |
 | `items.json` | 항목 목록 (아래 필드) |
 | `rules.yaml` | 기준: 자원 종류, 배지, 에이전트, 작업 영역(profiles), 모드, 추천 규칙 |
-| `meta.json` | 배지의 초보자용 설명(`flagTips`), 준비물(`needs`), 공식 마켓플레이스, 출처 |
+| `meta.json` | 화면에 보일 풀이: 배지 설명(`flagTips`), 설치 요약의 주의 문구(`flagWarns`), 자원 종류 이름·설명(`types`), 에이전트별 세팅 도구 명령·부르는 법·설치 방식(`engineGuide`), 준비물(`needs`), 공식 마켓플레이스, 출처 |
 | `released.json` | 플러그인 버전마다 담은 목록 버전. `build.js` 가 채웁니다 |
 
 ## 항목 추가·수정 순서
@@ -20,6 +20,20 @@
 5. **플러그인 버전 올리기.** `installer/.claude-plugin/plugin.json` 의 `version` 을 올리고, 저장소 맨 위 `CHANGELOG.md` 에 그 버전을 적습니다. 이미 설치한 사람은 버전이 올라야 새 목록을 받습니다.
 6. **생성과 검사.** `node installer/build.js` → `node --test installer/test/*.test.js`. 버전을 안 올렸으면 테스트가 실패합니다.
 7. **PR, 머지.** 웹 화면(GitHub Pages)은 머지되면 자동으로 바뀝니다. GitHub 릴리스 `v버전` 은 머지되면 GitHub Actions 가 자동으로 만듭니다.
+
+## 분류·에이전트를 더할 때
+
+웹 화면 두 개는 분류와 에이전트를 모두 `catalog.js` 에서 읽어 그립니다. 화면 코드는 고치지 않고 아래만 채우면 화면 모양은 그대로이고 줄·칩·묶음만 늘어납니다. 빠뜨리면 `build.js` 가 오류를 냅니다.
+
+| 더하는 것 | `rules.yaml` | `meta.json` | 화면에서 |
+| --- | --- | --- | --- |
+| 작업 영역 | `profiles` 에 `{id, name, hint}` | | 3단계 칩 한 칸, 「그 밖의 항목」 접힌 묶음 하나, 안내 페이지 필터 칩 하나 |
+| 모드 | `modes` | | 3단계 칩 한 칸 |
+| 자원 종류 | `resource_types` | `types` 에 `{name, desc}` | 안내 페이지 숫자 칸·종류 설명·필터 칩 |
+| 배지 | `flags` | `flagTips`, 주의가 필요하면(`riskyFlags`) `flagWarns` 에 `{title, text}` | 항목 태그, 설치 요약 주의 |
+| 에이전트 | `engines` | `engineGuide` 에 `{attach, call, installNote}` | 2단계 체크 한 줄, 세팅 도구 탭 하나. 설치 방법은 `generator.js` AGENTS 와 `build.js` AGENT_IDS 에도 |
+
+`cat` 은 분류 체계가 아니라 항목 옆에 붙는 짧은 글자입니다. 걸러 보는 기준은 작업 영역·자원 종류·에이전트·기본 장비(`tier`)입니다.
 
 ## `items.json` 항목 필드
 
