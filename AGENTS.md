@@ -55,13 +55,13 @@ installer/
   cli.js        명령줄 도구
   index.html    웹 선택 화면, guide.html 항목 안내 페이지 (catalog.js 를 그대로 읽음)
   skills/setup/SKILL.md   에이전트용 세팅 절차 (/plugin-picker:setup)
-  watch/        주간 점검: scan.js (후보·항목 건강·묶음 점검 → 이슈 본문), sources.json (검색어·문턱), README.md
+  watch/        주간 점검: scan.js (후보·항목 건강·묶음 점검 → 이슈 본문, 건강 점수 health.json), sources.json (검색어·문턱), README.md
   test/         node --test installer/test/*.test.js
 .claude-plugin/marketplace.json, installer/.claude-plugin/plugin.json   플러그인 정의 (version 이 곧 툴킷 버전)
 CHANGELOG.md   버전별 변경 내역 (맨 위 = plugin.json 버전)
 .github/workflows/release.yml   버전이 main 에 들어오면 릴리스 v버전 자동 생성
-.github/workflows/watch.yml     매주 일요일 「주간 점검」 이슈 (기록은 watch-data 브랜치)
-.github/workflows/pages.yml     웹 화면을 GitHub Pages 로 배포 (main 에 화면 파일이 바뀌면)
+.github/workflows/watch.yml     매주 일요일 「주간 점검」 이슈 (기록·건강 점수 health.json 은 watch-data 브랜치)
+.github/workflows/pages.yml     웹 화면을 GitHub Pages 로 배포 (main 에 화면 파일이 바뀌면, 주간 점검이 끝나면 health.json 과 함께)
 .github/ISSUE_TEMPLATE/candidate.yml   SNS 등에서 본 도구를 남기는 「후보 제보」 양식
 ```
 

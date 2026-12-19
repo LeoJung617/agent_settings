@@ -3,7 +3,9 @@
  * 주간 점검: 새로 뜨는 에이전트 도구 후보와 지금 목록(catalog/items.json) 항목의 상태를 GitHub 에서 모아
  * 이슈 본문(마크다운)과 다음 주 비교용 스냅샷(JSON)을 만듭니다. 목록은 고치지 않습니다.
  *
- *   node installer/watch/scan.js --prev snapshot.json --out snapshot.json --issue issue.md
+ *   node installer/watch/scan.js --prev snapshot.json --out snapshot.json --issue issue.md --health health.json
+ *
+ * health.json 은 목록 항목마다의 건강 점수(기준: catalog/meta.json health)로, 웹 화면(guide.html, index.html)이 보여 줍니다.
  *
  * GITHUB_TOKEN(또는 GH_TOKEN)이 있으면 씁니다. GitHub Actions(.github/workflows/watch.yml)가 매주 돌립니다.
  * 설정은 installer/watch/sources.json, 설명은 installer/watch/README.md.
@@ -77,6 +79,41 @@ function droppingWeeks(hist, k) {
 }
 
 /*
+ * 건강 점수: catalog/meta.json health.checks 의 기준마다 통과(1점)·미통과(0점). 웹 화면이 기준 글과 함께 보여 줍니다.
+ * r = GitHub 저장소 정보(없으면 null = 404), issues = 최근 이슈 목록(PR 포함일 수 있음).
+ * issues 가 'off' 면 이슈 기능이 꺼진 저장소, null 이면 조회 실패: 둘 다 이슈 대응은 미통과로 셉니다.
+ */
+function scoreRepo(r, issues, checks, now) {
+  const cfg = Object.fromEntries(checks.map((c) => [c.id, c]));
+  const facts = {};
+  const pass = {};
+  if (!r) {
+    for (const c of checks) pass[c.id] = false;
+    facts.missing = true;
+    return { score: 0, of: checks.length, pass, facts };
+  }
+  facts.archived = !!r.archived;
+  facts.pushedDays = daysBetween(r.pushed_at, now);
+  facts.stars = r.stargazers_count;
+  facts.license = (r.license && r.license.spdx_id) || null;
+  const since = now - ((cfg.issues && cfg.issues.days) || 90) * DAY;
+  if (issues === 'off') facts.issuesOff = true;
+  else if (!Array.isArray(issues)) facts.issuesUnknown = true;
+  const fresh = (Array.isArray(issues) ? issues : []).filter((i) => i && !i.pull_request && i.created_at && new Date(i.created_at) >= since);
+  facts.issuesNew = fresh.length;
+  facts.issuesAnswered = fresh.filter((i) => i.state === 'closed' || i.comments > 0).length;
+  const test = {
+    alive: () => !r.archived,
+    recent: () => facts.pushedDays <= cfg.recent.days,
+    stars: () => facts.stars >= cfg.stars.min,
+    issues: () => Array.isArray(issues) && (facts.issuesNew === 0 || facts.issuesAnswered / facts.issuesNew >= cfg.issues.ratio),
+    license: () => !!facts.license,
+  };
+  for (const c of checks) pass[c.id] = test[c.id] ? !!test[c.id]() : false;
+  return { score: Object.values(pass).filter(Boolean).length, of: checks.length, pass, facts };
+}
+
+/*
  * api(path, { raw }) → { status, body } (raw 면 body 는 문자열, 아니면 JSON). 테스트에서는 가짜를 넣습니다.
  * 돌려주는 값: { snapshot, report } — report 는 renderIssue 가 마크다운으로 바꿉니다.
  */
@@ -129,7 +166,7 @@ function checkGroups({ sources, items, rules, candidates, health }) {
   return { sizes, affected, loose: loose.map((c) => c.full), newGroups, names: Object.fromEntries(profiles.map((p) => [p.id, p.name])) };
 }
 
-async function scan({ sources, items, rules = {}, prev, now = new Date(), api, repoSlug }) {
+async function scan({ sources, items, rules = {}, healthChecks = [], prev, now = new Date(), api, repoSlug }) {
   const today = iso(now);
   const g = sources.gate;
   const errors = [];
@@ -215,8 +252,22 @@ async function scan({ sources, items, rules = {}, prev, now = new Date(), api, r
   const health = [];
   const readmeChanged = [];
   const itemSnap = {};
+  const scores = {};
+  const issueDays = ((healthChecks.find((c) => c.id === 'issues') || {}).days) || 90;
   for (const [k, list] of catalog) {
     const res = await call(`/repos/${list[0].full}`);
+    if (healthChecks.length && (res.status === 200 || res.status === 404)) {
+      let issues = null;
+      if (res.status === 200 && res.body.has_issues === false) issues = 'off';
+      else if (res.status === 200) {
+        const ir = await call(`/repos/${list[0].full}/issues?state=all&since=${iso(now - issueDays * DAY)}T00:00:00Z&sort=created&direction=desc&per_page=100`);
+        if (ir.status === 200 && Array.isArray(ir.body)) issues = ir.body;
+        else if (ir.status === 410) issues = 'off';
+        else errors.push(`${list[0].full} 이슈 조회 실패(${ir.status})`);
+      }
+      const sc = scoreRepo(res.status === 200 ? res.body : null, issues, healthChecks, now);
+      for (const { item, full } of list) scores[item.id] = { repo: full, ...sc };
+    }
     const names = list.map((x) => x.item.name).join(', ');
     const reasons = [];
     if (res.status === 404) reasons.push('저장소가 없음(404)');
@@ -280,9 +331,11 @@ async function scan({ sources, items, rules = {}, prev, now = new Date(), api, r
   const review = candidates.filter((c) => c.weeks >= g.weeksForReview);
   const fresh = candidates.filter((c) => c.weeks < g.weeksForReview);
   const snapshot = { version: 1, date: today, repos, items: itemSnap, official: official || old.official || null, awesome };
+  // 웹 화면이 읽는 건강 점수 (watch-data 브랜치 health.json → GitHub Pages)
+  const healthOut = { version: 1, date: today, checks: healthChecks.map((c) => c.id), items: scores };
   const report = { date: today, broken: searchOk === 0, first: !prev || !prev.repos, review, fresh, officialDiff, health, readmeChanged, awesomeNew, submissions, groups,
     nonGithub, errors, counts: { searched: seen.size, pass1: pass1.length, catalog: items.length }, gate: g };
-  return { snapshot, report };
+  return { snapshot, report, health: healthOut };
 }
 
 const num = (n) => n.toLocaleString('en-US');
@@ -361,20 +414,23 @@ async function main(argv) {
   const arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
   const out = arg('--out');
   const issue = arg('--issue');
-  if (!out || !issue) { console.error('사용법: node installer/watch/scan.js [--prev 스냅샷.json] --out 스냅샷.json --issue 본문.md'); process.exit(2); }
+  const healthPath = arg('--health');
+  if (!out || !issue) { console.error('사용법: node installer/watch/scan.js [--prev 스냅샷.json] --out 스냅샷.json --issue 본문.md [--health 건강점수.json]'); process.exit(2); }
   const prevPath = arg('--prev');
   const prev = prevPath && fs.existsSync(prevPath) ? JSON.parse(fs.readFileSync(prevPath, 'utf8')) : null;
   const sources = JSON.parse(fs.readFileSync(path.join(__dirname, 'sources.json'), 'utf8'));
   const items = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'catalog', 'items.json'), 'utf8'));
   const rules = require('../yaml-lite.js').parse(fs.readFileSync(path.join(__dirname, '..', 'catalog', 'rules.yaml'), 'utf8'));
-  const { snapshot, report } = await scan({ sources, items, rules, prev, api: githubApi(process.env.GITHUB_TOKEN || process.env.GH_TOKEN),
+  const meta = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'catalog', 'meta.json'), 'utf8'));
+  const { snapshot, report, health } = await scan({ sources, items, rules, healthChecks: (meta.health || {}).checks || [], prev, api: githubApi(process.env.GITHUB_TOKEN || process.env.GH_TOKEN),
     repoSlug: process.env.GITHUB_REPOSITORY || 'LeoJung617/agent_toolkit' });
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(snapshot) + '\n');
   fs.writeFileSync(issue, renderIssue(report));
+  if (healthPath) fs.writeFileSync(healthPath, JSON.stringify(health) + '\n');
   if (report.broken) { console.error('검색이 하나도 되지 않았습니다 (토큰·네트워크 확인). 이슈를 올리지 않습니다.'); process.exit(1); }
   console.log(`검토 후보 ${report.review.length}, 새 후보 ${report.fresh.length}, 정리 후보 ${report.health.length}, 설치 안내 바뀜 ${report.readmeChanged.length}, 실패 ${report.errors.length}`);
 }
 
 if (require.main === module) main(process.argv.slice(2)).catch((e) => { console.error(e); process.exit(1); });
-module.exports = { scan, renderIssue, checkGroups, parseRepo, installLines, repoLinks, growth28, droppingWeeks };
+module.exports = { scan, scoreRepo, renderIssue, checkGroups, parseRepo, installLines, repoLinks, growth28, droppingWeeks };

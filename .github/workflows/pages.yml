@@ -1,13 +1,17 @@
 # 웹 화면(installer/index.html, guide.html)을 GitHub Pages 로 배포합니다.
 # 주소: https://leojung617.github.io/agent_toolkit/ (guide.html 은 .../guide.html)
 # 처음 한 번 저장소 Settings → Pages → Build and deployment → Source 를 "GitHub Actions" 로 바꿔야 합니다.
-# main 에 화면 파일이 바뀌어 들어오면 자동으로 다시 배포합니다. Actions 탭에서 "Run workflow" 로 직접 돌려도 됩니다.
+# main 에 화면 파일이 바뀌어 들어오면, 그리고 주간 점검(watch.yml)이 끝나면 자동으로 다시 배포합니다.
+# 건강 점수(health.json)는 watch-data 브랜치에서 가져와 화면 옆에 둡니다 (없으면 화면에 기준만 보임). Actions 탭에서 "Run workflow" 로 직접 돌려도 됩니다.
 # 웹 화면은 여기 한 곳에서 관리합니다.
 name: pages
 on:
   push:
     branches: [main]
     paths: [installer/index.html, installer/guide.html, installer/catalog.js, installer/generator.js, .github/workflows/pages.yml]
+  workflow_run:
+    workflows: [watch]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +38,7 @@ jobs:
           mkdir _site
           cp installer/index.html installer/guide.html installer/catalog.js installer/generator.js _site/
           touch _site/.nojekyll
+          if git fetch --depth 1 origin watch-data; then git show FETCH_HEAD:health.json > _site/health.json || rm -f _site/health.json; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

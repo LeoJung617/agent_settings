@@ -1,7 +1,7 @@
 {
   "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
   "official": "anthropics/claude-plugins-official",
-  "_doc": "배지·자원 종류·에이전트의 이름과 id 는 catalog/rules.yaml 이 정합니다. 여기는 화면에 보일 초보자용 풀이만 둡니다: flagTips(배지 설명), flagWarns(고르면 설치 요약에 뜨는 주의), types(자원 종류 이름·설명), engineGuide(에이전트별 세팅 도구 붙이는 명령·부르는 법·설치 방식 설명). 새 배지·종류·에이전트를 rules.yaml 에 더하면 여기도 채워야 build.js 가 통과합니다.",
+  "_doc": "배지·자원 종류·에이전트의 이름과 id 는 catalog/rules.yaml 이 정합니다. 여기는 화면에 보일 초보자용 풀이만 둡니다: flagTips(배지 설명), flagWarns(고르면 설치 요약에 뜨는 주의), types(자원 종류 이름·설명), engineGuide(에이전트별 세팅 도구 붙이는 명령·부르는 법·설치 방식 설명). 새 배지·종류·에이전트를 rules.yaml 에 더하면 여기도 채워야 build.js 가 통과합니다. health(건강 점수 기준): 주간 점검(watch/scan.js)이 이 숫자로 채점하고, 웹 화면은 이 글을 그대로 보여 줍니다. 숫자를 바꾸면 rule 글의 숫자도 같이 바꿔야 build.js 가 통과합니다.",
   "flagTips": {
     "hooks": "설치하면 작업 중 자동으로 실행되는 스크립트(훅)가 들어옵니다. 설치 전 README를 보세요.",
     "paid": "유료 구독이나 요금제가 필요합니다.",
@@ -110,5 +110,38 @@
       "name": "Docker",
       "url": "https://docs.docker.com/get-docker/"
     }
+  },
+  "health": {
+    "checks": [
+      {
+        "id": "alive",
+        "label": "저장소 유지",
+        "rule": "저장소가 있고 보관(archived)되지 않았다"
+      },
+      {
+        "id": "recent",
+        "label": "최근 커밋",
+        "rule": "최근 90일 안에 커밋이 있다",
+        "days": 90
+      },
+      {
+        "id": "stars",
+        "label": "사용자 수",
+        "rule": "GitHub 별이 500개 이상이다",
+        "min": 500
+      },
+      {
+        "id": "issues",
+        "label": "이슈 대응",
+        "rule": "최근 90일에 새로 열린 이슈의 절반 이상이 닫혔거나 답글이 달렸다 (새 이슈가 없으면 통과)",
+        "days": 90,
+        "ratio": 0.5
+      },
+      {
+        "id": "license",
+        "label": "라이선스",
+        "rule": "라이선스가 있어 쓰는 조건이 분명하다"
+      }
+    ]
   }
 }

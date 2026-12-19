@@ -131,3 +131,17 @@ test('새 자원 종류·주의 배지·에이전트 글이 meta.json 에 없으
   assert.match(errs, /주의 배지 paid/);
   assert.match(errs, /engineGuide: grok/);
 });
+
+test('건강 점수 기준: 다섯 기준이 다 있고, 채점 숫자가 화면 글(rule)에 그대로 적혀 있다', () => {
+  const { checkHealth } = require('../build.js');
+  const C = require('../catalog.js');
+  assert.deepStrictEqual(checkHealth(C.HEALTH), []);
+  assert.deepStrictEqual(C.HEALTH.checks.map((c) => c.id), ['alive', 'recent', 'stars', 'issues', 'license']);
+  const changed = JSON.parse(JSON.stringify(C.HEALTH));
+  changed.checks.find((c) => c.id === 'stars').min = 1000;
+  assert.ok(checkHealth(changed).some((e) => /stars: rule 글에 min 값\(1,000\)/.test(e)));
+  assert.ok(checkHealth({ checks: changed.checks.filter((c) => c.id !== 'license') }).some((e) => /license 가 없음/.test(e)));
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'guide.html'), 'utf8');
+  for (const c of C.HEALTH.checks) assert.ok(!html.includes(c.rule), `기준 글을 guide.html 에 직접 적지 않음 (meta.json health): ${c.id}`);
+  assert.match(html, /fetch\('health\.json'\)/);
+});
