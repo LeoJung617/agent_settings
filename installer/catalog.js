@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
- * 데이터 버전: 409da47d9a70
+ * 데이터 버전: 77afeaa09b01
  */
 (function (root) {
   const CATALOG = {
@@ -60,11 +60,19 @@
     "FLAGS": {
       "hooks": {
         "label": "훅을 설치함",
-        "tip": "설치하면 작업 중 자동으로 실행되는 스크립트(훅)가 들어옵니다. 설치 전 README를 보세요."
+        "tip": "설치하면 작업 중 자동으로 실행되는 스크립트(훅)가 들어옵니다. 설치 전 README를 보세요.",
+        "warn": {
+          "title": "훅 포함",
+          "text": "작업 중 자동 실행되는 스크립트가 들어옵니다."
+        }
       },
       "paid": {
         "label": "유료",
-        "tip": "유료 구독이나 요금제가 필요합니다."
+        "tip": "유료 구독이나 요금제가 필요합니다.",
+        "warn": {
+          "title": "유료 서비스",
+          "text": "이 도구를 쓰려면 그 회사의 유료 구독이 필요합니다. Agent Toolkit 자체는 무료입니다."
+        }
       },
       "login": {
         "label": "로그인 필요",
@@ -72,15 +80,27 @@
       },
       "terms": {
         "label": "약관 동의 필요",
-        "tip": "다른 서비스·소프트웨어의 약관이나 저작권 확인이 필요합니다."
+        "tip": "다른 서비스·소프트웨어의 약관이나 저작권 확인이 필요합니다.",
+        "warn": {
+          "title": "약관 확인",
+          "text": "다른 서비스나 소프트웨어의 이용 약관·저작권을 지켜야 하는 도구입니다. 돈이 드는 것은 아니니, 쓰기 전에 그 저장소 README를 확인하세요."
+        }
       },
       "remote": {
         "label": "외부 서버로 데이터가 나감",
-        "tip": "쓰는 동안 내 프롬프트나 데이터가 외부 서버로 나갑니다. 민감한 내용은 넣지 마세요."
+        "tip": "쓰는 동안 내 프롬프트나 데이터가 외부 서버로 나갑니다. 민감한 내용은 넣지 마세요.",
+        "warn": {
+          "title": "외부 전송",
+          "text": "쓰는 동안 프롬프트나 데이터가 외부 서버로 나갑니다. 민감한 내용은 넣지 마세요."
+        }
       },
       "server": {
         "label": "로컬 서버를 띄움",
-        "tip": "Claude 플러그인이 아니라 내 컴퓨터에서 따로 켜 두는 서버입니다."
+        "tip": "Claude 플러그인이 아니라 내 컴퓨터에서 따로 켜 두는 서버입니다.",
+        "warn": {
+          "title": "로컬 서버",
+          "text": "내 컴퓨터에서 따로 켜 두는 서버가 함께 설치됩니다."
+        }
       },
       "manual": {
         "label": "수동 설치 단계 있음",
@@ -1837,30 +1857,76 @@
         "remote"
       ]
     },
+    "TYPES": {
+      "role": {
+        "name": "에이전트 모음",
+        "desc": "직군별로 역할을 정해 둔 AI 에이전트 묶음."
+      },
+      "skill": {
+        "name": "스킬",
+        "desc": "AI가 특정 일을 잘하게 만드는 설명서. 상황에 맞으면 AI가 알아서 꺼내 씁니다."
+      },
+      "plugin": {
+        "name": "플러그인",
+        "desc": "스킬·명령·훅을 묶은 꾸러미. 에이전트에 통째로 설치됩니다."
+      },
+      "mcp": {
+        "name": "MCP",
+        "desc": "AI가 브라우저·블렌더·DB 같은 다른 프로그램을 직접 다루게 이어 주는 연결."
+      },
+      "connector": {
+        "name": "커넥터",
+        "desc": "서비스 계정을 AI에 연결하는 것."
+      },
+      "model": {
+        "name": "모델",
+        "desc": "AI 모델 자체."
+      },
+      "hook": {
+        "name": "훅",
+        "desc": "작업 중 자동으로 실행되는 스크립트."
+      },
+      "setting": {
+        "name": "설정·앱",
+        "desc": "AI 주소를 묶는 게이트웨이, 템플릿, 데스크톱 앱처럼 따로 켜 두는 것."
+      }
+    },
     "ENGINES": [
       {
         "id": "claude",
         "label": "Claude",
         "product": "Claude Code",
-        "company": "Anthropic"
+        "company": "Anthropic",
+        "attach": "claude plugin install plugin-picker --marketplace LeoJung617/agent_toolkit",
+        "call": "프로젝트 폴더에서 Claude Code를 열고 `/plugin-picker:setup` 또는 “이 프로젝트에 맞게 세팅해줘”",
+        "installNote": "터미널, Desktop 앱의 Code 탭, VS Code가 같은 설정을 씁니다"
       },
       {
         "id": "codex",
         "label": "OpenAI",
         "product": "Codex CLI",
-        "company": "OpenAI"
+        "company": "OpenAI",
+        "attach": "codex plugin marketplace add LeoJung617/agent_toolkit; codex plugin add plugin-picker@agent-toolkit",
+        "call": "프로젝트 폴더에서 Codex를 새로 열고 “이 프로젝트에 맞게 세팅해줘”",
+        "installNote": "Claude 플러그인을 Codex 플러그인으로 그대로 설치합니다. 플러그인·MCP는 내 모든 프로젝트에 적용"
       },
       {
         "id": "gemini",
         "label": "Google Gemini",
         "product": "Gemini CLI",
-        "company": "Google"
+        "company": "Google",
+        "attach": "gemini skills install https://github.com/LeoJung617/agent_toolkit --path installer/skills/setup --consent",
+        "call": "프로젝트 폴더에서 Gemini CLI를 새로 열고 “이 프로젝트에 맞게 세팅해줘” (처음 한 번 이 도구를 내려받습니다)",
+        "installNote": "확장이 있는 도구는 확장으로, 없는 도구는 스킬만 설치합니다 (훅은 빠짐)"
       },
       {
         "id": "grok",
         "label": "xAI Grok",
         "product": "Grok Build",
-        "company": "xAI"
+        "company": "xAI",
+        "attach": "grok plugin marketplace add LeoJung617/agent_toolkit; grok plugin install plugin-picker --trust",
+        "call": "프로젝트 폴더에서 Grok Build를 새로 열고 `/plugin-picker:setup` 또는 “이 프로젝트에 맞게 세팅해줘”",
+        "installNote": "Claude 플러그인 형식을 그대로 읽습니다. Claude Code 설정도 함께 읽습니다"
       }
     ],
     "OFFICIAL": "anthropics/claude-plugins-official",
@@ -1874,8 +1940,8 @@
       }
     }
   };
-  CATALOG.VERSION = '409da47d9a70';
-  CATALOG.RELEASE = {"version":"3.3.0","date":"2026-12-19"};
+  CATALOG.VERSION = '77afeaa09b01';
+  CATALOG.RELEASE = {"version":"3.3.1","date":"2026-12-19"};
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
