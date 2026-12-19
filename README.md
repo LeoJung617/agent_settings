@@ -4,7 +4,7 @@
 
 ## AI 에이전트 원클릭 세팅 (`installer/`)
 
-**👉 웹 화면 (누구나 열 수 있음): https://leojung617.github.io/agent_toolkit/** (같은 화면을 claude.ai 에서도 열 수 있음: https://claude.ai/artifact/BuYNkwMpS4RasfExqTVTgP)
+**👉 웹 화면 (누구나 열 수 있음): https://leojung617.github.io/agent_toolkit/**
 고를 AI와 항목을 체크하면 설치 명령이 만들어집니다. 바뀐 내역은 [CHANGELOG.md](CHANGELOG.md) 에 있습니다. 화면 위쪽 「어떤 항목이 들어 있는지 먼저 둘러보기」가 전체 항목 안내입니다.
 
 AI 코딩 에이전트에 쓸 플러그인·스킬·MCP 목록(40여 개)과, 그중 프로젝트에 맞는 것을 골라 **한 번에 설치하는** 도구(`plugin-picker`)입니다.

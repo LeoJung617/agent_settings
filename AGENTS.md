@@ -1,6 +1,6 @@
 # AGENTS.md — 에이전트용 안내
 
-이 저장소(**Agent Toolkit**, 저장소 이름 agent_toolkit, 옛 이름 agent_settings)는 AI 에이전트 원클릭 세팅 도구(plugin-picker)입니다. 플러그인·스킬·MCP 목록(카탈로그)에서 프로젝트에 맞는 것을 골라 Claude Code, Codex CLI, Gemini CLI, Grok Build 에 설치합니다. 사람용 설명은 `README.md`, 사람이 직접 고르는 웹 화면은 https://leojung617.github.io/agent_toolkit/ 입니다 (같은 화면이 claude.ai 아티팩트 https://claude.ai/artifact/BuYNkwMpS4RasfExqTVTgP 에도 있음) (사용자가 직접 고르고 싶어 하면 이 주소를 알려 주세요).
+이 저장소(**Agent Toolkit**, 저장소 이름 agent_toolkit, 옛 이름 agent_settings)는 AI 에이전트 원클릭 세팅 도구(plugin-picker)입니다. 플러그인·스킬·MCP 목록(카탈로그)에서 프로젝트에 맞는 것을 골라 Claude Code, Codex CLI, Gemini CLI, Grok Build 에 설치합니다. 사람용 설명은 `README.md`, 사람이 직접 고르는 웹 화면은 https://leojung617.github.io/agent_toolkit/ 입니다 (사용자가 직접 고르고 싶어 하면 이 주소를 알려 주세요).
 
 필요한 것은 Node.js 하나입니다. 외부 패키지가 없어 `npm install` 이 필요 없습니다. 다른 서비스나 계정 없이 이 저장소만으로 동작합니다.
 
@@ -83,4 +83,4 @@ CHANGELOG.md   버전별 변경 내역 (맨 위 = plugin.json 버전)
 - 바꾼 뒤 `node --test installer/test/*.test.js` 가 모두 통과해야 합니다.
 - 설치 대상은 터미널 AI 4종뿐입니다. 채팅 앱(Claude Desktop 채팅, claude.ai, ChatGPT, Gemini)의 자동 설정은 넣지 않습니다. 채팅 앱은 `guide.html` 의 커넥터 연결 안내만 합니다.
 - 다른 서비스(외부 메모리·동기화)와 직접 연결하지 않습니다. 원본은 이 저장소 `installer/catalog/` 하나입니다.
-- 웹 화면은 두 곳입니다. GitHub Pages(`.github/workflows/pages.yml`)는 머지되면 자동으로 배포되고, claude.ai 아티팩트는 다시 게시해야 합니다. Vercel 등 다른 배포는 없습니다.
+- 웹 화면은 GitHub Pages 한 곳입니다(`.github/workflows/pages.yml`, 머지되면 자동 배포). 예전 claude.ai 아티팩트 주소는 Pages 로 안내하는 한 줄만 남겨 두고 갱신하지 않습니다. Vercel 등 다른 배포는 없습니다.
