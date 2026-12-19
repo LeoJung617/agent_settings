@@ -150,7 +150,7 @@ footer{color:var(--mut);font-size:13px;padding:10px 0 32px;border-top:1px solid 
 
 <section class="health" id="health" aria-labelledby="healthTitle">
   <h2 id="healthTitle">건강 점수는 이렇게 매깁니다</h2>
-  <p class="sub">각 항목의 GitHub 저장소를 아래 기준으로 봅니다. 기준 하나에 1점, 모두 통과하면 <span id="hMax"></span>점입니다. 누구나 GitHub 에서 같은 숫자를 확인할 수 있는 것만 씁니다. 점수가 낮다고 나쁜 도구는 아니지만, 관리가 멈췄을 수 있으니 설치 전에 저장소를 한 번 보세요.</p>
+  <p class="sub">GitHub에서 누구나 확인할 수 있는 기준입니다. 하나에 1점, 만점 <span id="hMax"></span>점.</p>
   <ol class="rules" id="rules"></ol>
   <p class="note" id="hWhen"></p>
 </section>
@@ -227,11 +227,11 @@ let H = null;
 const num = (n) => Number(n).toLocaleString('en-US');
 function fact(id, f) {
   if (f.missing) return '저장소 없음';
-  if (id === 'alive') return f.archived ? '개발 종료 표시됨' : '표시 없음';
-  if (id === 'recent') return `마지막 커밋 ${num(f.pushedDays)}일 전`;
-  if (id === 'stars') return `별 ${num(f.stars)}개`;
-  if (id === 'issues') return f.issuesOff ? '이슈 기능 꺼짐' : f.issuesUnknown ? '이번 주 조회 실패' : f.issuesNew ? `새 이슈 ${num(f.issuesNew)}개 중 ${num(f.issuesAnswered)}개 대응` : '새 이슈 없음';
-  if (id === 'license') return !f.license ? '없음' : f.license === 'NOASSERTION' ? '있음 (종류는 README 확인)' : f.license;
+  if (id === 'alive') return f.archived ? '개발 종료' : '';
+  if (id === 'recent') return `${num(f.pushedDays)}일 전`;
+  if (id === 'stars') return `★${num(f.stars)}`;
+  if (id === 'issues') return f.issuesOff ? '이슈 꺼짐' : f.issuesUnknown ? '조회 실패' : f.issuesNew ? `대응 ${num(f.issuesAnswered)}/${num(f.issuesNew)}건` : '새 이슈 없음';
+  if (id === 'license') return !f.license ? '없음' : f.license === 'NOASSERTION' ? '있음' : f.license;
   return '';
 }
 const hOf = (it) => H && H.items && H.items[it.id];
@@ -253,8 +253,8 @@ function healthInfo() {
   $('#rules').innerHTML = HC.map((c) => `<li><b>${esc(c.label)}</b>${esc(c.rule)}</li>`).join('');
   const code = '<a href="https://github.com/LeoJung617/agent_toolkit/blob/main/installer/watch/scan.js" target="_blank" rel="noopener">계산 코드</a>';
   const log = '<a href="https://github.com/LeoJung617/agent_toolkit/issues?q=label%3A%22%EC%A3%BC%EA%B0%84+%EC%A0%90%EA%B2%80%22" target="_blank" rel="noopener">주간 점검 기록</a>';
-  $('#hWhen').innerHTML = H ? `마지막 점검 ${esc(H.date)} · 매주 일요일 아침 GitHub Actions 가 자동으로 다시 매깁니다 · ${code} · ${log}`
-    : `아직 점검 기록이 없습니다. 매주 일요일 아침 GitHub Actions 가 점수를 매기면 카드마다 「건강 n/${HC.length}」이 붙습니다 · ${code}`;
+  $('#hWhen').innerHTML = H ? `${esc(H.date)} 점검 · 매주 일요일 자동 갱신 · ${code} · ${log}`
+    : `첫 점검(일요일 아침) 뒤 카드에 점수가 붙습니다 · ${code}`;
 }
 
 const ADDR = 'https://github.com/LeoJung617/agent_toolkit 의 AGENTS.md 를 읽고 ';
