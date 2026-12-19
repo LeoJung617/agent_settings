@@ -58,3 +58,11 @@ test('처음 화면은 두 방법(맡기기·직접 고르기)과 에이전트�
 });
 
 function guide() { return html; }
+
+test('웹 화면은 밝은 화면 하나만 쓴다 (다크 모드 없음)', () => {
+  const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  for (const page of [index, html]) {
+    assert.ok(!/light-dark\(|prefers-color-scheme|color-scheme:\s*light dark/.test(page));
+    assert.match(page, /color-scheme:light/);
+  }
+});
