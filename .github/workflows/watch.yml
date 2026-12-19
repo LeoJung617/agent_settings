@@ -1,6 +1,7 @@
 # 주간 점검: 새 도구 후보, 지금 목록 항목의 상태, 추천 묶음을 GitHub 에서 모아 "주간 점검" 이슈로 올립니다.
-# 목록(installer/catalog/)은 고치지 않습니다. 반영은 매월 사람이 체크한 것만 PR 로 합니다 (AGENTS.md 「주간 점검 반영」).
-# 다음 주 비교용 기록(snapshot.json)은 watch-data 브랜치에만 저장해 main 을 어지럽히지 않습니다.
+# 목록(installer/catalog/)은 고치지 않습니다. 반영은 매주 사람이 체크한 것만 PR 로 합니다 (AGENTS.md 「주간 점검 반영」).
+# 다음 주 비교용 기록(snapshot.json)과 웹 화면에 보일 건강 점수(health.json)는 watch-data 브랜치에만 저장해 main 을 어지럽히지 않습니다.
+# 끝나면 pages.yml 이 health.json 을 화면 옆에 두고 다시 배포합니다.
 # Actions 탭에서 "Run workflow" 로 직접 돌려도 됩니다.
 name: watch
 on:
@@ -33,7 +34,7 @@ jobs:
       - name: 점검
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node installer/watch/scan.js --prev .watch/snapshot.json --out .watch/snapshot.json --issue issue.md
+        run: node installer/watch/scan.js --prev .watch/snapshot.json --out .watch/snapshot.json --issue issue.md --health .watch/health.json
       - name: 이슈 올리기 (지난주 이슈는 닫음)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,6 +49,6 @@ jobs:
       - name: 기록 저장 (watch-data 브랜치)
         run: |
           cd .watch
-          git add snapshot.json
+          git add snapshot.json health.json
           git commit -qm "주간 점검 기록 $(date -u +%F)"
           git push origin HEAD:refs/heads/watch-data

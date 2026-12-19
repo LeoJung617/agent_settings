@@ -77,6 +77,12 @@ section{margin:28px 0}
 .tag.c{background:var(--accbg);color:var(--acc);font-weight:600}
 .tag.f{border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:help}
 .tag.a{border:1px solid var(--line);background:transparent}
+.tag.h{border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;text-decoration:none}
+.tag.h.good{border-color:var(--ok);color:var(--ok)}.tag.h.low{border-color:var(--acc);color:var(--acc)}
+.hc{list-style:none;margin:4px 0;padding:0;font-size:14px}.hc li{display:flex;gap:6px;padding:1px 0}.hc .y{color:var(--ok);font-weight:700}.hc .n{color:var(--acc);font-weight:700}.hc small{color:var(--mut)}
+.health{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.rules{list-style:none;margin:10px 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.rules li{border-left:4px solid var(--ok);padding:2px 0 2px 10px;font-size:14px}.rules b{display:block;font-size:15px}
 details{font-size:15px}
 details summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:28px}
 details p{margin:6px 0}
@@ -140,6 +146,13 @@ footer{color:var(--mut);font-size:13px;padding:10px 0 32px;border-top:1px solid 
       </details>
     </div>
   </div>
+</section>
+
+<section class="health" id="health" aria-labelledby="healthTitle">
+  <h2 id="healthTitle">건강 점수는 이렇게 매깁니다</h2>
+  <p class="sub">각 항목의 GitHub 저장소를 아래 기준으로 봅니다. 기준 하나에 1점, 모두 통과하면 <span id="hMax"></span>점입니다. 누구나 GitHub 에서 같은 숫자를 확인할 수 있는 것만 씁니다. 점수가 낮다고 나쁜 도구는 아니지만, 관리가 멈췄을 수 있으니 설치 전에 저장소를 한 번 보세요.</p>
+  <ol class="rules" id="rules"></ol>
+  <p class="note" id="hWhen"></p>
 </section>
 
 <section aria-labelledby="listTitle">
@@ -208,6 +221,42 @@ const ENG = Object.fromEntries(C.ENGINES.map((e) => [e.id, e.product]));
 // 세팅 도구 붙이는 명령·부르는 법은 catalog/meta.json engineGuide 에서 옵니다
 const EG = Object.fromEntries(C.ENGINES.map((e) => [e.id, e]));
 const agentsOf = (it) => it.agents && it.agents.length ? it.agents : C.ENGINES.map((e) => e.id);
+// 건강 점수: 기준 글은 catalog/meta.json health, 점수는 매주 주간 점검이 만드는 health.json (GitHub Pages 에 함께 배포)
+const HC = (C.HEALTH && C.HEALTH.checks) || [];
+let H = null;
+const num = (n) => Number(n).toLocaleString('en-US');
+function fact(id, f) {
+  if (f.missing) return '저장소 없음';
+  if (id === 'alive') return f.archived ? '보관됨' : '유지 중';
+  if (id === 'recent') return `마지막 커밋 ${num(f.pushedDays)}일 전`;
+  if (id === 'stars') return `별 ${num(f.stars)}개`;
+  if (id === 'issues') return f.issuesOff ? '이슈 기능 꺼짐' : f.issuesUnknown ? '이번 주 조회 실패' : f.issuesNew ? `새 이슈 ${num(f.issuesNew)}개 중 ${num(f.issuesAnswered)}개 대응` : '새 이슈 없음';
+  if (id === 'license') return !f.license ? '없음' : f.license === 'NOASSERTION' ? '있음 (종류는 README 확인)' : f.license;
+  return '';
+}
+const hOf = (it) => H && H.items && H.items[it.id];
+function hTag(it) {
+  const h = hOf(it);
+  if (!h) return '';
+  const cls = h.score === h.of ? ' good' : h.score <= h.of - 3 ? ' low' : '';
+  const tip = HC.map((c) => `${h.pass[c.id] ? '통과' : '미통과'} · ${c.label}: ${fact(c.id, h.facts)}`).join('\n');
+  return `<a class="tag h${cls}" href="#health" title="${esc(tip)}">건강 ${h.score}/${h.of}</a>`;
+}
+function hDetail(it) {
+  if (!H) return '';
+  const h = hOf(it);
+  if (!h) return `<p><span class="k">건강 점수:</span> GitHub 저장소가 아니라 매기지 않습니다.</p>`;
+  return `<p><span class="k">건강 점수 ${h.score}/${h.of}</span> <a href="#health">기준</a> · ${esc(H.date)} 점검</p><ul class="hc">${HC.map((c) => `<li><span class="${h.pass[c.id] ? 'y' : 'n'}" aria-label="${h.pass[c.id] ? '통과' : '미통과'}">${h.pass[c.id] ? '✓' : '✗'}</span><span>${esc(c.label)} <small>${esc(fact(c.id, h.facts))}</small></span></li>`).join('')}</ul>`;
+}
+function healthInfo() {
+  $('#hMax').textContent = HC.length;
+  $('#rules').innerHTML = HC.map((c) => `<li><b>${esc(c.label)}</b>${esc(c.rule)}</li>`).join('');
+  const code = '<a href="https://github.com/LeoJung617/agent_toolkit/blob/main/installer/watch/scan.js" target="_blank" rel="noopener">계산 코드</a>';
+  const log = '<a href="https://github.com/LeoJung617/agent_toolkit/issues?q=label%3A%22%EC%A3%BC%EA%B0%84+%EC%A0%90%EA%B2%80%22" target="_blank" rel="noopener">주간 점검 기록</a>';
+  $('#hWhen').innerHTML = H ? `마지막 점검 ${esc(H.date)} · 매주 일요일 아침 GitHub Actions 가 자동으로 다시 매깁니다 · ${code} · ${log}`
+    : `아직 점검 기록이 없습니다. 매주 일요일 아침 GitHub Actions 가 점수를 매기면 카드마다 「건강 n/${HC.length}」이 붙습니다 · ${code}`;
+}
+
 const ADDR = 'https://github.com/LeoJung617/agent_toolkit 의 AGENTS.md 를 읽고 ';
 // 세팅 도구를 붙이지 않은 AI도 알아듣게 저장소 주소를 앞에 붙임 (AGENTS.md 「이 주소만 받았다면」)
 const askFor = (it) => `${ADDR}「${it.name}」 설치해줘`;
@@ -264,7 +313,7 @@ function card(it) {
   return `<article class="card${it.tier === 'core' ? ' core' : ''}">
     <div class="top"><span class="nm">${esc(it.name)}</span><span class="cat">${esc(it.cat)}</span></div>
     <p class="ln">${esc(it.line)}</p>
-    <div class="tags"><span class="tag t">${esc((TYPES[it.type] || [it.type])[0])}</span>${it.tier === 'core' ? `<span class="tag c">${esc(C.STANDARD.tiers.core)}</span>` : ''}${agTag}${it.connector ? '<span class="tag a">앱 커넥터 가능</span>' : ''}${flags}</div>
+    <div class="tags"><span class="tag t">${esc((TYPES[it.type] || [it.type])[0])}</span>${it.tier === 'core' ? `<span class="tag c">${esc(C.STANDARD.tiers.core)}</span>` : ''}${agTag}${hTag(it)}${it.connector ? '<span class="tag a">앱 커넥터 가능</span>' : ''}${flags}</div>
     <details><summary>무엇을 해 주나요</summary>
       <p>${esc(it.what)}</p>
       ${it.use ? `<p><span class="k">이렇게 말하세요:</span> ${esc(it.use)}</p>` : ''}
@@ -272,6 +321,7 @@ function card(it) {
       ${needs ? `<p><span class="k">준비물:</span> ${needs}</p>` : ''}
       ${it.after && it.after.length ? `<p><span class="k">알아 둘 점:</span> ${[].concat(it.after).map(esc).join(' ')}</p>` : ''}
       ${it.connector ? `<p><span class="k">채팅 앱 커넥터 주소:</span> <code>${esc(it.connector)}</code></p>` : ''}
+      ${hDetail(it)}
       ${it.repo ? `<p><a href="${esc(it.repo)}" target="_blank" rel="noopener">저장소 보기</a></p>` : ''}
     </details>
     <div class="ask"><button class="cp" data-ask="${esc(it.id)}">설치 요청 문장 복사</button></div>
@@ -305,6 +355,8 @@ $('#conn').addEventListener('click', (e) => { const b = e.target.closest('[data-
 $('#ver').textContent = C.VERSION;
 if (C.RELEASE) $('#rel').innerHTML = `v${C.RELEASE.version} · ${C.RELEASE.date} 업데이트 · <a href="https://github.com/LeoJung617/agent_toolkit/blob/main/CHANGELOG.md" target="_blank" rel="noopener">변경 내역</a>`;
 list();
+healthInfo();
+fetch('health.json').then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.items) { H = h; healthInfo(); list(); } }).catch(() => {});
 </script>
 </body>
 </html>

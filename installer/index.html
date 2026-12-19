@@ -69,6 +69,7 @@ details.area[open]{padding-bottom:4px}
 .tag.r{background:var(--accbg);color:var(--acc);font-weight:600}
 .tag.w{border:1px solid var(--line);background:transparent}
 .tag.x{background:var(--ink);color:var(--bg)}
+.tag.h{border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;text-decoration:none}
 details.more{padding:0 14px 12px 48px;font-size:15px}
 details.more summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:28px}
 details.more p{margin:6px 0}
@@ -123,6 +124,7 @@ details.self ol{margin:8px 0 0;padding-left:20px}details.self li{margin:6px 0}
 .scope label.opt{font-size:15px}
 .legend .lg{display:inline-block;font-size:13px;line-height:1.2;padding:3px 7px;border-radius:5px;margin:0 4px 0 0}
 .legend .lg+.lg,.legend .lg.rec{margin-left:8px}
+.lg.hl{border:1px solid var(--line);font-weight:600;margin-left:8px}
 .lg.core{background:var(--ink);color:var(--bg)}.lg.rec{background:var(--accbg);color:var(--acc);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
 footer a{color:var(--mut)}
 @media(max-width:860px){.paths{grid-template-columns:minmax(0,1fr)}}
@@ -192,7 +194,7 @@ footer{color:var(--mut);font-size:13px;padding:0 0 32px}
 <div class="main">
   <section aria-labelledby="listTitle">
     <h2 id="listTitle">4. 설치할 항목을 확인하세요</h2>
-    <p class="sub legend"><span class="lg core">기본 장비</span> 누구에게나 기본으로 체크 <span class="lg rec">추천</span> 3단계에서 고른 일에 맞춘 것. 항목을 눌러 체크를 바꾸고, 「무엇을 해 주나요」를 펼쳐 설명을 봅니다.</p>
+    <p class="sub legend"><span class="lg core">기본 장비</span> 누구에게나 기본으로 체크 <span class="lg rec">추천</span> 3단계에서 고른 일에 맞춘 것. <span class="lg hl" id="hLg">건강 점수</span> 저장소 관리 상태(<a href="guide.html#health">기준</a>). 항목을 눌러 체크를 바꾸고, 「무엇을 해 주나요」를 펼쳐 설명을 봅니다.</p>
     <div class="tools">
       <button id="bRec">추천대로 다시 체크</button><button id="bCore">기본 장비만</button><button id="bNone">모두 해제</button><button id="bOpen">설명 모두 펼치기</button>
     </div>
@@ -278,6 +280,17 @@ function availability(it) {
   return '';
 }
 
+// 건강 점수: 매주 주간 점검이 만드는 health.json (GitHub Pages 에 함께 배포). 기준 글은 catalog/meta.json health, 풀이는 guide.html#health
+let H = null;
+const HC = (C.HEALTH && C.HEALTH.checks) || [];
+document.getElementById('hLg').textContent = `건강 n/${HC.length}`;
+function hTag(it) {
+  const h = H && H.items && H.items[it.id];
+  if (!h) return '';
+  const tip = `${H.date} 점검. ` + HC.map((c) => `${c.label} ${h.pass[c.id] ? '통과' : '미통과'}`).join(', ') + '. 누르면 기준을 봅니다.';
+  return `<a class="tag h" href="guide.html#health" target="_blank" rel="noopener" title="${esc(tip)}">건강 ${h.score}/${h.of}</a>`;
+}
+
 function itemHTML(it) {
   const on = S.sel.includes(it.id), rec = it.tier === 'pick' && isRec(it), av = availability(it);
   const flags = it.flags.map((f) => `<span class="tag w" title="${esc(C.FLAGS[f].tip)}">${esc(C.FLAGS[f].label)}</span>`).join('');
@@ -288,7 +301,7 @@ function itemHTML(it) {
     <label class="row"><input type="checkbox" id="c-${esc(it.id)}" ${on ? 'checked' : ''}>
       <span><span class="nm"><span class="no">${String(it.no).padStart(2, '0')}</span>${esc(it.name)}</span>
       <span class="ln"> · ${esc(it.line)}</span>
-      <span class="tags">${it.tier === 'core' ? '<span class="tag x">' + esc(C.STANDARD.tiers.core) + '</span>' : ''}${rec ? '<span class="tag r">추천</span>' : ''}<span class="tag">${esc(it.cat)}</span>${flags}${needs}${av ? `<span class="tag w">${esc(av)}</span>` : ''}</span></span>
+      <span class="tags">${it.tier === 'core' ? '<span class="tag x">' + esc(C.STANDARD.tiers.core) + '</span>' : ''}${rec ? '<span class="tag r">추천</span>' : ''}<span class="tag">${esc(it.cat)}</span>${hTag(it)}${flags}${needs}${av ? `<span class="tag w">${esc(av)}</span>` : ''}</span></span>
     </label>
     <details class="more"><summary>무엇을 해 주나요</summary>
       <p>${esc(it.what)}</p><p><span class="k">쓰는 법</span> ${esc(it.use)}</p>
@@ -419,6 +432,7 @@ $('#bDl').addEventListener('click', () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = last.filename; a.click(); URL.revokeObjectURL(a.href);
 });
 all();
+fetch('health.json').then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.items) { H = h; renderGroups(); } }).catch(() => {});
 }
 </script>
 </body>

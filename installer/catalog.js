@@ -1,6 +1,6 @@
 /* 자동 생성 파일입니다. 직접 고치지 마세요.
  * 원본: installer/catalog/ → node installer/build.js
- * 데이터 버전: 77afeaa09b01
+ * 데이터 버전: f6ed87021d3b
  */
 (function (root) {
   const CATALOG = {
@@ -1929,6 +1929,39 @@
         "installNote": "Claude 플러그인 형식을 그대로 읽습니다. Claude Code 설정도 함께 읽습니다"
       }
     ],
+    "HEALTH": {
+      "checks": [
+        {
+          "id": "alive",
+          "label": "저장소 유지",
+          "rule": "저장소가 있고 보관(archived)되지 않았다"
+        },
+        {
+          "id": "recent",
+          "label": "최근 커밋",
+          "rule": "최근 90일 안에 커밋이 있다",
+          "days": 90
+        },
+        {
+          "id": "stars",
+          "label": "사용자 수",
+          "rule": "GitHub 별이 500개 이상이다",
+          "min": 500
+        },
+        {
+          "id": "issues",
+          "label": "이슈 대응",
+          "rule": "최근 90일에 새로 열린 이슈의 절반 이상이 닫혔거나 답글이 달렸다 (새 이슈가 없으면 통과)",
+          "days": 90,
+          "ratio": 0.5
+        },
+        {
+          "id": "license",
+          "label": "라이선스",
+          "rule": "라이선스가 있어 쓰는 조건이 분명하다"
+        }
+      ]
+    },
     "OFFICIAL": "anthropics/claude-plugins-official",
     "source": "클로드 코드 플러그인 34개 설치 가이드 (2026-11-28)",
     "STANDARD": {
@@ -1940,8 +1973,8 @@
       }
     }
   };
-  CATALOG.VERSION = '77afeaa09b01';
-  CATALOG.RELEASE = {"version":"3.3.2","date":"2026-12-19"};
+  CATALOG.VERSION = 'f6ed87021d3b';
+  CATALOG.RELEASE = {"version":"3.4.0","date":"2026-12-19"};
   if (typeof module === 'object' && module.exports) module.exports = CATALOG;
   else root.CATALOG = CATALOG;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

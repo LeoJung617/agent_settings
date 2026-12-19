@@ -3,11 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { scan, renderIssue, parseRepo, installLines, growth28, droppingWeeks, repoLinks } = require('../watch/scan.js');
+const { scan, scoreRepo, renderIssue, parseRepo, installLines, growth28, droppingWeeks, repoLinks } = require('../watch/scan.js');
 
 const NOW = new Date('2026-12-20T00:00:00Z');
 const ago = (d) => new Date(NOW - d * 86400000).toISOString();
 const SOURCES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'watch', 'sources.json'), 'utf8'));
+const CHECKS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'catalog', 'meta.json'), 'utf8')).health.checks;
 const RULES = require('../yaml-lite.js').parse(fs.readFileSync(path.join(__dirname, '..', 'catalog', 'rules.yaml'), 'utf8'));
 
 const repo = (full, o = {}) => ({ full_name: full, name: full.split('/')[1], html_url: `https://github.com/${full}`, stargazers_count: 1000,
@@ -143,6 +144,40 @@ test('sources.json 과 워크플로가 서로 맞음', () => {
   for (const k of ['minStars', 'minGrowth28d', 'maxDaysSincePush', 'createdWithinDays', 'weeksForReview', 'maxReadmeChecks', 'maxListed']) assert.strictEqual(typeof SOURCES.gate[k], 'number', k);
   for (const k of ['minItems', 'maxItems', 'newGroupMin']) assert.strictEqual(typeof SOURCES.groups[k], 'number', k);
   const wf = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'watch.yml'), 'utf8');
-  assert.match(wf, /node installer\/watch\/scan\.js --prev \.watch\/snapshot\.json --out \.watch\/snapshot\.json --issue issue\.md/);
+  assert.match(wf, /node installer\/watch\/scan\.js --prev \.watch\/snapshot\.json --out \.watch\/snapshot\.json --issue issue\.md --health \.watch\/health\.json/);
+  assert.match(wf, /git add snapshot\.json health\.json/);
+  const pages = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8');
+  assert.match(pages, /workflows: \[watch\]/, '주간 점검 뒤 화면을 다시 배포');
+  assert.match(pages, /watch-data[^]*health\.json/, '건강 점수를 화면 옆에 둠');
   assert.match(wf, /watch-data/);
+});
+
+test('건강 점수: 기준마다 1점, 기준 숫자는 meta.json health 에서', () => {
+  const issue = (d, o = {}) => ({ created_at: ago(d), state: 'open', comments: 0, ...o });
+  const good = scoreRepo(repo('a/b', { stargazers_count: 800 }), [issue(3, { comments: 2 }), issue(5, { state: 'closed' }), issue(200), { ...issue(1), pull_request: {} }], CHECKS, NOW);
+  assert.strictEqual(good.score, 5);
+  assert.strictEqual(good.of, 5);
+  assert.deepStrictEqual([good.facts.issuesNew, good.facts.issuesAnswered], [2, 2]); // 90일 넘은 이슈·PR 은 세지 않음
+
+  const bad = scoreRepo(repo('a/b', { archived: true, pushed_at: ago(120), stargazers_count: 499, license: null }), [issue(3), issue(4), issue(5, { comments: 1 })], CHECKS, NOW);
+  assert.strictEqual(bad.score, 0);
+  assert.deepStrictEqual(bad.pass, { alive: false, recent: false, stars: false, issues: false, license: false });
+
+  assert.strictEqual(scoreRepo(repo('a/b'), [], CHECKS, NOW).pass.issues, true, '새 이슈가 없으면 통과');
+  assert.strictEqual(scoreRepo(repo('a/b'), [issue(1), issue(2, { comments: 1 })], CHECKS, NOW).pass.issues, true, '절반이면 통과');
+  assert.strictEqual(scoreRepo(repo('a/b'), 'off', CHECKS, NOW).pass.issues, false, '이슈 기능이 꺼져 있으면 미통과');
+  assert.strictEqual(scoreRepo(repo('a/b'), null, CHECKS, NOW).pass.issues, false, '조회 실패면 미통과');
+  assert.deepStrictEqual(scoreRepo(null, [], CHECKS, NOW), { score: 0, of: 5, pass: { alive: false, recent: false, stars: false, issues: false, license: false }, facts: { missing: true } });
+});
+
+test('점검 결과에 항목별 건강 점수가 나옴 (GitHub 밖 항목은 없음, 같은 저장소 항목은 같은 점수)', async () => {
+  const w = baseWorld();
+  w.repos['acme/beta'] = repo('acme/beta', { stargazers_count: 10 });
+  const { health } = await scan({ sources: SOURCES, items: ITEMS, rules: RULES, healthChecks: CHECKS, prev: null, now: NOW, api: fakeApi(w) });
+  assert.deepStrictEqual(health.checks, ['alive', 'recent', 'stars', 'issues', 'license']);
+  assert.deepStrictEqual(Object.keys(health.items).sort(), ['alpha', 'beta', 'setup']);
+  assert.strictEqual(health.items.alpha.score, 5);
+  assert.strictEqual(health.items.beta.score, 4);
+  assert.strictEqual(health.items.beta.pass.stars, false);
+  assert.strictEqual(health.items.setup.repo, 'anthropics/claude-plugins-official');
 });

@@ -85,6 +85,7 @@ function validate({ items, profiles, modes = [], meta, rules, std }) {
   types.forEach((t) => { const x = (meta.types || {})[t]; if (!(x && x.name && x.desc)) errs.push(`meta.json types: 자원 종류 ${t} 의 name·desc 가 없음`); });
   Object.keys(meta.types || {}).forEach((t) => types.includes(t) || errs.push(`meta.json types: 기준에 없는 자원 종류 ${t}`));
   AGENT_IDS.forEach((a) => { const g = (meta.engineGuide || {})[a]; if (!(g && g.attach && g.call && g.installNote)) errs.push(`meta.json engineGuide: ${a} 의 attach·call·installNote 가 없음`); });
+  errs.push(...checkHealth(meta.health));
   const ids = new Set();
   const pids = new Set(profiles.map((p) => p.id));
   const mids = new Set(modes.map((m) => m.id));
@@ -137,6 +138,28 @@ function validate({ items, profiles, modes = [], meta, rules, std }) {
   return errs;
 }
 
+// 건강 점수 기준(meta.json health). 채점은 watch/scan.js 가 하고, 화면은 label·rule 글을 그대로 보여 줍니다.
+// 숫자(days, min, ratio)를 바꾸고 글을 안 고치면 화면과 채점이 어긋나므로 글에 그 숫자가 있는지 봅니다.
+const HEALTH_CHECKS = { alive: [], recent: ['days'], stars: ['min'], issues: ['days', 'ratio'], license: [] };
+function checkHealth(h) {
+  const errs = [];
+  const list = (h && h.checks) || [];
+  if (!list.length) return ['meta.json health.checks 가 없음 (건강 점수 기준)'];
+  const seen = list.map((c) => c.id);
+  Object.keys(HEALTH_CHECKS).forEach((id) => seen.includes(id) || errs.push(`meta.json health: 기준 ${id} 가 없음`));
+  for (const c of list) {
+    const at = `meta.json health ${c.id}`;
+    if (!(c.id in HEALTH_CHECKS)) { errs.push(`${at}: 모르는 기준 (아는 것: ${Object.keys(HEALTH_CHECKS).join(', ')})`); continue; }
+    if (!c.label || !c.rule) errs.push(`${at}: label·rule 이 없음`);
+    for (const k of HEALTH_CHECKS[c.id]) {
+      if (typeof c[k] !== 'number') { errs.push(`${at}: ${k} 숫자가 없음`); continue; }
+      const shown = k === 'ratio' ? (c[k] === 0.5 ? '절반' : `${Math.round(c[k] * 100)}%`) : c[k].toLocaleString('en-US');
+      if (!String(c.rule).includes(shown)) errs.push(`${at}: rule 글에 ${k} 값(${shown})이 없음`);
+    }
+  }
+  return errs;
+}
+
 function render(data) {
   const { std, meta } = data;
   const FLAGS = {};
@@ -150,6 +173,7 @@ function render(data) {
     RULES: data.rules,
     TYPES: Object.fromEntries((std.resource_types || []).map((t) => [t, (meta.types || {})[t] || { name: t, desc: '' }])),
     ENGINES: (std.engines || []).map((e) => ({ id: e.id, label: e.label, product: e.product, company: e.company, ...((meta.engineGuide || {})[e.id] || {}) })),
+    HEALTH: meta.health,
     OFFICIAL: meta.official,
     source: meta.source,
     STANDARD: {
@@ -197,4 +221,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { load, validate, release, render, typeOf, AGENT_IDS, RULES_FILE, ITEM_KEYS, STEP_KEYS };
+module.exports = { load, validate, checkHealth, HEALTH_CHECKS, release, render, typeOf, AGENT_IDS, RULES_FILE, ITEM_KEYS, STEP_KEYS };

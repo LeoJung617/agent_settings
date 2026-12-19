@@ -6,7 +6,7 @@
 | --- | --- |
 | `items.json` | 항목 목록 (아래 필드) |
 | `rules.yaml` | 기준: 자원 종류, 배지, 에이전트, 작업 영역(profiles), 모드, 추천 규칙 |
-| `meta.json` | 화면에 보일 풀이: 배지 설명(`flagTips`), 설치 요약의 주의 문구(`flagWarns`), 자원 종류 이름·설명(`types`), 에이전트별 세팅 도구 명령·부르는 법·설치 방식(`engineGuide`), 준비물(`needs`), 공식 마켓플레이스, 출처 |
+| `meta.json` | 화면에 보일 풀이: 배지 설명(`flagTips`), 설치 요약의 주의 문구(`flagWarns`), 자원 종류 이름·설명(`types`), 에이전트별 세팅 도구 명령·부르는 법·설치 방식(`engineGuide`), 준비물(`needs`), 건강 점수 기준(`health`: 기준마다 화면 글 `label`·`rule` 과 채점 숫자, 숫자를 바꾸면 `rule` 글도 함께), 공식 마켓플레이스, 출처 |
 | `released.json` | 플러그인 버전마다 담은 목록 버전. `build.js` 가 채웁니다 |
 
 ## 항목 추가·수정 순서
