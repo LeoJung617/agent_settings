@@ -299,7 +299,7 @@ function renderIssue(r) {
   const out = [];
   out.push(`${r.date} 주간 점검입니다. 검색으로 ${r.counts.searched}개 저장소를 보고, 별·최근 커밋·라이선스·설치 명령 관문을 넘은 후보를 모았습니다. 목록(${r.counts.catalog}개)은 아직 바뀌지 않았습니다.`);
   if (r.first) out.push('\n> 첫 점검이라 비교할 지난 기록이 없습니다. 별 증가량, 공식 마켓·awesome 목록 변화, 설치 안내 변화는 다음 주부터 나옵니다.');
-  out.push('\n**반영하는 법**: 넣고 싶은 것에 체크하거나 댓글로 적어 두세요. 매월 반영 때 에이전트가 README 명령을 확인하고 실제로 설치해 본 뒤 PR 로 올립니다 (AGENTS.md 「주간 점검 반영」).');
+  out.push('\n**반영하는 법**: 넣고 싶은 것에 체크하거나 댓글로 적어 두세요. 이슈가 올라온 날 에이전트가 후보를 검증해 보고하고, 체크한 것은 README 명령 확인과 실제 설치를 거쳐 PR 로 올립니다 (AGENTS.md 「주간 점검 반영」).');
 
   out.push(`\n## 검토 후보 (${r.gate.weeksForReview}주 연속)`);
   out.push(r.review.length ? r.review.slice(0, max).map((c) => candLine(c, r.groups.names)).join('\n') : '없음');
