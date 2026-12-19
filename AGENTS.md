@@ -78,9 +78,9 @@ CHANGELOG.md   버전별 변경 내역 (맨 위 = plugin.json 버전)
 
 ## 지킬 것
 
-- 목록이나 동작을 바꾸면 `installer/.claude-plugin/plugin.json` 의 `version` 을 올리고, `CHANGELOG.md` 맨 위에 그 버전을 적고, `node installer/build.js` 를 실행합니다. 빠뜨리면 테스트가 실패합니다. 릴리스는 머지되면 GitHub Actions 가 자동으로 만들고, 웹 화면은 다시 게시합니다.
+- 목록이나 동작을 바꾸면 `installer/.claude-plugin/plugin.json` 의 `version` 을 올리고, `CHANGELOG.md` 맨 위에 그 버전을 적고, `node installer/build.js` 를 실행합니다. 빠뜨리면 테스트가 실패합니다. 릴리스와 웹 화면(GitHub Pages)은 머지되면 GitHub Actions 가 자동으로 만듭니다.
 - 동작을 바꾸면 관련 문서(README, AGENTS.md, SKILL.md, catalog/README.md, CHANGELOG.md)를 같은 PR 에서 함께 고칩니다.
 - 바꾼 뒤 `node --test installer/test/*.test.js` 가 모두 통과해야 합니다.
 - 설치 대상은 터미널 AI 4종뿐입니다. 채팅 앱(Claude Desktop 채팅, claude.ai, ChatGPT, Gemini)의 자동 설정은 넣지 않습니다. 채팅 앱은 `guide.html` 의 커넥터 연결 안내만 합니다.
 - 다른 서비스(외부 메모리·동기화)와 직접 연결하지 않습니다. 원본은 이 저장소 `installer/catalog/` 하나입니다.
-- 웹 화면은 GitHub Pages 한 곳입니다(`.github/workflows/pages.yml`, 머지되면 자동 배포). 예전 claude.ai 아티팩트 주소는 Pages 로 안내하는 한 줄만 남겨 두고 갱신하지 않습니다. Vercel 등 다른 배포는 없습니다.
+- 웹 화면은 GitHub Pages 한 곳입니다(`.github/workflows/pages.yml`, 머지되면 자동 배포). Vercel 등 다른 배포는 없습니다.
